@@ -424,6 +424,7 @@ enum DSCIconRegistry {
   static let core_identity_organization_organization = "core/identity/organization/organization"
   static let core_identity_password_password = "core/identity/password/password"
   static let core_identity_private_private = "core/identity/private/private"
+  static let core_identity_profile_artist_profile = "core/identity/profile/artist-profile"
   static let core_identity_profile_profile = "core/identity/profile/profile"
   static let core_identity_profile_team = "core/identity/profile/team"
   static let core_identity_profile_user = "core/identity/profile/user"

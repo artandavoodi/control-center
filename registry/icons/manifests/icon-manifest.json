@@ -2537,6 +2537,12 @@
     "publicPath": "/registry/icons/public/assets/core/identity/private/private.svg",
     "sourcePath": "/Users/artan/Documents/Neuroartan/control-center/registry/icons/source/core/identity/private/private.svg"
   },
+  "core/identity/profile/artist-profile": {
+    "id": "core/identity/profile/artist-profile",
+    "path": "core/identity/profile/artist-profile.svg",
+    "publicPath": "/registry/icons/public/assets/core/identity/profile/artist-profile.svg",
+    "sourcePath": "/Users/artan/Documents/Neuroartan/control-center/registry/icons/source/core/identity/profile/artist-profile.svg"
+  },
   "core/identity/profile/profile": {
     "id": "core/identity/profile/profile",
     "path": "core/identity/profile/profile.svg",
