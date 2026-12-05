@@ -172,6 +172,8 @@ html[data-theme-effective=light] :is(img.control-center-operation-icon,.control-
 .control-center-operations .control-center-appearance label { display:flex; align-items:center; gap:var(--spacing-sm); }
 .control-center-operations .control-center-appearance input { min-block-size:0; inline-size:auto; accent-color:var(--text-color); }
 .control-center-appearance [data-appearance-status]:empty { display:none; }
+.control-center-appearance[hidden] { display:none; }
+.control-center-operations .control-center-appearance input[type=color] { inline-size:var(--control-height-md); block-size:var(--control-height-md); padding:0; }
 .control-center-review pre { white-space:pre-wrap; }
 [data-operation-content] { min-inline-size:0; max-inline-size:100%; overflow-wrap:anywhere; }
 [data-update-output],[data-preview-output] { min-inline-size:0; max-inline-size:100%; white-space:pre-wrap; overflow-wrap:anywhere; font-size:var(--text-caption-size); }

@@ -1,6 +1,6 @@
 {
   "source": "artandavoodi/website",
-  "revision": "c3b24411dd25b09822dbc7f85d18eb1acba986c0",
+  "revision": "45da9a786d76514f95f8818b55b5a3e3d46d9d52",
   "files": {
     "themes.css": {
       "file": "docs/assets/css/core/02-foundation/themes.css",
@@ -48,7 +48,7 @@
     },
     "buttons.css": {
       "file": "docs/assets/css/core/03-primitives/buttons.css",
-      "sha256": "6546ec3d9fec897150be9efef454e4bda4656d8c611a12c37fddd4a9737c9173"
+      "sha256": "494622316829864e0f4030bc0916a2ac792120a61fc4e632f6ed18a739547c43"
     },
     "utilities.css": {
       "file": "docs/assets/css/core/02-foundation/utilities.css",
@@ -77,6 +77,10 @@
     "toggle.css": {
       "file": "docs/assets/css/core/03-primitives/toggle.css",
       "sha256": "612aa8b0cc31c9554db52d7761b272c68f29840c5aae5ad2c7f5069e9517e541"
+    },
+    "theme-system.js": {
+      "file": "docs/assets/js/core/02-systems/theme.js",
+      "sha256": "ae1f206fd9f27831fc081dc3ed195e6e0a19dad8382baea4de15ae715324f23f"
     }
   }
 }

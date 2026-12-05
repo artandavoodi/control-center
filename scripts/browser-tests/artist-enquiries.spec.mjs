@@ -1,7 +1,9 @@
 import {test,expect} from '@playwright/test';
 import {build} from 'esbuild';
+import {readFile} from 'node:fs/promises';
+import recordLabels from '../../assets/data/control-center/review-records.json' with {type:'json'};
 
-const bundle=await build({entryPoints:['assets/js/layers/control-center/operations/artist-enquiries.js'],bundle:true,write:false,format:'esm'});
+const bundle=await build({entryPoints:['assets/js/layers/control-center/operations/artist-enquiries.js'],bundle:true,write:false,format:'esm',loader:{'.ttf':'binary','.css':'text'},plugins:[{name:'pdf-worker-source',setup(builder){builder.onLoad({filter:/pdf\.worker\.mjs$/},async args=>({contents:await readFile(args.path,'utf8'),loader:'text'}));}}]});
 
 test('public enquiry fields suppress exact duplicates without losing distinct values or profile links',async({page})=>{
  await page.route('**/__artist-enquiries.js',route=>route.fulfill({contentType:'application/javascript',body:bundle.outputFiles[0].text}));
@@ -20,7 +22,7 @@ test('public enquiry fields suppress exact duplicates without losing distinct va
   document.body.innerHTML='<main data-enquiry-fixture></main>';
   await mountArtistEnquiries({content:document.querySelector('main'),client:{from:()=>({select:()=>({order:()=>({limit:async()=>({data:rows})})})})},staff:{permissions:[]},workspace:{workspace_key:'artanrecords'},e:value=>String(value??'').replace(/[&<>"']/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char])),icon:()=>'<img alt="" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7">',isCurrent:()=>true});
  });
- const record=id=>page.locator('[data-enquiry="'+id+'"]');
+ const record=id=>page.locator('dialog[open] [data-enquiry="'+id+'"]');
  const values=(id,key)=>record(id).locator('[data-field="'+key+'"] :is(input,.control-center-document-body)').evaluateAll(nodes=>nodes.map(node=>node.value??node.textContent));
  for(const [id,artists,links]of [
   ['duplicate',['Same artist'],['https://example.test/track']],
@@ -29,17 +31,20 @@ test('public enquiry fields suppress exact duplicates without losing distinct va
   ['multiple',['Shared name','Other name'],['https://example.test/shared','https://example.test/other']],
   ['exact-only',['Artist','artist'],['https://example.test/path','https://example.test/path/']]
  ]){
+  await page.getByRole('button',{name:'Artist '+id,exact:true}).click();
   expect(await values(id,'artist')).toEqual(artists);
   expect(await values(id,'listening')).toEqual(links);
+  if(id==='duplicate')await expect(record(id).getByRole('link',{name:'Open Spotify profile',exact:true})).toHaveAttribute('href','https://example.test/track');
+  if(id==='distinct')await expect(record(id).getByRole('link',{name:'Open Apple Music profile',exact:true})).toHaveAttribute('href','https://example.test/profile');
+  if(id==='multiple'){
+   const profileLinks=record(id).locator('.control-center-enquiry-profile a');await expect(profileLinks).toHaveCount(3);
+   expect(await profileLinks.evaluateAll(nodes=>nodes.map(node=>({text:node.textContent,href:node.getAttribute('href')})))).toEqual([
+    {text:'Open Spotify profile',href:'https://example.test/shared'},
+    {text:'Open Apple Music profile',href:'https://example.test/shared'},
+    {text:'Open Spotify profile',href:'https://example.test/other'}
+   ]);
+  }
+  await page.locator('dialog[open]').getByRole('button',{name:recordLabels.close,exact:true}).click();
  }
- await expect(record('duplicate').getByRole('link',{name:'Open Spotify profile',exact:true})).toHaveAttribute('href','https://example.test/track');
- await expect(record('distinct').getByRole('link',{name:'Open Apple Music profile',exact:true})).toHaveAttribute('href','https://example.test/profile');
- const profileLinks=record('multiple').locator('.control-center-enquiry-profile a');
- await expect(profileLinks).toHaveCount(3);
- expect(await profileLinks.evaluateAll(nodes=>nodes.map(node=>({text:node.textContent,href:node.getAttribute('href')})))).toEqual([
-  {text:'Open Spotify profile',href:'https://example.test/shared'},
-  {text:'Open Apple Music profile',href:'https://example.test/shared'},
-  {text:'Open Spotify profile',href:'https://example.test/other'}
- ]);
  expect(await page.evaluate(()=>JSON.stringify(window.enquiryRows)===window.enquirySnapshot)).toBe(true);
 });

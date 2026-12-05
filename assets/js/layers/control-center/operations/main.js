@@ -82,7 +82,7 @@ async function loadAccess(){
  if(!config.workspaces.some(group=>group.id===context.function))context.function='operations';
  panel=context.function==='operations'?'overview':permittedNavigation(config,staff).find(item=>item.workspace===context.function)?.id||'overview';
  const remembered=readView('navigation',null);if(remembered){const savedWorkspace=workspaces.find(item=>item.id===remembered.workspace),savedPanel=permittedNavigation(config,staff).find(item=>item.id===remembered.panel);if(savedWorkspace&&savedPanel&&(savedPanel.workspace!=='reviews'||savedWorkspace.workspace_key==='artanrecords')){workspace=savedWorkspace;context=normalizeContext(remembered.context||{},units,workspace);panel=savedPanel.id;}}
- const appearance=await client.from('control_center_profiles').select('appearance').eq('account_id',user.id).maybeSingle();if(appearance.data?.appearance)setTheme(appearance.data.appearance);await render();
+ const appearance=await client.from('control_center_profiles').select('appearance,appearance_state').eq('account_id',user.id).maybeSingle();if(appearance.data?.appearance_state||appearance.data?.appearance)setTheme(appearance.data.appearance_state||appearance.data.appearance);await render();
  if(staff?.is_owner&&!isLocalMac()&&!['previews','updates'].includes(panel)){
   try{if(await savedMacConnection(client)){await useMacConnection(client,{interactive:true});updateMonitor?.refresh();}}catch{/* Declining browser consent does not block the staff console. */}
  }
@@ -101,7 +101,7 @@ async function render(){
   }else if(panel==='profile'){
    await mountProfile({content,client,user,staff,e,icon,onReset:()=>access.recover(user.email),isCurrent:()=>turn===revision});
   }else if(panel==='settings'){
-   mountSettings({content,client,user,staff,e,icon,onReset:()=>access.recover(user.email),isCurrent:()=>turn===revision,onTheme:async mode=>{const saved=await client.rpc('control_center_set_appearance',{mode});const status=root.querySelector('[data-appearance-status]');if(status)status.textContent=saved.error?'Saved in this browser. Account sync is unavailable.':'Appearance saved.';}});
+   mountSettings({content,client,user,staff,e,icon,onReset:()=>access.recover(user.email),isCurrent:()=>turn===revision,onTheme:async value=>{const saved=await client.rpc(typeof value==='string'?'control_center_set_appearance':'control_center_set_appearance_state',typeof value==='string'?{mode:value}:{value});const status=root.querySelector('[data-appearance-status]');if(status)status.textContent=saved.error?'Saved in this browser. Account sync is unavailable.':'Appearance saved.';}});
   }else if(panel==='help'){
    mountHelp({content,user,config,e});
   }else if(panel==='development'){

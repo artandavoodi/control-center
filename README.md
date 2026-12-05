@@ -148,6 +148,10 @@ registry/propagation
 
 ## Global Design References
 
+Appearance uses the canonical Neuroartan theme engine and the same Silver, Gold and Platinum preset data and color resolver as Studio. `scripts/sync-design.mjs` pins the engine; `scripts/sync-appearance.mjs` pins committed Studio sources and verifies their checksums during every build. Staff may choose System, Light, Dark or a preset, adjust contrast and customize the six shared colors. These are visual preferences only, not artist entitlements or permissions. The pre-paint bundle restores the browser preference before loading; active staff can save their own complete state through `control_center_set_appearance_state`, with legacy mode support retained. Unsupported account synchronization is reported rather than silently claimed.
+
+Submission lists open one private record at a time through the shared record directory, including reviewed and historical records. A selected record clears its original list-only hidden state before opening; owner forms retain their decisions and permissions. Existing fixed signing records are reopened rather than duplicated. Artist corrections update eligible drafts, not already issued or signed versions.
+
 Component references use `component:field/password`, `component:button/close` and the other IDs in `assets/data/control-center/components.json`. Each definition names the existing implementation owner and binds related canonical token IDs; previews never save credentials, preferences or staff records. The toggle stylesheet is an exact, checksummed snapshot of the Neuroartan primitive, not a local reinterpretation. Refresh shared snapshots with `node scripts/sync-design.mjs --sync` after an intentional upstream change.
 
 Organization charts use native nested lists with connected top-down branches. Position templates remain separate from actual staff reporting assignments. Private photos are requested only for the current user; other staff photographs are not exposed by the directory. Branch controls support keyboard activation, and each chart supports horizontal keyboard/touch scrolling.

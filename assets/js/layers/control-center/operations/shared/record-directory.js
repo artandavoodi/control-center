@@ -15,6 +15,7 @@ export function bindRecordDirectory({container,host=container,entries,icon}){
   let focus,pdfPromise;
   const pdfUrl=()=>pdfPromise||(pdfPromise=(async()=>{const bytes=await agreementPdf({envelope:{id:entry.reference||entry.id,status:entry.status||'recorded',created_at:entry.date||new Date().toISOString(),rehearsal:false},version:{version_number:1,terms:{kind:'artist_details_record_v1',title:entry.title,notice:labels.notice,body:entry.text()}},signatures:[],events:[]});const url=URL.createObjectURL(new Blob([bytes],{type:'application/pdf'}));urls.add(url);return url;})().catch(error=>{pdfPromise=null;throw error;}));
   const show=()=>{
+   entry.node.hidden=false;
    if(!focus){
     entry.node.querySelector(':scope > h3,:scope > header h2')?.remove();
     focus=document.createElement('dialog');focus.className='agreement-focus control-center-record-focus';focus.setAttribute('aria-label',entry.title);

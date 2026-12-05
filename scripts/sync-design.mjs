@@ -18,6 +18,7 @@ sources['notification-feed.js']='docs/assets/js/core/02-systems/notification-fee
 sources['magnetic-navigation.js']='docs/assets/js/core/02-systems/magnetic-navigation.js';
 sources['notifications.css']='docs/assets/css/core/04-systems/notifications.css';
 sources['toggle.css']='docs/assets/css/core/03-primitives/toggle.css';
+sources['theme-system.js']='docs/assets/js/core/02-systems/theme.js';
 const hash=bytes=>createHash('sha256').update(bytes).digest('hex');
 if(process.argv.includes('--sync')){
  const source='../website',revision=execFileSync('git',['-C',source,'rev-parse','HEAD'],{encoding:'utf8'}).trim();

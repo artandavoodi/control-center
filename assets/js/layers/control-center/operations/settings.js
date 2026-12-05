@@ -1,6 +1,7 @@
 import {mountThemeControls} from './theme.js';
 import {mountProfile} from './profile.js';
 import {readView,writeView} from './view-state.js';
+import appearance from '../../../../data/control-center/appearance.json' with {type:'json'};
 export function mountSettings(context){
  const {content,onTheme,onReset,user,e}=context;
  content.innerHTML='<section class="control-center-profile"><nav class="control-center-settings-tabs" aria-label="Personal settings"><button type="button" data-setting="appearance" aria-pressed="true">Appearance</button><button type="button" data-setting="details" aria-pressed="false">Personal details</button><button type="button" data-setting="security" aria-pressed="false">Security</button></nav><div data-setting-content></div></section>';
@@ -10,10 +11,10 @@ export function mountSettings(context){
   const turn=++revision;
   content.querySelectorAll('[data-setting]').forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.setting===category)));
   if(category==='appearance'){
-   pane.innerHTML='<h2>Appearance</h2><p>Choose how Control Center looks. Your preference is saved in this browser and your account.</p><fieldset class="control-center-appearance"><legend>Color mode</legend><label><input type="radio" name="appearance" value="system">System</label><label><input type="radio" name="appearance" value="light">Light</label><label><input type="radio" name="appearance" value="dark">Dark</label><p role="status" data-appearance-status></p></fieldset>';
+   pane.innerHTML=`<h2>Appearance</h2><fieldset class="control-center-appearance"><legend>Theme</legend>${[{id:'system',label:'System'},{id:'light',label:'Light'},{id:'dark',label:'Dark'},...appearance.presets,{id:'custom',label:'Custom'}].map(item=>`<label><input type="radio" name="appearance" value="${item.id}">${item.label}</label>`).join('')}</fieldset><label>Contrast<select name="contrast"><option value="low">Low</option><option value="standard">Standard</option><option value="high">High</option></select></label><fieldset class="control-center-appearance" data-custom-theme hidden><legend>Colors</legend>${Object.entries({accent:'Accent',accentHover:'Accent hover',background:'Background',text:'Text',surface:'Surface',border:'Border'}).map(([key,label])=>`<label>${label}<input type="color" data-custom-color="${key}" aria-label="${label} color"></label>`).join('')}</fieldset><p role="status" data-appearance-status></p>`;
    mountThemeControls(pane,onTheme);
   }else if(category==='security'){
-   pane.innerHTML=`<h2>Password and sign-in</h2><p>${e(user.email)}</p><p>${e(user.email_confirmed_at?'Email verified':'Email verification required')}</p><p>Request a secure email link to choose a new password. The password is shared with Artan Store and Artanrecords Studio; your assigned permissions stay unchanged.</p><button type="button" data-reset-password>Send password reset link</button>`;
+   pane.innerHTML=`<h2>Password and sign-in</h2><p>${e(user.email)}</p><p>${e(user.email_confirmed_at?'Email verified':'Email verification required')}</p><p>Request a secure link to change your password. Your permissions stay unchanged.</p><button type="button" data-reset-password>Send password reset link</button>`;
    pane.querySelector('button').addEventListener('click',onReset);
   }else{
    pane.innerHTML='<p role="status">Loading personal details...</p>';

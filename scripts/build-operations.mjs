@@ -8,6 +8,7 @@ async function build(options){const result=await bundle({...options,loader:{'.tt
 execFileSync(process.execPath,['scripts/sync-account.mjs'],{stdio:'inherit'});
 execFileSync(process.execPath,['scripts/sync-agreements.mjs'],{stdio:'inherit'});
 execFileSync(process.execPath,['scripts/sync-design.mjs'],{stdio:'inherit'});
+execFileSync(process.execPath,['scripts/sync-appearance.mjs'],{stdio:'inherit'});
 execFileSync(process.execPath,['scripts/build-registry.mjs'],{stdio:'inherit'});
 execFileSync(process.execPath,['scripts/build-roles.mjs'],{stdio:'inherit'});
 await build({entryPoints:['assets/js/layers/control-center/operations/main.js'],bundle:true,format:'esm',target:['safari16','chrome110'],outfile:'assets/js/layers/control-center/operations/dist.js',minify:true,define:{__CONTROL_ASSET_REVISION__:JSON.stringify(createHash('sha256').update(await readFile('assets/data/control-center/registry-index.json')).digest('hex').slice(0,16))}});

@@ -1,0 +1,14 @@
+{
+  "source": "artandavoodi/artanrecords-studio",
+  "revision": "d7fe39e5169a48544d18b78ed87a8e30a708c46a",
+  "files": {
+    "assets/data/control-center/appearance.json": {
+      "source": "content/appearance.json",
+      "sha256": "1269fb402e457c666b31a6b010686f32eb5fde83cc8c588d69812ac0b8211488"
+    },
+    "assets/js/layers/control-center/operations/shared/appearance-values.js": {
+      "source": "app/appearance-values.js",
+      "sha256": "9616375a9b15b2a44c893fd2a29b4de5d27f078aa66c2ecbca26c7455d36c917"
+    }
+  }
+}
