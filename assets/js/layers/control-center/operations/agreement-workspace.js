@@ -53,9 +53,13 @@ export async function mountAgreementWorkspace(options,mountArtist){
    const intake=await client.from('studio_agreement_intake_requests').select('id,account_id,status,current_version_id,rehearsal').eq('workspace_id',workspace.id).eq('account_id',row.account_id).order('updated_at',{ascending:false}).limit(200);
    if(intake.error)throw intake.error;if(!active())return;
    const real=(intake.data||[]).filter(item=>!item.rehearsal),ids=real.map(item=>item.id);
-   const versions=ids.length?await client.from('studio_agreement_intake_versions').select('id,request_id,version_number,details,details_digest').in('request_id',ids):{data:[]};
+   const versions=ids.length?await client.from('studio_agreement_intake_versions').select('id,request_id,version_number,details,details_digest,correction_source_version_id').in('request_id',ids):{data:[]};
    if(versions.error)throw versions.error;if(!active())return;
    const current=real.find(item=>item.status==='approved'),version=versions.data.find(item=>item.id===current?.current_version_id);
+   const latestRequest=real.find(item=>item.status!=='closed'),latestVersion=versions.data.find(item=>item.id===latestRequest?.current_version_id);let artistSync;
+   if(latestVersion&&['submitted','approved'].includes(latestRequest.status)&&versions.data.some(item=>item.request_id===latestRequest.id&&item.correction_source_version_id)&&staff.permissions.includes('documents.write')){
+    const synced=await client.rpc('control_center_sync_agreement_artist_details',{request:latestRequest.id,expected_version:latestVersion.id});if(synced.error)throw Error('Corrected details could not be synchronized. Your records remain unchanged.');artistSync=synced.data;
+   }
    writeView('agreementArtist',row.account_id);
    const commands={},copy=labels.artistActions;
    const artistOptions=()=>{
@@ -67,19 +71,20 @@ export async function mountAgreementWorkspace(options,mountArtist){
     if(staff.permissions.includes('documents.write'))actions.push({id:'archive-artist',label:row.archived?copy.restore:copy.archive,icon:'core/commerce/revenue-shares/shares-archive.svg',run:async()=>{if(!row.archived&&!window.confirm(copy.archiveNotice))return;if(!(await flushDraftSaves(body)))throw Error('Save your changes before archiving.');const result=await client.rpc('control_center_set_agreement_artist_archived',{artist:row.account_id,brand:workspace.id,archived:!row.archived});if(result.error)throw Error('Archive change was not confirmed. No access was changed.');++selectionTurn;writeView('agreementArtist','');selected.replaceChildren();selected.hidden=true;directory.hidden=false;await load();}});
     return actions;
    };
-   await mountArtist({...options,action:/^(signing|archive|drafts|requests):/.exec(options.action||'')?.[1]||options.action,content:body,artistAccount:row.account_id,artistName:row.artist_name,artistRequestId:real.find(item=>item.status!=='closed')?.id||real[0]?.id,artistVersionIds:versions.data.map(item=>item.id),artistDetailsVersion:version,artistOptions,onArtistDetailsActions:value=>Object.assign(commands,value),onArtistAccessReady:fn=>commands.access=fn,isCurrent:active});
+   await mountArtist({...options,action:/^(signing|archive|drafts|requests):/.exec(options.action||'')?.[1]||options.action,content:body,artistAccount:row.account_id,artistName:row.artist_name,artistRequestId:latestRequest?.id||real[0]?.id,artistVersionIds:versions.data.map(item=>item.id),artistDetailsVersion:version,artistCurrentDetailsVersion:latestVersion,artistSync,onEditArtistDetails:()=>commands.edit?.(),artistOptions,onArtistDetailsActions:value=>Object.assign(commands,value),onArtistAccessReady:fn=>commands.access=fn,isCurrent:active});
    if(active()){
     const controls=document.createElement('header'),title=document.createElement('h2'),actions=document.createElement('div'),anchor=document.createTextNode('');
     controls.className='control-center-contract-header control-center-agreement-pane-header';controls.dataset.artistPaneControls='';actions.className='control-center-contract-actions';actions.append(anchor);controls.append(title,actions);
     const menu=bindRecordOptions({host:body,before:anchor,icon,title:copy.title,triggerLabel:copy.more,actions:artistOptions});anchor.remove();menu.trigger.dataset.artistOptions='';
+    const refreshHomes=new WeakMap();
     const updateControls=()=>{
      if(!active())return;
      const id=body.dataset.agreementTab,panel=body.querySelector(':scope > #agreement-panel-'+id);
      if(!panel||panel.hidden)return;
      if(menu.panel.open)menu.panel.close();
-     const previous=controls.parentElement,oldRefresh=controls.querySelector('[data-rehearsal-refresh]');
-     if(previous&&oldRefresh)previous.insertBefore(oldRefresh,controls.nextSibling);
-     const refresh=panel.querySelector(':scope > [data-rehearsal-refresh]');if(refresh)menu.trigger.before(refresh);
+     const oldRefresh=controls.querySelector('[data-rehearsal-refresh]'),home=oldRefresh&&refreshHomes.get(oldRefresh);
+     if(home)home.parent.insertBefore(oldRefresh,home.next?.parentElement===home.parent?home.next:null);
+     const refresh=panel.querySelector('[data-rehearsal-refresh]');if(refresh){if(!refreshHomes.has(refresh))refreshHomes.set(refresh,{parent:refresh.parentElement,next:refresh.nextSibling});menu.trigger.before(refresh);}
      if(id==='details')title.remove();else{title.textContent=labels.tabs[id];controls.prepend(title);}panel.prepend(controls);
      controls.hidden=id==='drafts'&&panel.classList.contains('is-editing');
     };

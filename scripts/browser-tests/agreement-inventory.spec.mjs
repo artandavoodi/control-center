@@ -5,6 +5,19 @@ import {readFile} from 'node:fs/promises';
 const labels=JSON.parse(await readFile('assets/data/control-center/agreement-rehearsal.json','utf8'));
 const bundle=await build({stdin:{contents:`export {mountSigningRehearsals} from './assets/js/layers/control-center/operations/shared/agreement-rehearsal.js';export {mountAgreementIssuance} from './assets/js/layers/control-center/operations/agreement-issuance.js';`,resolveDir:process.cwd()},bundle:true,format:'esm',write:false,loader:{'.ttf':'binary','.css':'text'},plugins:[{name:'pdf-worker-source',setup(builder){builder.onLoad({filter:/pdf\.worker\.mjs$/},async args=>({contents:await readFile(args.path,'utf8'),loader:'text'}));}}]});
 
+test('document toolbar keeps More at the right edge and opens one accessible options panel',async({page})=>{
+ await page.goto('/');await page.evaluate(async()=>{
+  const {bindRecordOptions}=await import('/assets/js/layers/control-center/operations/shared/record-options.js');
+  document.body.innerHTML='<main class="control-center-app control-center-operations"><div class="agreement-document-toolbar"><button class="ui-control">View as PDF</button><button class="ui-icon-button" aria-label="Download PDF"></button><button class="ui-icon-button" aria-label="Print"></button><span data-anchor></span></div></main>';
+  const toolbar=document.querySelector('.agreement-document-toolbar'),anchor=toolbar.querySelector('[data-anchor]');const menu=bindRecordOptions({host:document.querySelector('main'),before:anchor,icon:()=>'',title:'Document options',triggerLabel:'More',actions:[{id:'copy',label:'Copy reference',icon:'copy',run:()=>{}},{id:'archive',label:'Archive document',icon:'archive',run:()=>{}}]});menu.trigger.dataset.documentOptions='';anchor.remove();
+ });
+ const more=page.getByRole('button',{name:'More',exact:true});
+ const geometry=await more.evaluate(el=>({right:el.getBoundingClientRect().right,parent:el.parentElement.getBoundingClientRect().right,margin:getComputedStyle(el).marginInlineStart}));
+ expect(Math.abs(geometry.right-geometry.parent)).toBeLessThan(1);expect(parseFloat(geometry.margin)).toBeGreaterThan(0);
+ await more.click();await expect(page.getByRole('dialog',{name:'Document options',exact:true})).toBeVisible();await expect(page.getByRole('menuitem',{name:'Archive document',exact:true})).toHaveCount(1);
+ await page.getByRole('button',{name:'Close document options',exact:true}).click();await expect(more).toHaveAttribute('aria-expanded','false');
+});
+
 test.beforeEach(async({page})=>{
  await page.route('**/rest/v1/**',route=>route.abort());
  await page.route('**/__inventory-test.js',route=>route.fulfill({contentType:'application/javascript',body:bundle.outputFiles[0].text}));
@@ -28,10 +41,10 @@ for(const role of ['label','artist'])test(`flat ${role} inventory keeps verifica
  await expect(page.locator('.agreement-rehearsal-card')).toHaveCount(6);
  await expect(page.locator('.agreement-document-summary h4').first()).toHaveText('Dated document version-0');
  await expect(page.locator('.agreement-document-summary time').first()).toHaveAttribute('datetime','2026-11-15T10:00:00Z');
- for(const state of Object.values(labels.execution.states))await expect(page.getByText(state,{exact:false}).first()).toBeVisible();
+ for(const [key,state] of Object.entries(labels.execution.states))await expect(page.getByText(role==='artist'&&key==='artist_signed'?labels.signedConfirmation.pending:state,{exact:false}).first()).toBeVisible();
  await expect(page.locator('.agreement-verification-history')).not.toContainText(labels.verificationNotice);
  expect(await page.evaluate(()=>window.inventoryReads.some(read=>/signatures|events/.test(read.table)))).toBe(false);
- await page.locator('.agreement-rehearsal-card').nth(4).getByRole('button',{name:'Open document',exact:true}).click();
+ await page.locator('.agreement-rehearsal-card').nth(4).getByRole('button',{name:role==='artist'?labels.signedConfirmation.view:labels.open,exact:true}).click();
  await expect(page.getByRole('dialog')).toBeVisible();
  await expect(page.getByRole('dialog').getByRole('heading',{name:'Activity',exact:true})).toBeVisible();
  await expect(page.getByRole('dialog').locator('details')).toHaveCount(0);
@@ -46,7 +59,7 @@ for(const role of ['label','artist'])test(`flat ${role} inventory keeps verifica
 async function mountIssuance(page,mode){
  await page.evaluate(async mode=>{
   const {mountAgreementIssuance}=await import('/__inventory-test.js');
-  document.body.innerHTML='<div class="control-center-app"><dialog><section data-issue></section></dialog></div>';
+  document.body.innerHTML='<div class="control-center-app"><dialog class="agreement-focus"><header><h2>Contract</h2></header><div data-envelope-content><section data-issue data-contract-issuance></section></div></dialog></div>';
   const dialog=document.querySelector('dialog');dialog.showModal();window.issueRPCs=[];window.issueFilters=[];window.issueOpened=null;let lookups=0;
   const real={id:'existing-real',status:'label_signed',source_document_id:'source',account_id:'artist',workspace_id:'brand',rehearsal:false};
   const client={from(table){const filters=[];const query={select(){return query;},eq(key,value){filters.push([key,value]);return query;},order(){return query;},limit(){return query;},single:async()=>({data:{id:'intake',account_id:'artist'}}),maybeSingle:async()=>{window.issueFilters.push({table,filters});lookups++;if(mode==='loading')await new Promise(resolve=>{window.releaseIssuance=resolve;});if(mode==='lookup-error')return {error:{message:'Not allowed'}};return {data:['existing','loading'].includes(mode)||(mode==='race'&&lookups>1)?real:mode==='non-binding'?{...real,rehearsal:true}:mode==='wrong-source'?{...real,source_document_id:'other'}:null};}};return query;},rpc:async(name,args)=>{window.issueRPCs.push({name,args});if(name==='control_center_agreement_execution_ready')return {data:mode==='race'};if(name==='control_center_issue_agreement')return {error:{message:'Duplicate fixed document'}};throw Error('Unexpected RPC');}};
@@ -94,12 +107,21 @@ async function expectCenteredLoader(locator){
 test('checking contract centers the shared loader until existing-record lookup settles',async({page})=>{
  await mountIssuance(page,'loading');
  await expectCenteredLoader(page.locator('[data-issue] > .agreement-loading-status'));
+ const centered=await page.locator('dialog').evaluate(dialog=>{const box=dialog.getBoundingClientRect(),header=dialog.querySelector('header').getBoundingClientRect(),loader=dialog.querySelector('.ui-loader-circle').getBoundingClientRect();return {x:Math.abs(loader.x+loader.width/2-box.x-box.width/2),y:Math.abs(loader.y+loader.height/2-(header.bottom+(box.bottom-header.bottom)/2))};});
+ expect(centered.x).toBeLessThan(2);expect(centered.y).toBeLessThan(2);
  await expect(page.getByRole('button',{name:'Open signing record',exact:true})).toHaveCount(0);
  await expect.poll(()=>page.evaluate(()=>typeof window.releaseIssuance)).toBe('function');
  await page.evaluate(async()=>{window.releaseIssuance();await window.issueMounted;});
  await expect(page.getByRole('button',{name:'Open signing record',exact:true})).toBeVisible();
  await expect(page.locator('[data-issue] .ui-loader-circle')).toHaveCount(0);
  expect(await page.evaluate(()=>window.issueRPCs)).toEqual([]);
+});
+
+test('enabled native and icon controls expose the shared pointer cursor',async({page})=>{
+ await page.evaluate(()=>{document.body.innerHTML='<div class="control-center-app"><button data-pointer="more" class="ui-icon-button"><img alt="" src="/assets/brand/email-wordmark.png"></button><button data-pointer="refresh">Refresh</button><select data-pointer="select"><option>Choose</option></select><details><summary data-pointer="summary">Details</summary></details><a data-pointer="link" href="#">Open</a><button data-disabled disabled>Disabled</button><button data-disabled aria-disabled="true">Unavailable</button></div>';});
+ for(const node of await page.locator('[data-pointer]').all())await expect(node).toHaveCSS('cursor','pointer');
+ await expect(page.locator('[data-pointer=more] img')).toHaveCSS('cursor','pointer');
+ for(const node of await page.locator('[data-disabled]').all())await expect(node).not.toHaveCSS('cursor','pointer');
 });
 
 for(const view of ['all','active','archive'])test(`${view} loading is centered and Open reveals only fully loaded content`,async({page})=>{
@@ -115,7 +137,7 @@ for(const view of ['all','active','archive'])test(`${view} loading is centered a
  await expectCenteredLoader(page.locator('[data-rehearsal-status]'));
  await expect(page.locator('.agreement-rehearsal-card')).toHaveCount(0);
  await page.evaluate(async()=>{window.releaseList();await window.inventoryMounted;});
- await page.getByRole('button',{name:'Open document',exact:true}).click();
+ const openButton=page.getByRole('button',{name:view==='archive'?labels.signedConfirmation.view:labels.open,exact:true});await openButton.click();
  const focus=page.getByRole('dialog',{name:'Delayed fixed document',exact:true});
  await expect(focus).toBeVisible();await expect(focus).toHaveAttribute('aria-busy','true');
  await expectCenteredLoader(focus.locator('> .agreement-loading-status'));
@@ -133,18 +155,18 @@ for(const view of ['all','active','archive'])test(`${view} loading is centered a
  await page.evaluate(()=>window.releaseList());
  await expect(page.locator('.agreement-rehearsal-card')).toHaveCount(1);
  await page.evaluate(()=>{window.documentWait=new Promise(resolve=>{window.releaseDocument=resolve;});});
- await page.getByRole('button',{name:'Open document',exact:true}).click();
+ await openButton.click();
  await expectCenteredLoader(focus.locator('> .agreement-loading-status'));
  await page.getByRole('button',{name:'Close document',exact:true}).click();
  await page.evaluate(()=>window.releaseDocument());
  await expect(page.locator('dialog.agreement-focus')).toHaveCount(0);
  await page.evaluate(()=>{window.documentFailure=true;});
- await page.getByRole('button',{name:'Open document',exact:true}).click();
+ await openButton.click();
  await expect(focus.getByRole('status')).toHaveText('This document could not be opened. No signature was recorded.');
  await expect(focus.locator('[data-envelope-content]')).toHaveCount(0);
  await expect(focus.locator('.ui-loader-circle')).toHaveCount(0);
  await page.getByRole('button',{name:'Close document',exact:true}).click();
  await page.evaluate(()=>{window.documentFailure=false;});
- await page.getByRole('button',{name:'Open document',exact:true}).click();
+ await openButton.click();
  await expect(focus.locator('[data-envelope-content]')).toContainText('Only the fully loaded fixed text.');
 });

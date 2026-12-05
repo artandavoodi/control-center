@@ -1958,6 +1958,7 @@
         "neuroartan",
         "store",
         "artanrecords",
+        "studio",
         "artist",
         "artan-live"
       ]
@@ -6229,6 +6230,7 @@
         "neuroartan",
         "store",
         "artanrecords",
+        "studio",
         "artist",
         "artan-live"
       ]
@@ -51176,6 +51178,7 @@
         "neuroartan",
         "store",
         "artanrecords",
+        "studio",
         "artist",
         "artan-live"
       ]
@@ -51220,6 +51223,7 @@
         "neuroartan",
         "store",
         "artanrecords",
+        "studio",
         "artist",
         "artan-live"
       ]
@@ -51262,7 +51266,10 @@
       "source": "registry/tokens/manifests/runtime-tokens.json",
       "brands": [
         "control-center",
-        "neuroartan"
+        "neuroartan",
+        "store",
+        "artanrecords",
+        "studio"
       ]
     },
     {
@@ -61955,10 +61962,7 @@
         "overlap"
       ],
       "source": "registry/tokens/manifests/runtime-tokens.json",
-      "brands": [
-        "studio",
-        "artanrecords"
-      ]
+      "brands": []
     },
     {
       "id": "editor-surface-bg",
@@ -85299,7 +85303,9 @@
       "source": "registry/tokens/manifests/runtime-tokens.json",
       "brands": [
         "control-center",
-        "neuroartan"
+        "neuroartan",
+        "studio",
+        "artanrecords"
       ]
     },
     {
@@ -86338,6 +86344,7 @@
       "brands": [
         "neuroartan",
         "artanrecords",
+        "studio",
         "artan-live"
       ]
     },
@@ -104514,6 +104521,7 @@
           "brand": "control-center",
           "evidence": [
             "assets/data/control-center/operations.json",
+            "assets/js/layers/control-center/operations/agreements.js",
             "assets/js/layers/control-center/operations/dist.js"
           ]
         },
@@ -105919,6 +105927,7 @@
           "brand": "control-center",
           "evidence": [
             "assets/data/control-center/operations.json",
+            "assets/js/layers/control-center/operations/agreements.js",
             "assets/js/layers/control-center/operations/dist.js"
           ]
         },
@@ -106599,7 +106608,9 @@
       "sha256": "1ddd2be660be5d672df86973e4a9ca339e9e3d91bda2d60df9e8e5252cae3fdb",
       "brands": [
         "control-center",
-        "neuroartan"
+        "neuroartan",
+        "studio",
+        "artanrecords"
       ],
       "usage": [
         {
@@ -106613,6 +106624,13 @@
           "brand": "neuroartan",
           "evidence": [
             "docs/assets/js/layers/website/home/platform-menu/notifications/overview.js"
+          ]
+        },
+        {
+          "brand": "studio",
+          "evidence": [
+            "app/shared/record-options.js",
+            "content/account.json"
           ]
         }
       ]
@@ -107468,7 +107486,7 @@
           "evidence": [
             "assets/data/control-center/mail.json",
             "assets/data/control-center/update-actions.json",
-            "assets/js/layers/control-center/operations/agreements.js"
+            "assets/js/layers/control-center/operations/agreement-issuance.js"
           ]
         },
         {
@@ -107580,7 +107598,7 @@
           "evidence": [
             "assets/data/control-center/chart-controls.json",
             "assets/data/control-center/update-actions.json",
-            "assets/js/layers/control-center/operations/dist.js"
+            "assets/js/layers/control-center/operations/agreement-workspace.js"
           ]
         },
         {
@@ -113528,7 +113546,6 @@
         {
           "brand": "studio",
           "evidence": [
-            "app/sign-in.js",
             "content/account.json"
           ]
         }
@@ -113580,7 +113597,6 @@
         {
           "brand": "studio",
           "evidence": [
-            "app/sign-in.js",
             "content/account.json"
           ]
         }
@@ -113881,6 +113897,33 @@
       "usage": []
     },
     {
+      "id": "core/identity/profile/artist-profile",
+      "path": "core/identity/profile/artist-profile.svg",
+      "publicPath": "/registry/icons/public/assets/core/identity/profile/artist-profile.svg",
+      "source": "registry/icons/source/core/identity/profile/artist-profile.svg",
+      "tags": [
+        "core",
+        "identity",
+        "profile",
+        "artist"
+      ],
+      "category": "core/identity",
+      "hasArtwork": false,
+      "sha256": "077e5753b3a8b23d7c4a4cd744fd3d8929dbf57701bd2a20b19c0f16134fb43d",
+      "brands": [
+        "studio",
+        "artanrecords"
+      ],
+      "usage": [
+        {
+          "brand": "studio",
+          "evidence": [
+            "content/account.json"
+          ]
+        }
+      ]
+    },
+    {
       "id": "core/identity/profile/profile",
       "path": "core/identity/profile/profile.svg",
       "publicPath": "/registry/icons/public/assets/core/identity/profile/profile.svg",
@@ -113895,9 +113938,7 @@
       "sha256": "3603dfb3d4683fce09176bd7b6a5969657796cd05b8906d4e146f4e888d58ad7",
       "brands": [
         "control-center",
-        "neuroartan",
-        "studio",
-        "artanrecords"
+        "neuroartan"
       ],
       "usage": [
         {
@@ -113914,12 +113955,6 @@
             "docs/assets/css/layers/website/navigation/institutional-menu.css",
             "docs/assets/fragments/layers/website/home/developer-mode/topbar/developer-mode-topbar.html",
             "docs/assets/fragments/layers/website/home/platform-menu/home-platform-shell.html"
-          ]
-        },
-        {
-          "brand": "studio",
-          "evidence": [
-            "content/account.json"
           ]
         }
       ]
@@ -117809,6 +117844,7 @@
       "brands": [
         "neuroartan",
         "artanrecords",
+        "studio",
         "artist"
       ],
       "usage": [
@@ -117826,6 +117862,12 @@
             "docs/assets/css/layers/site/not-found.css",
             "docs/assets/css/site.generated.css",
             "docs/assets/data/icons.json"
+          ]
+        },
+        {
+          "brand": "studio",
+          "evidence": [
+            "content/account.json"
           ]
         },
         {

@@ -6,16 +6,30 @@ import {draftTextDigest} from './draft-save.js';
 import {renderReviewChecklist} from './shared/review-checklist.js';
 import {labelReviewContent,requiredAgreementFields} from './agreement-templates.js';
 
-export async function findExistingAgreementEnvelope({client,sourceDocumentId,workspaceId,accountId}){
+async function findEnvelope({client,sourceDocumentId,workspaceId,accountId},rehearsal){
  if(!sourceDocumentId||!workspaceId||!accountId)return null;
- const found=await client.from('studio_agreement_envelopes').select('id,status,source_document_id,account_id,workspace_id,rehearsal').eq('source_document_id',sourceDocumentId).eq('workspace_id',workspaceId).eq('account_id',accountId).eq('rehearsal',false).order('created_at',{ascending:false}).limit(1).maybeSingle();
+ const found=await client.from('studio_agreement_envelopes').select('id,version_id,status,source_document_id,account_id,workspace_id,rehearsal').eq('source_document_id',sourceDocumentId).eq('workspace_id',workspaceId).eq('account_id',accountId).eq('rehearsal',rehearsal).order('created_at',{ascending:false}).limit(1).maybeSingle();
  if(found.error)throw Error(signingLabels.existingUnavailable);
  const envelope=found.data;
- return envelope?.rehearsal===false&&envelope.source_document_id===sourceDocumentId&&envelope.account_id===accountId&&envelope.workspace_id===workspaceId?envelope:null;
+ return envelope?.rehearsal===rehearsal&&envelope.source_document_id===sourceDocumentId&&envelope.account_id===accountId&&envelope.workspace_id===workspaceId?envelope:null;
+}
+export const findExistingAgreementEnvelope=options=>findEnvelope(options,false);
+export async function findExistingSigningRecord(options){
+ const issued=await findEnvelope(options,false);if(issued)return issued;
+ const verification=await findEnvelope(options,true);if(!verification||typeof options.sourceBody!=='string')return verification;
+ const version=await options.client.from('studio_agreement_versions').select('terms').eq('id',verification.version_id).single();
+ if(version.error)throw Error(signingLabels.existingUnavailable);
+ return version.data?.terms?.body===options.sourceBody?verification:null;
 }
 
 // Issuing is separate from saving, PDF preview, email delivery and final access approval.
 export async function mountAgreementIssuance({root,dialog,client,staff,workspace,record,e,icon,isCurrent,onIssued,onResolve,onSaveReview,onPrepareFinal}){
+ dialog.setAttribute('aria-busy','true');
+ try{return await renderAgreementIssuance({root,dialog,client,staff,workspace,record,e,icon,isCurrent,onIssued,onResolve,onSaveReview,onPrepareFinal});}
+ catch{if(root.isConnected&&dialog.open&&isCurrent()){const message=document.createElement('p'),retry=document.createElement('button');message.setAttribute('role','alert');message.textContent='Contract checks could not be completed. Nothing has been sent.';retry.type='button';retry.className='ui-button';retry.innerHTML=icon('core/actions/refresh/refresh.svg')+'Retry checks';retry.onclick=()=>mountAgreementIssuance({root,dialog,client,staff,workspace,record,e,icon,isCurrent,onIssued,onResolve,onSaveReview,onPrepareFinal});root.replaceChildren(message,retry);}}
+ finally{dialog.removeAttribute('aria-busy');}
+}
+async function renderAgreementIssuance({root,dialog,client,staff,workspace,record,e,icon,isCurrent,onIssued,onResolve,onSaveReview,onPrepareFinal}){
  const copy=labels.issuance;
  root.replaceChildren();
  const status=document.createElement('p');status.className='agreement-loading-status';status.setAttribute('role','status');status.innerHTML='<span class="ui-loader-circle" aria-label="Checking contract"></span>';root.append(status);
@@ -63,7 +77,7 @@ export async function mountAgreementIssuance({root,dialog,client,staff,workspace
   const missing=requiredAgreementFields(record.body).filter(key=>key!=='legal review'),dates=blockers.find(item=>item.field==='effective date');
   if(missing.length||dates){const fix=document.createElement('button');fix.type='button';fix.innerHTML=icon('core/actions/edit/edit.svg')+'Complete contract';fix.onclick=()=>{dialog.close();onResolve?.(missing[0]||'effective date');};root.append(fix);}
   const textPending=blockers.some(item=>item.field==='text'),sendingBlocked=blockers.some(item=>item.system||!item.field);
-  if(!textPending){status.textContent=labels.finalizedTextStatus;finalize.innerHTML=icon('core/legal/contracts/signature.svg')+e(labels.sendFinalAction);}
+  if(!textPending){status.textContent=sendingBlocked?'Contract prepared. Sending is unavailable; nothing has been sent.':labels.finalizedTextStatus;finalize.innerHTML=icon('core/legal/contracts/signature.svg')+e(labels.sendFinalAction);finalize.hidden=sendingBlocked;}
   if(onPrepareFinal&&tier&&!missing.length&&textPending&&blockers.every(item=>item.system||item.field==='text')){finalize.disabled=false;if(sendingBlocked)finalize.innerHTML=icon('core/legal/contracts/contract.svg')+e(labels.finalizeTextAction);finalize.onclick=async()=>{finalize.disabled=true;try{record=await onPrepareFinal();await mountAgreementIssuance({root,dialog,client,staff,workspace,record,e,icon,isCurrent,onIssued,onResolve,onSaveReview,onPrepareFinal});}catch(error){status.textContent=error.message||'The contract could not be prepared. Nothing has been sent.';finalize.disabled=false;}};}
   for(const unavailable of blockers.filter(item=>item.system||!item.field)){const notice=document.createElement('p');notice.textContent=unavailable.message;root.append(notice);}root.append(finalize);
   return;
@@ -90,7 +104,16 @@ export async function mountAgreementIssuance({root,dialog,client,staff,workspace
   form.inert=true;
   try{
    const issued=await client.rpc('control_center_issue_agreement',{document:record.id,intake:intake.id,expected_updated_at:record.updated_at,tier,label_signer:staff.account_id,label_signer_name:form.elements.signer.value,starts_on:form.elements.starts.value,ends_on:form.elements.ends.value,review_note:form.elements.review.value,confirmed:form.elements.confirmed.checked});
-   if(issued.error||!issued.data)throw Error(copy.issueError);
+   if(issued.error||!issued.data){
+    const reasons={
+     'A current verified private invitation is required before issuing':'The artist invitation has expired or is no longer verified. Renew the private invitation before issuing this contract.',
+     'Save and review the latest scoped confidential draft':'The contract changed. Close this panel, save your changes and reopen Send to signing.',
+     'This reviewed details version already has a fixed document; open its signing record':'These details already have an issued document. Open its signing record instead of issuing another copy.',
+     'Complete the exact recipient-bound draft and record the actual legal review before issuing':'The saved contract does not match the reviewed artist details. Reopen Artist details and review the latest version.',
+     'Resolve the label and artist contracting-party identity before real issuance':'The label and artist identities could not be validated. Review both parties before issuing.',
+     'Real agreement execution is not enabled for this owner and scope':'Issuing is not enabled for this staff account and workspace.'
+    };throw Error(reasons[issued.error?.message]||copy.issueError);
+   }
    form.hidden=true;status.textContent=copy.issued;
    const next=document.createElement('button');next.type='button';next.className='ui-button';next.innerHTML=icon('core/legal/contracts/signature.svg')+e(copy.addLabelSignature);next.onclick=()=>{dialog.close();onIssued?.(issued.data);};root.append(next);
   }catch(error){

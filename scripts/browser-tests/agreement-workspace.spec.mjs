@@ -19,6 +19,12 @@ test('active artist panes and contract editor expose exactly one visible options
  const options=page.getByRole('button',{name:'More',exact:true}),artist=page.locator('[data-artist-options]:visible'),contract=page.locator('[data-document-editor] button[aria-label="More"]:visible');
  const checkPane=async title=>{await page.getByRole('tab',{name:title,exact:true}).click();await expect(page.getByRole('tab',{name:title,exact:true})).toHaveAttribute('aria-selected','true');await expect(options).toHaveCount(1);await expect(artist).toBeVisible();await expect(contract).toHaveCount(0);const pane=page.getByRole('tabpanel',{name:title,exact:true});await expect(pane.getByRole('button',{name:'More',exact:true})).toBeVisible();await expect(artist).not.toHaveClass(/ui-hover-tooltip/);expect(await artist.getAttribute('data-label')).toBeNull();const layout=await pane.evaluate(node=>{const header=node.querySelector('[data-artist-pane-controls]'),box=node.getBoundingClientRect(),head=header.getBoundingClientRect();return {offset:head.top-box.top,margin:getComputedStyle(header).marginBottom,padding:getComputedStyle(node).paddingTop,display:getComputedStyle(node).display};});expect(layout).toEqual({offset:0,margin:'0px',padding:'0px',display:'grid'});};
  for(const title of ['Artist details','Contracts','Signing','Archive'])await checkPane(title);
+ for(const title of ['Signing','Archive','Signing','Archive']){
+  await checkPane(title);const pane=page.getByRole('tabpanel',{name:title,exact:true}),refresh=pane.locator('[data-rehearsal-refresh]');
+  await expect(refresh).toHaveCount(1);await expect(pane.locator('[data-artist-pane-controls] [data-rehearsal-refresh]')).toHaveCount(1);
+  await expect(refresh).not.toHaveClass(/ui-hover-tooltip/);expect(await refresh.getAttribute('data-label')).toBeNull();await expect(refresh).toHaveAttribute('aria-label',/refresh/i);
+  await refresh.click();await expect(refresh).toBeEnabled();
+ }
  await checkPane('Contracts');await page.getByRole('button',{name:'Open contract',exact:true}).click();const editor=page.locator('[data-document-editor]');await expect(editor).toBeVisible();await expect(options).toHaveCount(1);await expect(contract).toBeVisible();await expect(artist).toHaveCount(0);
  await contract.click();const menu=page.getByRole('dialog',{name:'Contract options',exact:true});await expect(menu).toBeVisible();await expect(menu.getByRole('menuitem',{name:'Studio access',exact:true})).toHaveCount(1);await expect(menu.getByRole('menuitem',{name:'Archive artist',exact:true})).toHaveCount(1);await menu.press('Escape');
  for(const title of ['Artist details','Signing','Archive'])await checkPane(title);
@@ -123,9 +129,9 @@ test('contract review explains blockers before offering an exact-version confirm
  await page.getByRole('checkbox').check();await page.getByRole('button',{name:'Save review'}).click();
  await expect(page.getByText('Legal approval has not been recorded for this version.',{exact:true})).toHaveCount(0);
  expect(await page.evaluate(()=>window.reviewSaved)).toBe('Synthetic independent reviewer approved fixture text version one.');
- await expect(page.getByRole('checkbox',{name:'Review note saved',exact:true})).toBeChecked();await expect(page.getByRole('button',{name:'Prepare final text',exact:true})).toHaveCount(0);await page.getByRole('button',{name:'Finalize contract',exact:true}).click();expect(await page.evaluate(()=>window.preparedFinal)).toBe(true);await expect(page.getByRole('status').first()).toHaveText('Contract text finalized. Nothing has been sent.');await expect(page.getByRole('button',{name:'Send to signing',exact:true})).toBeDisabled();expect(await page.evaluate(()=>window.issueCalls.includes('control_center_issue_agreement'))).toBe(false);
+ await expect(page.getByRole('checkbox',{name:'Review note saved',exact:true})).toBeChecked();await expect(page.getByRole('button',{name:'Prepare final text',exact:true})).toHaveCount(0);await page.getByRole('button',{name:'Finalize contract',exact:true}).click();expect(await page.evaluate(()=>window.preparedFinal)).toBe(true);await expect(page.getByRole('status').first()).toHaveText('Contract prepared. Sending is unavailable; nothing has been sent.');await expect(page.getByRole('button',{name:'Send to signing',exact:true})).toHaveCount(0);expect(await page.evaluate(()=>window.issueCalls.includes('control_center_issue_agreement'))).toBe(false);
  await page.evaluate(()=>window.renderIssuance(1));await expect(page.getByText('The artist and label signer use the same account. A different authorized label signer is required before issuing.',{exact:true})).toBeVisible();
- await page.evaluate(()=>window.renderIssuance(2));await expect(page.getByText('Real contract issuing is not enabled. This preview has not been sent.',{exact:true})).toBeVisible();await expect(page.getByRole('button',{name:'Send to signing',exact:true})).toBeDisabled();
+ await page.evaluate(()=>window.renderIssuance(2));await expect(page.getByText('Real contract issuing is not enabled. This preview has not been sent.',{exact:true})).toBeVisible();await expect(page.getByRole('button',{name:'Send to signing',exact:true})).toHaveCount(0);
  await expect(page.getByRole('button',{name:'Create signing verification',exact:true})).toHaveCount(0);expect(await page.evaluate(()=>window.verificationArguments)).toBeUndefined();
  await page.evaluate(()=>{window.issueCalls=[];});
  await page.evaluate(()=>window.renderIssuance(4));await page.getByRole('button',{name:'Confirm, finalize and send to signing'}).click();expect(await page.evaluate(()=>window.preparedFinal)).toBe(true);await expect(page.getByRole('button',{name:'Prepare final text',exact:true})).toHaveCount(0);
@@ -140,6 +146,20 @@ test('contract review explains blockers before offering an exact-version confirm
  expect(await page.evaluate(()=>window.issueCalls.filter(name=>name==='control_center_issue_agreement').length)).toBe(1);
  await page.evaluate(async()=>{window.existingEnvelope={id:'fixed-envelope',status:'label_signed',source_document_id:'fixture',account_id:'artist',workspace_id:'brand',rehearsal:false};await window.renderIssuance(3);});
  await expect(page.getByRole('status').first()).toHaveText('Sent to signing');await expect(page.getByRole('button',{name:'Confirm, finalize and send to signing',exact:true})).toHaveCount(0);await expect(page.getByRole('button',{name:'Open signing record',exact:true})).toBeVisible();expect(await page.evaluate(()=>window.issueCalls.filter(name=>name==='control_center_issue_agreement').length)).toBe(1);await page.getByRole('button',{name:'Open signing record',exact:true}).click();expect(await page.evaluate(()=>window.signingDestination)).toBe('fixed-envelope');
+});
+
+test('failed sending checks show an error and permit retry without issuing',async({page})=>{
+ await page.route('**/__agreement-issuance-test.js',route=>route.fulfill({contentType:'application/javascript',body:issuanceBundle.outputFiles[0].text}));
+ await page.goto('/');await page.evaluate(async()=>{
+  const {mountAgreementIssuance}=await import('/__agreement-issuance-test.js');document.body.innerHTML='<dialog open><section data-issue></section></dialog>';
+  window.checkAttempts=0;
+  await mountAgreementIssuance({root:document.querySelector('[data-issue]'),dialog:document.querySelector('dialog'),client:{from(){window.checkAttempts++;throw Error('Network unavailable');}},staff:{},workspace:{id:'brand'},record:{id:'contract',title:'Agreement',body:'Fixed text',artist_intake_version_id:'details',tags:[]},e:String,icon:()=>'',isCurrent:()=>true});
+ });
+ await expect(page.getByRole('alert')).toHaveText('Contract checks could not be completed. Nothing has been sent.');
+ await expect(page.locator('dialog')).not.toHaveAttribute('aria-busy');
+ await page.getByRole('button',{name:'Retry checks',exact:true}).click();
+ await expect.poll(()=>page.evaluate(()=>window.checkAttempts)).toBe(2);
+ await expect(page.getByRole('button',{name:'Retry checks',exact:true})).toBeEnabled();
 });
 
 test('verification invitation uses the themed workspace and shared blurred backdrop',async({page})=>{
@@ -226,7 +246,7 @@ test('real signing starts with the label and exposes sending only after its sign
  await page.getByRole('button',{name:'Open document',exact:true}).click();
  await expect(page.getByRole('button',{name:'Send to artist',exact:true})).toHaveCount(0);
  const dialog=page.getByRole('dialog',{name:'Synthetic signing fixture',exact:true});
- await expect(dialog.locator(':scope > header')).toHaveCSS('border-bottom-style','solid');await expect(dialog.locator('.agreement-document-toolbar')).toHaveCSS('border-bottom-width','0px');await expect(dialog.locator('.agreement-reading-guide')).toHaveCount(0);
+ await expect(dialog.locator(':scope > header')).toHaveCSS('border-bottom-style','solid');expect(await dialog.locator(':scope > header').evaluate(el=>{const a=el.getBoundingClientRect(),b=el.parentElement.getBoundingClientRect();return Math.abs(a.left-b.left)<1&&Math.abs(a.right-b.right)<1;})).toBe(true);await expect(dialog.locator('.agreement-document-toolbar')).toHaveCSS('border-bottom-width','0px');await expect(dialog.locator('.agreement-reading-guide')).toHaveCount(0);
  await expect(dialog.locator('.agreement-guide-header')).toHaveCSS('position','sticky');await expect(dialog.locator('.agreement-guide-controls [name=review_initials]')).toBeVisible();
  await expect(dialog.locator('[data-guide-next]')).toHaveCSS('color','rgb(255, 255, 255)');expect(await dialog.evaluate(el=>el.scrollWidth<=el.clientWidth)).toBe(true);
  await expect(dialog.getByLabel('Signer name (record label)',{exact:true})).toHaveValue('Synthetic Label');
@@ -238,6 +258,11 @@ test('real signing starts with the label and exposes sending only after its sign
  await dialog.getByRole('switch',{name:'View as PDF'}).check();await expect(dialog.locator('.agreement-pdf-preview canvas').first()).toBeVisible();await expect(dialog.locator('form')).toBeHidden();await expect(dialog.locator('[data-pdf-loading]')).toHaveCount(0);await dialog.getByRole('switch',{name:'View as PDF'}).uncheck();await expect(dialog.locator('form')).toBeVisible();
  await dialog.getByRole('checkbox',{name:/I have read this fixed agreement/}).check();await page.evaluate(()=>window.rejectFixtureSignature=true);await dialog.getByRole('button',{name:'Sign agreement',exact:true}).click();await expect(dialog.locator('[data-signature-step] > [role=status]')).toContainText('Signing access could not be verified');await expect(dialog.locator('form')).not.toHaveAttribute('inert','');await page.evaluate(()=>window.rejectFixtureSignature=false);await dialog.getByRole('button',{name:'Sign agreement',exact:true}).click();
  await expect(page.getByRole('button',{name:'Send to artist',exact:true})).toBeVisible();await expect(page.getByRole('button',{name:'Approve and activate Studio',exact:true})).toHaveCount(0);
+ const send=page.getByRole('button',{name:'Send to artist',exact:true});await expect(send).toHaveCSS('color','rgb(255, 255, 255)');
+ await expect(dialog.locator('.agreement-activity')).toHaveCSS('border-top-style','solid');
+ const spacing=await send.evaluate(el=>{const evidence=el.previousElementSibling,activity=el.nextElementSibling;return {above:el.getBoundingClientRect().top-evidence.getBoundingClientRect().bottom,below:activity.getBoundingClientRect().top-el.getBoundingClientRect().bottom,padding:parseFloat(getComputedStyle(activity).paddingTop),sharedGap:parseFloat(getComputedStyle(activity).marginTop)};});
+ expect(spacing.above).toBeGreaterThan(0);expect(spacing.below).toBeGreaterThan(0);expect(spacing.padding).toBeCloseTo(spacing.sharedGap,1);
+ expect(await send.evaluate(el=>{const body=el.parentElement,document=body.querySelector('.agreement-rehearsal-document'),evidence=body.querySelector('[data-signature-evidence]'),activity=body.querySelector('.agreement-activity');return Boolean(document.compareDocumentPosition(el)&Node.DOCUMENT_POSITION_FOLLOWING)&&Boolean(evidence.compareDocumentPosition(el)&Node.DOCUMENT_POSITION_FOLLOWING)&&el.nextElementSibling===activity&&getComputedStyle(el).backgroundColor!=='rgba(0, 0, 0, 0)';})).toBe(true);
  expect(await page.evaluate(()=>({role:window.fixtureSignature.role_name,consent:window.fixtureSignature.consent,digest:window.fixtureSignature.expected_digest}))).toEqual({role:'label',consent:true,digest:'a'.repeat(64)});
  await page.getByRole('button',{name:'Send to artist',exact:true}).click();await expect(page.locator('body')).toHaveAttribute('data-fixture-send','prepared');
 });

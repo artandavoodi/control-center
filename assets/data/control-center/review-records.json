@@ -1,0 +1,16 @@
+{
+ "more":"More",
+ "close":"Close record",
+ "options":"Record options",
+ "print":"Print",
+ "pdf":"Export PDF",
+ "notice":"Private review record",
+ "empty":"No records in this view.",
+ "submission":"Submission",
+ "decision":"Submission decision",
+ "reference":"Reference",
+ "date":"Date",
+ "status":"Status",
+ "note":"Decision note",
+ "tier":"Proposed tier"
+}
