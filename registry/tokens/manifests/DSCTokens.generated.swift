@@ -1145,6 +1145,7 @@ enum DSCTokens {
     "reader-sidebar-max": "15rem",
     "reader-outline-min": "12rem",
     "reader-outline-max": "16rem",
+    "reader-progress-dot-size": "4px",
     "stage-circle-desktop": "1200px",
     "stage-circle-mobile": "600px",
     "stage-circle-max-desktop": "1800px",
@@ -3329,6 +3330,9 @@ enum DSCTokens {
     "system-message-border": "var(--feedback-neutral-border)",
     "system-message-title-color": "var(--text-primary-color)",
     "system-message-body-color": "var(--text-secondary-color)",
+    "inline-status-font-size": "var(--caption-1-size)",
+    "inline-status-line-height": "var(--caption-1-line-height)",
+    "inline-status-font-weight": "var(--font-weight-semibold)",
     "loader-circle-size-sm": "0.54rem",
     "loader-circle-size": "0.68rem",
     "loader-circle-size-lg": "0.84rem",
@@ -7389,6 +7393,7 @@ enum DSCTokens {
   static let reader_sidebar_max = "15rem"
   static let reader_outline_min = "12rem"
   static let reader_outline_max = "16rem"
+  static let reader_progress_dot_size = "4px"
   static let stage_circle_desktop = "1200px"
   static let stage_circle_mobile = "600px"
   static let stage_circle_max_desktop = "1800px"
@@ -9573,6 +9578,9 @@ enum DSCTokens {
   static let system_message_border = "var(--feedback-neutral-border)"
   static let system_message_title_color = "var(--text-primary-color)"
   static let system_message_body_color = "var(--text-secondary-color)"
+  static let inline_status_font_size = "var(--caption-1-size)"
+  static let inline_status_line_height = "var(--caption-1-line-height)"
+  static let inline_status_font_weight = "var(--font-weight-semibold)"
   static let loader_circle_size_sm = "0.54rem"
   static let loader_circle_size = "0.68rem"
   static let loader_circle_size_lg = "0.84rem"

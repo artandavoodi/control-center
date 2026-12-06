@@ -25,6 +25,9 @@ sources['settings-category.css']='docs/assets/css/layers/website/home/platform-m
 sources['radio-list.css']='docs/assets/css/core/03-primitives/radio-list.css';
 sources['pickers.css']='docs/assets/css/core/03-primitives/pickers.css';
 sources['dropdown.css']='docs/assets/css/core/03-primitives/dropdown.css';
+sources['document-reader.css']='docs/assets/css/core/04-systems/document-reader.css';
+sources['document-reader.js']='docs/assets/js/core/02-systems/document-reader.js';
+sources['document-reader-markup.js']='docs/assets/js/core/02-systems/document-reader-markup.js';
 const hash=bytes=>createHash('sha256').update(bytes).digest('hex');
 if(process.argv.includes('--sync')){
  const source='../website',revision=execFileSync('git',['-C',source,'rev-parse','HEAD'],{encoding:'utf8'}).trim();

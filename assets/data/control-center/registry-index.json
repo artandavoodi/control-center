@@ -17982,6 +17982,22 @@
       ]
     },
     {
+      "id": "reader-progress-dot-size",
+      "value": "4px",
+      "category": "dimensions",
+      "tags": [
+        "reader",
+        "progress",
+        "dot",
+        "size"
+      ],
+      "source": "registry/tokens/manifests/runtime-tokens.json",
+      "brands": [
+        "neuroartan",
+        "artanrecords"
+      ]
+    },
+    {
       "id": "stage-circle-desktop",
       "value": "1200px",
       "category": "other",
@@ -56065,6 +56081,7 @@
       ],
       "source": "registry/tokens/manifests/runtime-tokens.json",
       "brands": [
+        "control-center",
         "neuroartan",
         "store",
         "artanrecords",
@@ -56085,6 +56102,7 @@
       ],
       "source": "registry/tokens/manifests/runtime-tokens.json",
       "brands": [
+        "control-center",
         "neuroartan",
         "store",
         "artanrecords",
@@ -56171,6 +56189,7 @@
       ],
       "source": "registry/tokens/manifests/runtime-tokens.json",
       "brands": [
+        "control-center",
         "neuroartan",
         "store",
         "artanrecords",
@@ -56240,6 +56259,7 @@
       ],
       "source": "registry/tokens/manifests/runtime-tokens.json",
       "brands": [
+        "control-center",
         "neuroartan",
         "store",
         "artanrecords",
@@ -56259,6 +56279,7 @@
       ],
       "source": "registry/tokens/manifests/runtime-tokens.json",
       "brands": [
+        "control-center",
         "neuroartan",
         "store",
         "artanrecords",
@@ -56279,6 +56300,7 @@
       ],
       "source": "registry/tokens/manifests/runtime-tokens.json",
       "brands": [
+        "control-center",
         "neuroartan",
         "store",
         "artanrecords",
@@ -60167,6 +60189,51 @@
       ],
       "source": "registry/tokens/manifests/runtime-tokens.json",
       "brands": []
+    },
+    {
+      "id": "inline-status-font-size",
+      "value": "var(--caption-1-size)",
+      "category": "typography",
+      "tags": [
+        "inline",
+        "status",
+        "font",
+        "size"
+      ],
+      "source": "registry/tokens/manifests/runtime-tokens.json",
+      "brands": [
+        "neuroartan"
+      ]
+    },
+    {
+      "id": "inline-status-line-height",
+      "value": "var(--caption-1-line-height)",
+      "category": "typography",
+      "tags": [
+        "inline",
+        "status",
+        "line",
+        "height"
+      ],
+      "source": "registry/tokens/manifests/runtime-tokens.json",
+      "brands": [
+        "neuroartan"
+      ]
+    },
+    {
+      "id": "inline-status-font-weight",
+      "value": "var(--font-weight-semibold)",
+      "category": "typography",
+      "tags": [
+        "inline",
+        "status",
+        "font",
+        "weight"
+      ],
+      "source": "registry/tokens/manifests/runtime-tokens.json",
+      "brands": [
+        "neuroartan"
+      ]
     },
     {
       "id": "loader-circle-size-sm",
