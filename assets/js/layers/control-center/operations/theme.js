@@ -27,24 +27,23 @@ export function mountThemeControls(container,onChange){
  root.style.removeProperty('--color-primary1');
  const base=runtime.controlCenterBrandPrimary ||= getComputedStyle(root).getPropertyValue('--color-primary1').trim();
  if(inline)root.style.setProperty('--color-primary1',inline);
- const selection=()=>current.preset||getCurrentThemeState().theme;
+ const resolve=item=>resolveAppearanceTokens(item.tokens,key=>key==='--studio-brand-primary1'?base:getComputedStyle(root).getPropertyValue(key).trim());
+ const persist=value=>{onChange(setTheme(value));sync();};
  const sync=()=>{
-  container.querySelectorAll('[name=appearance]').forEach(input=>input.checked=input.value===selection());
-  container.querySelector('[data-custom-theme]').hidden=getCurrentThemeState().theme!=='custom';
-  container.querySelector('[name=contrast]').value=getCurrentThemeState().contrast;
-  for(const input of container.querySelectorAll('[data-custom-color]'))input.value=getCurrentThemeState().tokens[input.dataset.customColor]||input.value;
+  const state=getCurrentThemeState();
+  for(const button of container.querySelectorAll('[data-appearance-mode]'))button.setAttribute('aria-pressed',String(appearance.presets.some(item=>item.id===button.dataset.appearanceMode)?button.dataset.appearanceMode===current.preset:button.dataset.appearanceMode===state.theme));
+  for(const button of container.querySelectorAll('[data-appearance-contrast]'))button.setAttribute('aria-pressed',String(button.dataset.appearanceContrast===state.contrast));
+  container.querySelector('.home-platform-theme').dataset.activeTheme=state.theme;
+  const palette=container.querySelector('[data-home-platform-theme-palette-select]');palette.disabled=state.theme!=='custom';palette.value=state.palette;container.querySelector('[data-home-platform-dropdown-value=palette]').textContent=palette.selectedOptions[0]?.textContent||'';
+  for(const input of container.querySelectorAll('[data-custom-color]'))input.value=state.tokens[input.dataset.customColor]||input.value;
  };
- for(const input of container.querySelectorAll('[name=appearance]'))input.addEventListener('change',()=>{
-  if(!input.checked)return;
-  const selected=appearance.presets.find(item=>item.id===input.value);
+ for(const button of container.querySelectorAll('[data-appearance-mode]'))button.addEventListener('click',()=>{
+  const mode=button.dataset.appearanceMode,selected=appearance.presets.find(item=>item.id===mode);
   const state=getCurrentThemeState(),fallback=appearance.presets.find(item=>item.effective===state.effective);
-  const resolve=item=>resolveAppearanceTokens(item.tokens,key=>key==='--studio-brand-primary1'?base:getComputedStyle(root).getPropertyValue(key).trim());
-  const value=selected?{preset:selected.id,theme:{theme:'custom',effective:selected.effective,contrast:'standard',tokens:resolve(selected)}}:input.value==='custom'?{preset:'',theme:{...state,theme:'custom',tokens:Object.values(state.tokens).every(value=>/^#[0-9a-f]{6}$/i.test(value))?state.tokens:resolve(fallback)}}:input.value;
-  onChange(setTheme(value));sync();
+  persist(selected?{preset:selected.id,theme:{theme:'custom',effective:selected.effective,contrast:'standard',tokens:resolve(selected)}}:mode==='custom'?{preset:'',theme:{...state,theme:'custom',tokens:Object.values(state.tokens).every(value=>/^#[0-9a-f]{6}$/i.test(value))?state.tokens:resolve(fallback)}}:mode);
  });
- container.querySelector('[name=contrast]').addEventListener('change',event=>{
-  applyThemeState({contrast:event.target.value});const value={preset:current.preset,theme:getCurrentThemeState()};try{localStorage.setItem('control-center.appearance',JSON.stringify(value));}catch{}onChange(value);
- });
- for(const input of container.querySelectorAll('[data-custom-color]'))input.addEventListener('change',()=>{onChange(setTheme({preset:'',theme:{...getCurrentThemeState(),tokens:{...getCurrentThemeState().tokens,[input.dataset.customColor]:input.value}}}));sync();});
+ for(const button of container.querySelectorAll('[data-appearance-contrast]'))button.onclick=()=>persist({preset:current.preset,theme:{...getCurrentThemeState(),contrast:button.dataset.appearanceContrast}});
+ container.querySelector('[data-home-platform-theme-palette-select]').onchange=event=>{const selected=appearance.presets.find(item=>item.id===appearance.palettes[event.target.value]);if(selected)persist({preset:'',theme:{...getCurrentThemeState(),theme:'custom',effective:selected.effective,palette:event.target.value,tokens:resolve(selected)}});};
+ for(const input of container.querySelectorAll('[data-custom-color]'))input.addEventListener('change',()=>persist({preset:'',theme:{...getCurrentThemeState(),tokens:{...getCurrentThemeState().tokens,[input.dataset.customColor]:input.value}}}));
  sync();
 }

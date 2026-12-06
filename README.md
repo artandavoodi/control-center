@@ -148,6 +148,13 @@ registry/propagation
 
 ## Global Design References
 
+Settings and Help use the Studio artist-profile tab source: horizontal icon tabs,
+caption sizing, shared spacing and roving keyboard focus. Panel interiors consume
+the pinned Studio action/settings styles and the canonical Appearance fragment,
+radio lists, dropdown and color picker. Control Center omits the artist-canvas
+effects it cannot render; it does not expose nonfunctional controls. Settings keeps
+one screen-reader heading rather than a repeated visible title.
+
 Appearance uses the canonical Neuroartan theme engine and the same Silver, Gold and Platinum preset data and color resolver as Studio. `scripts/sync-design.mjs` pins the engine; `scripts/sync-appearance.mjs` pins committed Studio sources and verifies their checksums during every build. Staff may choose System, Light, Dark or a preset, adjust contrast and customize the six shared colors. These are visual preferences only, not artist entitlements or permissions. The pre-paint bundle restores the browser preference before loading; active staff can save their own complete state through `control_center_set_appearance_state`, with legacy mode support retained. Unsupported account synchronization is reported rather than silently claimed.
 
 Submission lists open one private record at a time through the shared record directory, including reviewed and historical records. A selected record clears its original list-only hidden state before opening; owner forms retain their decisions and permissions. Existing fixed signing records are reopened rather than duplicated. Artist corrections update eligible drafts, not already issued or signed versions.

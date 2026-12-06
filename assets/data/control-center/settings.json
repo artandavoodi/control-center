@@ -1,0 +1,19 @@
+{
+ "settingsLabel":"Settings topics",
+ "settings":[
+  {"id":"appearance","label":"Appearance","icon":"layers/website/home/platform-menu/settings/platform-menue-settings-appearance.svg"},
+  {"id":"details","label":"Personal details","icon":"core/identity/profile/profile.svg"},
+  {"id":"security","label":"Security","icon":"core/identity/password/password.svg"}
+ ],
+ "helpLabel":"Help topics",
+ "help":[
+  {"id":"guide","label":"Guide","icon":"core/actions/help/help.svg"},
+  {"id":"privacy","label":"Privacy","icon":"core/legal/privacy/privacy.svg"},
+  {"id":"about","label":"About","icon":"core/actions/info/info.svg"}
+ ],
+ "presets":{
+  "silver":"core/interface/themes/silver.svg",
+  "gold":"core/interface/themes/gold.svg",
+  "platinum":"core/interface/themes/platinum.svg"
+ }
+}

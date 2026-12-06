@@ -103,7 +103,7 @@ async function render(){
   }else if(panel==='settings'){
    mountSettings({content,client,user,staff,e,icon,onReset:()=>access.recover(user.email),isCurrent:()=>turn===revision,onTheme:async value=>{const saved=await client.rpc(typeof value==='string'?'control_center_set_appearance':'control_center_set_appearance_state',typeof value==='string'?{mode:value}:{value});const status=root.querySelector('[data-appearance-status]');if(status)status.textContent=saved.error?'Saved in this browser. Account sync is unavailable.':'Appearance saved.';}});
   }else if(panel==='help'){
-   mountHelp({content,user,config,e});
+   mountHelp({content,user,config,e,icon});
   }else if(panel==='development'){
    await mountDevelopment({content,workspace,e,isCurrent:()=>turn===revision});
   }else if(panel==='registry'){

@@ -81,6 +81,30 @@
     "theme-system.js": {
       "file": "docs/assets/js/core/02-systems/theme.js",
       "sha256": "ae1f206fd9f27831fc081dc3ed195e6e0a19dad8382baea4de15ae715324f23f"
+    },
+    "appearance.html.js": {
+      "file": "docs/assets/fragments/layers/website/home/platform-menu/settings/appearance/index.html",
+      "sha256": "c471495784245a0d5fe23d470d8f756818e1a9e9825a56cd41c8543fa6527314"
+    },
+    "appearance.css": {
+      "file": "docs/assets/css/layers/website/home/platform-menu/settings/appearance/index.css",
+      "sha256": "0ef9264ac017a402cbde71009fdb92bb8caa808de28621b553c8ef8b0e1e2d46"
+    },
+    "settings-category.css": {
+      "file": "docs/assets/css/layers/website/home/platform-menu/settings/_shared/settings-category.css",
+      "sha256": "a5120cb20b80830c3adf7f1548e99e0dd65e864b176c4be6c1673a1b7c707a44"
+    },
+    "radio-list.css": {
+      "file": "docs/assets/css/core/03-primitives/radio-list.css",
+      "sha256": "ee8a4f19a799bc1d3a45f28e2a16809bde19f01a1bac0f0d6999f963aad13aa0"
+    },
+    "pickers.css": {
+      "file": "docs/assets/css/core/03-primitives/pickers.css",
+      "sha256": "e80771d6c3975e7743bcbdd1a31c485ee40516cb945de4b1b7201c356df7f9a1"
+    },
+    "dropdown.css": {
+      "file": "docs/assets/css/core/03-primitives/dropdown.css",
+      "sha256": "2f3786c6b2e087451a1bf2f29ee013eec669bcc05d0f9782c1407961ef11cc59"
     }
   }
 }

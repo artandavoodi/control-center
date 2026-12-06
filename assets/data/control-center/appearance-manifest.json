@@ -1,6 +1,6 @@
 {
   "source": "artandavoodi/artanrecords-studio",
-  "revision": "d7fe39e5169a48544d18b78ed87a8e30a708c46a",
+  "revision": "cfbce416094e9e0d5e241dad6af8f139c1fc1f0e",
   "files": {
     "assets/data/control-center/appearance.json": {
       "source": "content/appearance.json",
@@ -9,6 +9,30 @@
     "assets/js/layers/control-center/operations/shared/appearance-values.js": {
       "source": "app/appearance-values.js",
       "sha256": "9616375a9b15b2a44c893fd2a29b4de5d27f078aa66c2ecbca26c7455d36c917"
+    },
+    "assets/js/layers/control-center/operations/shared/appearance-markup.js": {
+      "source": "app/appearance-markup.js",
+      "sha256": "04226473e551d9e4b252861790ec05f953587bcfc59937700fc184830384949d"
+    },
+    "assets/js/layers/control-center/operations/shared/settings-frame.js": {
+      "source": "app/settings-frame.js",
+      "sha256": "548942932921f869113f20f4a58abc03ea5a30a0d62c17e0b96e1805c4828bf3"
+    },
+    "assets/css/layers/control-center/shared/settings-layout.css": {
+      "source": "app/settings-layout.css",
+      "sha256": "d44b1b5eec0c2bb153aadc4d084b545b39904269ee82bfc0140ade91d319c645"
+    },
+    "assets/css/layers/control-center/shared/workspace-tabs.css": {
+      "source": "app/workspace-tabs.css",
+      "sha256": "73772cab9d74a0a904b94deef447c2abb04dd65c746717a6e29542af1fbfee0a"
+    },
+    "assets/css/layers/control-center/shared/workspace-actions.css": {
+      "source": "app/workspace-actions.css",
+      "sha256": "320f45d0232a9e909cc6c722a07da40920bb36509b5c132334fba1b46ef67a07"
+    },
+    "assets/css/layers/control-center/shared/artist-typography.css": {
+      "source": "assets/css/core/01-tokens/typography.tokens.css",
+      "sha256": "64a7e98a6a9234b3614eb77e334a0af383cb28a71c756f53e05709f45c5eaafc"
     }
   }
 }

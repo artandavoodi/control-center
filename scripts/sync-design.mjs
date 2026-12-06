@@ -19,6 +19,12 @@ sources['magnetic-navigation.js']='docs/assets/js/core/02-systems/magnetic-navig
 sources['notifications.css']='docs/assets/css/core/04-systems/notifications.css';
 sources['toggle.css']='docs/assets/css/core/03-primitives/toggle.css';
 sources['theme-system.js']='docs/assets/js/core/02-systems/theme.js';
+sources['appearance.html.js']='docs/assets/fragments/layers/website/home/platform-menu/settings/appearance/index.html';
+sources['appearance.css']='docs/assets/css/layers/website/home/platform-menu/settings/appearance/index.css';
+sources['settings-category.css']='docs/assets/css/layers/website/home/platform-menu/settings/_shared/settings-category.css';
+sources['radio-list.css']='docs/assets/css/core/03-primitives/radio-list.css';
+sources['pickers.css']='docs/assets/css/core/03-primitives/pickers.css';
+sources['dropdown.css']='docs/assets/css/core/03-primitives/dropdown.css';
 const hash=bytes=>createHash('sha256').update(bytes).digest('hex');
 if(process.argv.includes('--sync')){
  const source='../website',revision=execFileSync('git',['-C',source,'rev-parse','HEAD'],{encoding:'utf8'}).trim();
