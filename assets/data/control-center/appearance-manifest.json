@@ -1,6 +1,6 @@
 {
   "source": "artandavoodi/artanrecords-studio",
-  "revision": "cfbce416094e9e0d5e241dad6af8f139c1fc1f0e",
+  "revision": "0afeed49c329bea9a4f856d8bf65300c465e0f33",
   "files": {
     "assets/data/control-center/appearance.json": {
       "source": "content/appearance.json",
@@ -17,6 +17,30 @@
     "assets/js/layers/control-center/operations/shared/settings-frame.js": {
       "source": "app/settings-frame.js",
       "sha256": "548942932921f869113f20f4a58abc03ea5a30a0d62c17e0b96e1805c4828bf3"
+    },
+    "assets/js/layers/control-center/operations/shared/help-center.js": {
+      "source": "app/help-center.mjs",
+      "sha256": "73467c787e06c12d0898c5296cf62fb465fe53ef5c3d6765d56ddc42450ca7bb"
+    },
+    "assets/js/layers/control-center/operations/shared/help-search.js": {
+      "source": "app/shared/search.js",
+      "sha256": "41d1e23049bbe9447e2292544ce2fed669cae4b59c8aa61a00099e173555a768"
+    },
+    "assets/js/layers/control-center/operations/shared/help-search-markup.js": {
+      "source": "foundation/search.mjs",
+      "sha256": "a8997d85faa855ac23c2a0fca9a65a4a51e268b0f668a5724bc676b73287138b"
+    },
+    "assets/data/control-center/help-search.json": {
+      "source": "content/help-search.json",
+      "sha256": "5c4be799e8ea091bd47f696bc05aab5388a1ddb19f5851b568298ea8be4ddc4f"
+    },
+    "assets/css/layers/control-center/shared/help-center.css": {
+      "source": "app/help.css",
+      "sha256": "16e233766689c2396336c262061d3e3ec38f9b5810399a451f1a4fd07e01d9da"
+    },
+    "assets/css/layers/control-center/shared/help-search-controls.css": {
+      "source": "app/shared/store-surfaces.css",
+      "sha256": "3d31347e6457f63e902085175ae368093b39ee1dec57e43e3aa7ca4b97e7a2ee"
     },
     "assets/css/layers/control-center/shared/settings-layout.css": {
       "source": "app/settings-layout.css",

@@ -1,5 +1,5 @@
 import {build as bundle} from 'esbuild';
-import {readFile} from 'node:fs/promises';
+import {readFile,readdir} from 'node:fs/promises';
 import {createHash} from 'node:crypto';
 import {posix} from 'node:path';
 import {execFileSync} from 'node:child_process';
@@ -11,9 +11,20 @@ execFileSync(process.execPath,['scripts/sync-design.mjs'],{stdio:'inherit'});
 execFileSync(process.execPath,['scripts/sync-appearance.mjs'],{stdio:'inherit'});
 execFileSync(process.execPath,['scripts/build-registry.mjs'],{stdio:'inherit'});
 execFileSync(process.execPath,['scripts/build-roles.mjs'],{stdio:'inherit'});
-await build({entryPoints:['assets/js/layers/control-center/operations/main.js'],bundle:true,format:'esm',target:['safari16','chrome110'],outfile:'assets/js/layers/control-center/operations/dist.js',minify:true,define:{__CONTROL_ASSET_REVISION__:JSON.stringify(createHash('sha256').update(await readFile('assets/data/control-center/registry-index.json')).digest('hex').slice(0,16))}});
+const buildHash=createHash('sha256').update(await readFile('package.json'));
+for(const directory of ['assets/js/layers/control-center/operations','assets/css/layers/control-center','assets/data/control-center']){
+ for(const path of (await readdir(directory,{recursive:true})).filter(path=>/\.(?:js|css|json)$/.test(path)&&!['dist.js','theme-init.js'].includes(path)).sort()){
+  buildHash.update(directory+'/'+path+'\0').update(await readFile(directory+'/'+path));
+ }
+}
+const buildRevision=buildHash.digest('hex').slice(0,16);
+await build({entryPoints:['assets/js/layers/control-center/operations/main.js'],bundle:true,format:'esm',target:['safari16','chrome110'],outfile:'assets/js/layers/control-center/operations/dist.js',minify:true,define:{__CONTROL_BUILD_REVISION__:JSON.stringify(buildRevision),__CONTROL_ASSET_REVISION__:JSON.stringify(createHash('sha256').update(await readFile('assets/data/control-center/registry-index.json')).digest('hex').slice(0,16))}});
 await build({entryPoints:['assets/js/layers/control-center/operations/theme.js'],bundle:true,format:'iife',target:['safari16','chrome110'],outfile:'assets/js/layers/control-center/operations/theme-init.js',minify:true});
 const config=JSON.parse(await readFile('assets/data/control-center/operations.json','utf8'));
+const help=JSON.parse(await readFile('assets/data/control-center/help.json','utf8'));
+const helpVersion=JSON.parse(await readFile('package.json','utf8')).version;
+const helpGuide=['# Control Center Help',`Version ${helpVersion} · Build ${buildRevision}`,'Generated from `assets/data/control-center/help.json`. Do not edit this document directly.',...help.sections.flatMap(section=>['## '+section.title,...section.links.flatMap(link=>['### '+link.label,link.description||'',...(link.body||[])])]),'## '+help.about.title,help.about.description,help.about.access].join('\n\n')+'\n';
+await writeIfChanged('docs/help-center.md',Buffer.from(helpGuide));
 // Publish only the staff client and its explicit public dependencies, never the repository.
 const files=['index.html','CNAME','assets/js/layers/control-center/operations/dist.js','assets/js/layers/control-center/operations/theme-init.js','assets/css/layers/control-center/operations.css','assets/css/layers/control-center/shared/themes.css','assets/css/layers/control-center/shared/loaders.css','assets/css/layers/control-center/shared/close-button.css','assets/data/control-center/registry-index.json',...Object.values(JSON.parse(await readFile('registry/icons/manifests/icon-manifest.json','utf8'))).map(item=>'registry/icons/public/assets/'+item.path),'assets/css/layers/control-center/00-orchestrator/00-control-center-all.css','registry/tokens/manifests/control-center.tokens.css',...Object.values(config.chrome).map(path=>'registry/icons/public/assets/'+path),...config.navigation.map(item=>'registry/icons/public/assets/'+item.icon),...config.accountMenu.map(item=>'registry/icons/public/assets/'+item.icon)];
 const output=publishOutput('_site');
