@@ -1,0 +1,11 @@
+[
+ {"id":"tokens","label":"Tokens","icon":"core/files/code/code.svg"},
+ {"id":"icons","label":"Icons","icon":"core/media/image/image.svg"},
+ {"id":"colors","label":"Colors","icon":"system/themes/color.svg"},
+ {"id":"typography","label":"Typography","icon":"core/editorial/text/text.svg"},
+ {"id":"fields","label":"Fields","icon":"system/registry/fields.svg"},
+ {"id":"buttons","label":"Buttons","icon":"core/interface/navigation/button.svg"},
+ {"id":"selection","label":"Selection controls","icon":"system/registry/selection.svg"},
+ {"id":"dimensions","label":"Size & shape","icon":"system/registry/dimensions.svg"},
+ {"id":"motions","label":"Motion & interaction","icon":"system/registry/motions.svg"}
+]

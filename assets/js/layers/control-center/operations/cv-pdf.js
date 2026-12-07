@@ -16,8 +16,8 @@ export async function cvPdf(cv,sections,output={}){
   page.drawImage(item.image,{x,y:y-size,width:size,height:size});
  }
  if(media.length)y-=96;
- const line=(value,size)=>{
-  if(y<48)next();page.drawText(value,{x:48,y,size,font,color:rgb(0,0,0)});y-=size*1.6;
+ const line=(value,size,position='left')=>{
+  if(y<48)next();const width=font.widthOfTextAtSize(value,size),x=position==='center'?(595.28-width)/2:position==='right'?547.28-width:48;page.drawText(value,{x,y,size,font,color:rgb(0,0,0)});y-=size*1.6;
  };
  const wrap=(value,width)=>{
   const lines=[];let current='';
@@ -28,14 +28,16 @@ export async function cvPdf(cv,sections,output={}){
   if(current)lines.push(current);return lines;
  };
  for(const block of cvBlocks(cv,sections)){
+  if(output.separator&&output.separatorStyle&&block.title===sections.find(section=>section.id==='experience')?.label){if(y<100)next();page.drawLine({start:{x:48,y},end:{x:547.28,y},thickness:output.separatorStyle.width,color:rgb(0,0,0),opacity:output.separatorStyle.opacity});y-=24;}
   const skillLines=block.proficiency!==undefined?wrap(block.label,355):null,rowHeight=skillLines?Math.max(38,skillLines.length*16+12):0;
-  if(block.title){if(y<(skillLines?rowHeight+70:100))next();line(block.title,block.title===cv.display_name?20:12);}
+  if(block.title){if(y<(skillLines?rowHeight+70:100))next();const name=block.title===cv.display_name,size=name?Math.min(30,Math.max(15,20*(output.nameScale||100)/100)):12;line(block.title,Math.min(size,499/font.widthOfTextAtSize(block.title,1)),name?output.namePosition:'left');}
+  if(block.logo){if(y<86)next();const logo=await pdf.embedPng(block.logo);page.drawImage(logo,{x:48,y:y-24,width:24,height:24});if(block.proficiency===undefined)y-=32;}
   if(block.proficiency!==undefined){
    if(y<rowHeight+48)next();const ring=output.ring;if(!ring)throw Error('Progress indicator tokens are unavailable.');
-   const options={x:48,y,borderColor:rgb(0,0,0),borderWidth:ring.width,borderLineCap:LineCapStyle.Round};
+   const options={x:523.28,y,borderColor:rgb(0,0,0),borderWidth:ring.width,borderLineCap:LineCapStyle.Round};
    page.drawSvgPath(percentageRingPath(100),{...options,borderOpacity:ring.opacity});
    if(block.proficiency)page.drawSvgPath(percentageRingPath(block.proficiency),{...options,borderOpacity:1});
-   skillLines.forEach((text,index)=>page.drawText(text,{x:82,y:y-15-index*16,size:10,font,color:rgb(0,0,0)}));page.drawText(block.proficiency+'%',{x:500,y:y-15,size:10,font,color:rgb(0,0,0)});y-=rowHeight;continue;
+   skillLines.forEach((text,index)=>page.drawText(text,{x:block.logo?82:48,y:y-15-index*16,size:10,font,color:rgb(0,0,0)}));y-=rowHeight;continue;
   }
   for(const paragraph of block.text.split('\n')){
    for(const text of wrap(paragraph,499))line(text,10);

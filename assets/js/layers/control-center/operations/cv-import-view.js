@@ -1,14 +1,19 @@
 import {readCvExport,mergeCvImport} from './cv-import.js';
 import config from '../../../../data/control-center/cv.json';
 
-export function bindCvImport({host,current,apply,e}){
+export function bindCvImport({host,current,apply,e,icon}){
  const panel=host.querySelector('[data-cv-import-panel]');let incoming=null;
- panel.innerHTML=`<header class="control-center-cv-heading"><h3>Import profile</h3><button type="button" class="global-close-button" aria-label="Close import"><span class="global-close-button__line global-close-button__line--first" aria-hidden="true"></span><span class="global-close-button__line global-close-button__line--second" aria-hidden="true"></span></button></header><label>Profile export<input type="file" accept=".zip,.csv,.json,.xml" data-cv-export></label><p class="control-center-field-note">LinkedIn CSV or ZIP, CV JSON, or Europass XML. Files stay in this browser.</p><div data-cv-import-preview></div><button type="button" class="ui-button ui-button--primary" data-cv-import-apply hidden>Use selected information</button><p role="status" data-cv-import-status></p>`;
- host.querySelector('[data-cv-import]').onclick=()=>{panel.hidden=false;panel.scrollIntoView({block:'start'});};
- panel.querySelector('[aria-label="Close import"]').onclick=()=>panel.hidden=true;
+ panel.innerHTML=`<header class="control-center-dialog-header"><h2>Import profile</h2><button type="button" class="global-close-button" aria-label="Close import"></button></header><div class="control-center-action-row"><button type="button" class="control-center-inline-action" data-cv-choose-export>${icon('core/actions/transfer/upload.svg')}Choose export</button><input type="file" accept=".zip,.csv,.json,.xml" aria-label="Profile export" data-cv-export hidden><span class="control-center-field-note" aria-live="polite" data-cv-filename></span></div><p class="control-center-field-note">LinkedIn CSV or ZIP, CV JSON, or Europass XML. Files stay in this browser.</p><div data-cv-import-preview></div><button type="button" class="ui-button ui-button--primary" data-cv-import-apply hidden>Use selected information</button><p role="status" data-cv-import-status></p>`;
+ const file=panel.querySelector('[data-cv-export]'),select=panel.querySelector('[data-cv-choose-export]'),filename=panel.querySelector('[data-cv-filename]');select.onclick=()=>file.click();
+ window.NeuroartanCloseButtons?.initCloseButtonPrimitive(panel);
+ const trigger=host.querySelector('[data-cv-import]');trigger.setAttribute('aria-haspopup','dialog');trigger.setAttribute('aria-expanded','false');
+ trigger.onclick=()=>{panel.showModal();trigger.setAttribute('aria-expanded','true');};
+ panel.querySelector('[aria-label="Close import"]').onclick=()=>panel.close();
+ panel.addEventListener('close',()=>{trigger.setAttribute('aria-expanded','false');trigger.focus();});
  const status=panel.querySelector('[data-cv-import-status]'),preview=panel.querySelector('[data-cv-import-preview]'),use=panel.querySelector('[data-cv-import-apply]');
  const labels=Object.fromEntries([...config.fields,...config.socialLinks,...config.sections,{id:'summary',label:'Profile'}].map(field=>[field.id,field.label]));
  panel.querySelector('[data-cv-export]').onchange=async event=>{
+  filename.textContent=event.target.files[0]?.name||'';
   use.hidden=true;preview.replaceChildren();incoming=null;
   try{
    const raw=await readCvExport(event.target.files[0]);
@@ -21,6 +26,6 @@ export function bindCvImport({host,current,apply,e}){
  use.onclick=()=>{
   if(!incoming)return;const fields=[...preview.querySelectorAll('input:checked')].map(input=>input.dataset.importField);
   if(!fields.length){status.textContent='Select the fields to import.';return;}
-  apply(mergeCvImport(current(),incoming,fields));panel.hidden=true;
+  try{apply(mergeCvImport(current(),incoming,fields));panel.close();}catch(error){status.textContent=error.message||'The information could not be imported.';}
  };
 }

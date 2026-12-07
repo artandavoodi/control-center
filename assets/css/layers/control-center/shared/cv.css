@@ -1,6 +1,11 @@
 /* CV-specific composition; all spacing, typography, controls and colors stay token-owned. */
 .control-center-cv,.control-center-cv-section,.control-center-cv-entry,.control-center-cv-document { display:grid; gap:var(--spacing-lg); min-inline-size:0; }
 .control-center-cv { box-sizing:border-box; }
+.control-center-cv-identity { display:grid; gap:var(--spacing-sm); align-content:start; }
+.control-center-cv-identity p { margin:0; overflow-wrap:anywhere; }
+.control-center-cv-save { justify-content:center; margin-block-start:var(--spacing-xl); }
+.control-center-cv-logo { grid-column:1; display:flex; flex-wrap:wrap; align-items:center; gap:var(--spacing-sm); }
+.control-center-cv-logo img,.control-center-cv-entry-logo { inline-size:var(--icon-size-md); block-size:var(--icon-size-md); object-fit:contain; }
 .control-center-cv-section { margin-block-start:var(--spacing-xl); }
 .control-center-cv-heading { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:var(--spacing-md); }
 .control-center-cv-heading :is(h2,h3) { margin:0; }
@@ -27,4 +32,4 @@
 .control-center-proficiency output { min-inline-size:var(--control-height-md); font:var(--type-label); }
 .control-center-cv-output { display:grid; gap:var(--spacing-lg); padding-block:var(--spacing-md); }
 .control-center-cv-output h3 { margin:0; font:var(--type-label); }
-@media(max-width:600px){.control-center-cv-entry > .control-center-field-pair > label:nth-child(n+3),.control-center-cv-entry > label { grid-column:1 / -1; }}
+@media(max-width:600px){.control-center-cv-entry > .control-center-field-pair > label:nth-child(n+3),.control-center-cv-entry > label,.control-center-cv-logo { grid-column:1 / -1; }}

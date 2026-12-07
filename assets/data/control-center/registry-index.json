@@ -107433,6 +107433,7 @@
         {
           "brand": "control-center",
           "evidence": [
+            "assets/data/control-center/cv.json",
             "assets/data/control-center/preview-actions.json",
             "assets/js/layers/control-center/operations/dist.js"
           ]
@@ -108559,9 +108560,9 @@
         {
           "brand": "control-center",
           "evidence": [
+            "assets/data/control-center/cv.json",
             "assets/data/control-center/update-actions.json",
-            "assets/js/layers/control-center/operations/dist.js",
-            "assets/js/layers/control-center/operations/documents.js"
+            "assets/js/layers/control-center/operations/cv-import-view.js"
           ]
         },
         {
@@ -113172,8 +113173,18 @@
       "category": "core/editorial",
       "hasArtwork": false,
       "sha256": "e12059ce8e2de342f5d92213581641c5021c69effc241edc3eae4e30bf835c57",
-      "brands": [],
-      "usage": []
+      "brands": [
+        "control-center"
+      ],
+      "usage": [
+        {
+          "brand": "control-center",
+          "evidence": [
+            "assets/data/control-center/registry-categories.json",
+            "assets/js/layers/control-center/operations/dist.js"
+          ]
+        }
+      ]
     },
     {
       "id": "core/editorial/text/type",
@@ -113230,8 +113241,8 @@
           "brand": "control-center",
           "evidence": [
             "assets/data/control-center/operations.json",
-            "assets/data/control-center/update-actions.json",
-            "assets/js/layers/control-center/operations/dist.js"
+            "assets/data/control-center/registry-categories.json",
+            "assets/data/control-center/update-actions.json"
           ]
         },
         {
@@ -114621,10 +114632,18 @@
       "hasArtwork": true,
       "sha256": "a863e748b93b37748ae49d308ec7fa1c3cc740e0bf88cd62bbdfffa07ac37c8d",
       "brands": [
+        "control-center",
         "studio",
         "artanrecords"
       ],
       "usage": [
+        {
+          "brand": "control-center",
+          "evidence": [
+            "assets/data/control-center/registry-categories.json",
+            "assets/js/layers/control-center/operations/dist.js"
+          ]
+        },
         {
           "brand": "studio",
           "evidence": [
@@ -115549,8 +115568,8 @@
           "brand": "control-center",
           "evidence": [
             "assets/data/control-center/operations.json",
-            "assets/data/control-center/update-actions.json",
-            "assets/js/layers/control-center/operations/dist.js"
+            "assets/data/control-center/registry-categories.json",
+            "assets/data/control-center/update-actions.json"
           ]
         },
         {
@@ -134138,6 +134157,110 @@
       ]
     },
     {
+      "id": "system/registry/dimensions",
+      "path": "system/registry/dimensions.svg",
+      "publicPath": "/registry/icons/public/assets/system/registry/dimensions.svg",
+      "source": "registry/icons/source/system/registry/dimensions.svg",
+      "tags": [
+        "system",
+        "registry",
+        "dimensions"
+      ],
+      "category": "system/registry",
+      "hasArtwork": false,
+      "sha256": "d286108d4cbc896837e05ef9ca93701c9ecf9cd983577dcb4bb0a554d65a0e8e",
+      "brands": [
+        "control-center"
+      ],
+      "usage": [
+        {
+          "brand": "control-center",
+          "evidence": [
+            "assets/data/control-center/registry-categories.json",
+            "assets/js/layers/control-center/operations/dist.js"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "system/registry/fields",
+      "path": "system/registry/fields.svg",
+      "publicPath": "/registry/icons/public/assets/system/registry/fields.svg",
+      "source": "registry/icons/source/system/registry/fields.svg",
+      "tags": [
+        "system",
+        "registry",
+        "fields"
+      ],
+      "category": "system/registry",
+      "hasArtwork": false,
+      "sha256": "d286108d4cbc896837e05ef9ca93701c9ecf9cd983577dcb4bb0a554d65a0e8e",
+      "brands": [
+        "control-center"
+      ],
+      "usage": [
+        {
+          "brand": "control-center",
+          "evidence": [
+            "assets/data/control-center/registry-categories.json",
+            "assets/js/layers/control-center/operations/dist.js"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "system/registry/motions",
+      "path": "system/registry/motions.svg",
+      "publicPath": "/registry/icons/public/assets/system/registry/motions.svg",
+      "source": "registry/icons/source/system/registry/motions.svg",
+      "tags": [
+        "system",
+        "registry",
+        "motions"
+      ],
+      "category": "system/registry",
+      "hasArtwork": false,
+      "sha256": "d286108d4cbc896837e05ef9ca93701c9ecf9cd983577dcb4bb0a554d65a0e8e",
+      "brands": [
+        "control-center"
+      ],
+      "usage": [
+        {
+          "brand": "control-center",
+          "evidence": [
+            "assets/data/control-center/registry-categories.json",
+            "assets/js/layers/control-center/operations/dist.js"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "system/registry/selection",
+      "path": "system/registry/selection.svg",
+      "publicPath": "/registry/icons/public/assets/system/registry/selection.svg",
+      "source": "registry/icons/source/system/registry/selection.svg",
+      "tags": [
+        "system",
+        "registry",
+        "selection"
+      ],
+      "category": "system/registry",
+      "hasArtwork": false,
+      "sha256": "d286108d4cbc896837e05ef9ca93701c9ecf9cd983577dcb4bb0a554d65a0e8e",
+      "brands": [
+        "control-center"
+      ],
+      "usage": [
+        {
+          "brand": "control-center",
+          "evidence": [
+            "assets/data/control-center/registry-categories.json",
+            "assets/js/layers/control-center/operations/dist.js"
+          ]
+        }
+      ]
+    },
+    {
       "id": "system/social/behance",
       "path": "system/social/behance.svg",
       "publicPath": "/registry/icons/public/assets/system/social/behance.svg",
@@ -134942,8 +135065,18 @@
       "category": "system/themes",
       "hasArtwork": false,
       "sha256": "e12059ce8e2de342f5d92213581641c5021c69effc241edc3eae4e30bf835c57",
-      "brands": [],
-      "usage": []
+      "brands": [
+        "control-center"
+      ],
+      "usage": [
+        {
+          "brand": "control-center",
+          "evidence": [
+            "assets/data/control-center/registry-categories.json",
+            "assets/js/layers/control-center/operations/dist.js"
+          ]
+        }
+      ]
     },
     {
       "id": "system/themes/dark",

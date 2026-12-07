@@ -7667,6 +7667,30 @@
     "publicPath": "/registry/icons/public/assets/system/cv/skills.svg",
     "sourcePath": "/Users/artan/Documents/Neuroartan/control-center/registry/icons/source/system/cv/skills.svg"
   },
+  "system/registry/dimensions": {
+    "id": "system/registry/dimensions",
+    "path": "system/registry/dimensions.svg",
+    "publicPath": "/registry/icons/public/assets/system/registry/dimensions.svg",
+    "sourcePath": "/Users/artan/Documents/Neuroartan/control-center/registry/icons/source/system/registry/dimensions.svg"
+  },
+  "system/registry/fields": {
+    "id": "system/registry/fields",
+    "path": "system/registry/fields.svg",
+    "publicPath": "/registry/icons/public/assets/system/registry/fields.svg",
+    "sourcePath": "/Users/artan/Documents/Neuroartan/control-center/registry/icons/source/system/registry/fields.svg"
+  },
+  "system/registry/motions": {
+    "id": "system/registry/motions",
+    "path": "system/registry/motions.svg",
+    "publicPath": "/registry/icons/public/assets/system/registry/motions.svg",
+    "sourcePath": "/Users/artan/Documents/Neuroartan/control-center/registry/icons/source/system/registry/motions.svg"
+  },
+  "system/registry/selection": {
+    "id": "system/registry/selection",
+    "path": "system/registry/selection.svg",
+    "publicPath": "/registry/icons/public/assets/system/registry/selection.svg",
+    "sourcePath": "/Users/artan/Documents/Neuroartan/control-center/registry/icons/source/system/registry/selection.svg"
+  },
   "system/social/behance": {
     "id": "system/social/behance",
     "path": "system/social/behance.svg",
