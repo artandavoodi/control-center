@@ -405,6 +405,7 @@ enum DSCIconRegistry {
   static let core_files_folder_open_folder_open = "core/files/folder-open/folder-open"
   static let core_files_folder_remove_folder_remove = "core/files/folder-remove/folder-remove"
   static let core_files_notes_note = "core/files/notes/note"
+  static let core_files_pdf_pdf = "core/files/pdf/pdf"
   static let core_files_presentation_presentation = "core/files/presentation/presentation"
   static let core_files_server_server = "core/files/server/server"
   static let core_files_slides_slides = "core/files/slides/slides"

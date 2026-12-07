@@ -1,6 +1,6 @@
 # Control Center Help
 
-Version 0.1.0 · Build d7ba27058594ee3d
+Version 0.1.0 · Build f34adb8291957f9f
 
 Generated from `assets/data/control-center/help.json`. Do not edit this document directly.
 
@@ -98,7 +98,9 @@ Open My account, then CV. Names, phone, location, email and photo are read-only 
 
 Add experience, education, skills, certifications, languages and portfolio projects. Import profile reads supported LinkedIn CSV or ZIP files, CV JSON and Europass XML in your browser. Review the selected career fields before applying them; descriptions are preserved as written. A profile link or signing in on another website does not connect that account.
 
-View as PDF, Download PDF and Print use the same CV content. More opens photo and QR options for these exports; these preferences stay on this browser. Publish CV link shares a fixed text copy at a public CV address, with a QR code and no recruiter sign-in. A private profile photo is not automatically published. Later private edits do not change that copy until you update the published CV. Unpublish removes the link.
+Links supports multiple websites and social profiles, with a label and optional logo for each. Choose a platform and enter its username or profile address. Remove a link with its close control. Library stores private certificates, motivation letters and documents. Add PDF, PNG, JPEG or WebP files up to 10 MB, then download or delete them from More. Library uploads are not published or marked verified.
+
+More opens Edit layout. Choose Public profile or PDF to edit that version separately. Public profiles use section tabs and the shared appearance toggle; PDF exports use a compact document layout with optional QR code. Save stores both layouts with your private CV. Publish CV link explicitly shares a fixed snapshot, including the selected photo and links, without recruiter sign-in. Later private edits do not change that snapshot until you update the published CV. Unpublish removes public access. PDF, download and print controls are available from the public profile's More menu.
 
 Internal job applications and delegated position changes are separate workflows.
 

@@ -1474,6 +1474,7 @@
       ],
       "source": "registry/tokens/manifests/runtime-tokens.json",
       "brands": [
+        "control-center",
         "neuroartan",
         "store",
         "artanrecords",
@@ -1532,6 +1533,7 @@
       ],
       "source": "registry/tokens/manifests/runtime-tokens.json",
       "brands": [
+        "control-center",
         "neuroartan",
         "store",
         "artanrecords",
@@ -2018,6 +2020,7 @@
       ],
       "source": "registry/tokens/manifests/runtime-tokens.json",
       "brands": [
+        "control-center",
         "neuroartan",
         "store",
         "artanrecords",
@@ -11520,6 +11523,7 @@
       ],
       "source": "registry/tokens/manifests/runtime-tokens.json",
       "brands": [
+        "control-center",
         "neuroartan",
         "store",
         "artanrecords",
@@ -11552,6 +11556,7 @@
       ],
       "source": "registry/tokens/manifests/runtime-tokens.json",
       "brands": [
+        "control-center",
         "neuroartan",
         "store",
         "artanrecords",
@@ -11570,6 +11575,7 @@
       ],
       "source": "registry/tokens/manifests/runtime-tokens.json",
       "brands": [
+        "control-center",
         "neuroartan",
         "artan-live"
       ]
@@ -16738,6 +16744,7 @@
       ],
       "source": "registry/tokens/manifests/runtime-tokens.json",
       "brands": [
+        "control-center",
         "neuroartan",
         "store",
         "artanrecords",
@@ -17105,6 +17112,7 @@
       ],
       "source": "registry/tokens/manifests/runtime-tokens.json",
       "brands": [
+        "control-center",
         "neuroartan",
         "store",
         "artanrecords",
@@ -106787,6 +106795,7 @@
           "brand": "control-center",
           "evidence": [
             "assets/js/layers/control-center/operations/dist.js",
+            "assets/js/layers/control-center/operations/public-cv.dist.js",
             "assets/js/layers/control-center/operations/shared/record-options.js"
           ]
         },
@@ -107655,9 +107664,9 @@
         {
           "brand": "control-center",
           "evidence": [
+            "assets/data/control-center/cv.json",
             "assets/data/control-center/mail.json",
-            "assets/data/control-center/update-actions.json",
-            "assets/js/layers/control-center/operations/agreement-issuance.js"
+            "assets/data/control-center/update-actions.json"
           ]
         },
         {
@@ -113588,6 +113597,33 @@
       "usage": []
     },
     {
+      "id": "core/files/pdf/pdf",
+      "path": "core/files/pdf/pdf.svg",
+      "publicPath": "/registry/icons/public/assets/core/files/pdf/pdf.svg",
+      "source": "registry/icons/source/core/files/pdf/pdf.svg",
+      "tags": [
+        "core",
+        "files",
+        "pdf"
+      ],
+      "category": "core/files",
+      "hasArtwork": false,
+      "sha256": "d286108d4cbc896837e05ef9ca93701c9ecf9cd983577dcb4bb0a554d65a0e8e",
+      "brands": [
+        "control-center"
+      ],
+      "usage": [
+        {
+          "brand": "control-center",
+          "evidence": [
+            "assets/data/control-center/cv.json",
+            "assets/js/layers/control-center/operations/dist.js",
+            "assets/js/layers/control-center/operations/public-cv.dist.js"
+          ]
+        }
+      ]
+    },
+    {
       "id": "core/files/presentation/presentation",
       "path": "core/files/presentation/presentation.svg",
       "publicPath": "/registry/icons/public/assets/core/files/presentation/presentation.svg",
@@ -114305,9 +114341,20 @@
       ],
       "category": "core/identity",
       "hasArtwork": false,
-      "sha256": "e12059ce8e2de342f5d92213581641c5021c69effc241edc3eae4e30bf835c57",
-      "brands": [],
-      "usage": []
+      "sha256": "d286108d4cbc896837e05ef9ca93701c9ecf9cd983577dcb4bb0a554d65a0e8e",
+      "brands": [
+        "control-center"
+      ],
+      "usage": [
+        {
+          "brand": "control-center",
+          "evidence": [
+            "assets/data/control-center/cv.json",
+            "assets/js/layers/control-center/operations/dist.js",
+            "assets/js/layers/control-center/operations/public-cv.dist.js"
+          ]
+        }
+      ]
     },
     {
       "id": "core/identity/security/key",
@@ -117739,9 +117786,18 @@
       "hasArtwork": true,
       "sha256": "59d45662b57cc5a5828dbcda35a354a1bc03df8ad64436b7448ba1ac99bd50ef",
       "brands": [
+        "control-center",
         "neuroartan"
       ],
       "usage": [
+        {
+          "brand": "control-center",
+          "evidence": [
+            "assets/data/control-center/cv.json",
+            "assets/js/layers/control-center/operations/dist.js",
+            "assets/js/layers/control-center/operations/public-cv.dist.js"
+          ]
+        },
         {
           "brand": "neuroartan",
           "evidence": [

@@ -21,6 +21,7 @@ sources['password-field.css']='docs/assets/css/core/03-primitives/password-field
 sources['notifications.css']='docs/assets/css/core/04-systems/notifications.css';
 sources['toggle.css']='docs/assets/css/core/03-primitives/toggle.css';
 sources['theme-system.js']='docs/assets/js/core/02-systems/theme.js';
+sources['theme-toggle.css']='docs/assets/css/core/04-systems/theme-toggle.css';
 sources['appearance.html.js']='docs/assets/fragments/layers/website/home/platform-menu/settings/appearance/index.html';
 sources['appearance.css']='docs/assets/css/layers/website/home/platform-menu/settings/appearance/index.css';
 sources['settings-category.css']='docs/assets/css/layers/website/home/platform-menu/settings/_shared/settings-category.css';

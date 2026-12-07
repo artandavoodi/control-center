@@ -8,6 +8,22 @@ import {normalizeProfileUrl} from '../assets/js/layers/control-center/operations
 import {cvLogo} from '../assets/js/layers/control-center/operations/cv-logo.js';
 import {normalizeCvPresentation} from '../assets/js/layers/control-center/operations/cv-presentation.js';
 import {encodeCvPortrait} from '../assets/js/layers/control-center/operations/cv-output.js';
+import {cvLinks} from '../assets/js/layers/control-center/operations/cv-links.js';
+import {validateCvFile} from '../assets/js/layers/control-center/operations/cv-library.js';
+test('Private library rejects oversized or disguised documents',async()=>{
+ await validateCvFile(new File(['%PDF-1.7\n'], 'certificate.pdf',{type:'application/pdf'}));
+ await assert.rejects(validateCvFile(new File(['<script>bad</script>'],'fake.pdf',{type:'application/pdf'})),/Choose a PDF/);
+ await assert.rejects(validateCvFile({size:10485761}),/10 MB/);
+});
+test('Custom links retain labels and safe logos while replacing legacy platform links',()=>{
+ const logo='data:image/png;base64,iVBORw0KGgo=';
+ const cv=normalizeCv({website:'https://old.example/',links:[{platform:'website',label:'Portfolio',url:'https://new.example/',logo},{platform:'website',label:'Research',url:'https://research.example/'},{platform:'website',label:'Unsafe',url:'javascript:alert(1)'}]});
+ assert.deepEqual(cv.links.map(row=>row.label),['Portfolio','Research']);assert.equal(cv.links[0].logo,logo);assert(!JSON.stringify(cv.links).includes('old.example'));assert.equal(cvLinks({instagram_url:'@artist'})[0].url,'https://www.instagram.com/artist');
+});
+test('PDF and public layout normalization preserves distinct saved choices',()=>{
+ const cv=normalizeCv({presentation:{nameFont:'liberation',namePosition:'right'},publicPresentation:{nameFont:'noto-serif',namePosition:'center'}});
+ assert.equal(cv.presentation.nameFont,'liberation');assert.equal(cv.publicPresentation.nameFont,'noto-serif');assert.equal(cv.publicPresentation.namePosition,'center');
+});
 test('Portrait encoding stays within the saved-image limit instead of silently omitting the photo',()=>{
  const large='data:image/jpeg;base64,'+'A'.repeat(50000),small='data:image/jpeg;base64,AAAA',qualities=[];assert.equal(encodeCvPortrait({toDataURL:(_,quality)=>{qualities.push(quality);return quality>0.5?large:small;}}),small);assert.deepEqual(qualities,[0.85,0.7,0.5]);assert.throws(()=>encodeCvPortrait({toDataURL:()=>large}),/profile photo could not be prepared/);
 });

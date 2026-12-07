@@ -1,5 +1,6 @@
 @import url('./shared/profile-media-editor.css');
 @import url('./shared/cv.css');
+@import url('./shared/theme-toggle.css');
 @import url('./shared/profile-email.css');
 @import url('./shared/verification-code.css');
 @import url('./shared/password-field.css');
@@ -312,7 +313,7 @@ html[data-theme-effective=light] :is(img.control-center-operation-icon,.control-
 .control-center-enquiry-field:has(textarea) { grid-column:1/-1; }
 .control-center-operations :is(button,a):has(> .control-center-operation-icon) { display:inline-flex; align-items:center; gap:var(--spacing-sm); }
 .control-center-action-row { display:flex; flex-wrap:wrap; align-items:center; gap:var(--spacing-md); margin-block:var(--spacing-lg); }
-.control-center-inline-action { display:inline-flex; align-items:center; gap:var(--spacing-sm); min-block-size:var(--control-height-md); padding:0; border:0; background:transparent; color:inherit; font:inherit; text-align:start; cursor:pointer; }
+.control-center-inline-action { display:inline-flex; align-items:center; gap:var(--spacing-sm); min-block-size:var(--control-height-md); padding:0; border:0; background:transparent; color:inherit; font:inherit; text-align:start; text-decoration:none; cursor:pointer; }
 .control-center-enquiry { padding-block:var(--spacing-xl); }
 .control-center-enquiry + .control-center-enquiry { margin-block-start:var(--spacing-xl); }
 .control-center-enquiry-field > p { margin:0; }

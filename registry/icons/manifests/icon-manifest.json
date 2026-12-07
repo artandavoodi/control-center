@@ -2423,6 +2423,12 @@
     "publicPath": "/registry/icons/public/assets/core/files/notes/note.svg",
     "sourcePath": "/Users/artan/Documents/Neuroartan/control-center/registry/icons/source/core/files/notes/note.svg"
   },
+  "core/files/pdf/pdf": {
+    "id": "core/files/pdf/pdf",
+    "path": "core/files/pdf/pdf.svg",
+    "publicPath": "/registry/icons/public/assets/core/files/pdf/pdf.svg",
+    "sourcePath": "/Users/artan/Documents/Neuroartan/control-center/registry/icons/source/core/files/pdf/pdf.svg"
+  },
   "core/files/presentation/presentation": {
     "id": "core/files/presentation/presentation",
     "path": "core/files/presentation/presentation.svg",

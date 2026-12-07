@@ -8,10 +8,10 @@ export function encodeCvPortrait(canvas){
  throw Error('Your profile photo could not be prepared. Choose a simpler photo in My account.');
 }
 
-export function bindCvOutput({host,icon,e,accountId,publicUrl,photoReady,restore,initial,onChange,onEdit}){
+export function bindCvOutput({host,icon,e,accountId,publicUrl,photoReady,restore,initial,initialPublic,onChange,onEdit}){
  const key='control-center:cv-output:v2:'+accountId;let stored;
  try{stored=JSON.parse(localStorage.getItem(key));}catch{}
- let preferences=normalizeCvPresentation(initial||stored);
+ let channel='public',preferences={pdf:normalizeCvPresentation(initial||stored?.pdf||stored),public:normalizeCvPresentation(initialPublic||stored?.public||{...initial,textColor:undefined,backgroundColor:undefined})};
  const anchor=document.createElement('span');host.querySelector('.agreement-document-toolbar').append(anchor);
  const options=bindRecordOptions({host,before:anchor,icon,title:'CV options',triggerLabel:'More',actions:()=>[
   {label:'Edit layout',icon:config.optionIcons.layout,run:()=>onEdit()},
@@ -19,16 +19,16 @@ export function bindCvOutput({host,icon,e,accountId,publicUrl,photoReady,restore
   {label:'Reset layout',icon:config.optionIcons.reset,run:()=>output.update({})},
   {label:'Restore saved CV',icon:config.optionIcons.restore,run:restore}
  ]});options.trigger.dataset.documentOptions='';anchor.remove();
- const output=async({publicView=false}={})=>{
-  const result={...preferences};
-  for(const field of config.presentation.colors)if(!result[field.id])result[field.id]=getComputedStyle(host).getPropertyValue(field.token).trim();
+ const output=async({publicView=false,preview=false,channel:target='pdf'}={})=>{
+  const result={...preferences[target]};
+  if(target==='pdf')for(const field of config.presentation.colors)if(!result[field.id])result[field.id]=getComputedStyle(host).getPropertyValue(field.token).trim();
   if(result.separator){const style=getComputedStyle(host);result.separatorStyle={width:parseFloat(style.getPropertyValue('--border-width-hairline')),opacity:Number(style.getPropertyValue('--overlay-opacity-subtle'))};}
-  if(result.photo){await photoReady;const image=host.querySelector('[data-profile-photo]');if(image?.src&&!image.complete)await image.decode();if(image&&!image.hidden&&image.complete&&image.naturalWidth){const canvas=document.createElement('canvas');canvas.width=canvas.height=256;const context=canvas.getContext('2d'),side=Math.min(image.naturalWidth,image.naturalHeight);context.fillStyle=result.backgroundColor;context.fillRect(0,0,256,256);if(result.photoShape==='circle'){context.beginPath();context.arc(128,128,128,0,Math.PI*2);context.clip();}context.drawImage(image,(image.naturalWidth-side)/2,(image.naturalHeight-side)/2,side,side,0,0,256,256);result.photoData=encodeCvPortrait(canvas);}}
+  if(result.photo){await photoReady;const image=host.querySelector('[data-profile-photo]');if(image?.src&&!image.complete)await image.decode();if(image&&!image.hidden&&image.complete&&image.naturalWidth){const canvas=document.createElement('canvas');canvas.width=canvas.height=256;const context=canvas.getContext('2d'),side=Math.min(image.naturalWidth,image.naturalHeight);context.fillStyle=result.backgroundColor||getComputedStyle(host).getPropertyValue('--bg-color').trim();context.fillRect(0,0,256,256);if(result.photoShape==='circle'){context.beginPath();context.arc(128,128,128,0,Math.PI*2);context.clip();}context.drawImage(image,(image.naturalWidth-side)/2,(image.naturalHeight-side)/2,side,side,0,0,256,256);result.photoData=encodeCvPortrait(canvas);}}
   else delete result.photoData;
-  if(result.qr&&!publicView){const url=publicUrl();if(!url)throw Error('Publish your CV link before including its QR code.');result.qrData=await QRCode.toDataURL(url,{margin:2});}
+  if(result.qr&&!publicView){const url=publicUrl();if(!url&&!preview)throw Error('Publish your CV link before including its QR code.');if(url)result.qrData=await QRCode.toDataURL(url,{margin:2});}
   return result;
  };
- output.preferences=()=>({...preferences});
- output.update=value=>{preferences=normalizeCvPresentation(value);const local={...preferences};delete local.photoData;try{localStorage.setItem(key,JSON.stringify(local));}catch{}onChange?.();};
+ output.preferences=(target=channel)=>({...preferences[target]});output.channel=()=>channel;output.selectChannel=value=>{if(['public','pdf'].includes(value))channel=value;};output.allPreferences=()=>({pdf:{...preferences.pdf},public:{...preferences.public}});
+ output.update=(value,target=channel)=>{preferences[target]=normalizeCvPresentation(value);const local=output.allPreferences();for(const item of Object.values(local))delete item.photoData;try{localStorage.setItem(key,JSON.stringify(local));}catch{}onChange?.();};
  return output;
 }

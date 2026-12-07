@@ -90,6 +90,10 @@
       "file": "docs/assets/js/core/02-systems/theme.js",
       "sha256": "ae1f206fd9f27831fc081dc3ed195e6e0a19dad8382baea4de15ae715324f23f"
     },
+    "theme-toggle.css": {
+      "file": "docs/assets/css/core/04-systems/theme-toggle.css",
+      "sha256": "a5615c37ad2100f16f157131f90b945b761e0d9eb65c06cf9f57d09518b0ee01"
+    },
     "appearance.html.js": {
       "file": "docs/assets/fragments/layers/website/home/platform-menu/settings/appearance/index.html",
       "sha256": "c471495784245a0d5fe23d470d8f756818e1a9e9825a56cd41c8543fa6527314"
