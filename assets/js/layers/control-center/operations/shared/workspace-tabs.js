@@ -1,7 +1,7 @@
 import {settingsFrame} from './settings-frame.js';
 export function mountWorkspaceTabs({host,id,label,items,selected,e,icon,onSelect,layout='tabs',beforeSelect}){
  const panelMarkup=items.map(item=>`<section class="studio-settings-group" role="tabpanel" id="${id}-${e(item.id)}" aria-labelledby="${id}-tab-${e(item.id)}" data-workspace-panel="${e(item.id)}" hidden></section>`).join('');
- host.innerHTML=layout==='settings'?settingsFrame({id,label,items,panels:panelMarkup,icon:item=>icon(item.icon),e,tabAttribute:'data-workspace-tab'}):`<nav class="studio-profile-tabs" role="tablist" aria-label="${e(label)}">${items.map(item=>`<button type="button" role="tab" id="${id}-tab-${e(item.id)}" aria-controls="${id}-${e(item.id)}" aria-selected="false" tabindex="-1" data-workspace-tab="${e(item.id)}">${icon(item.icon)}<span>${e(item.label)}</span></button>`).join('')}</nav><div class="studio-settings-content control-center-settings-content">${panelMarkup}</div>`;
+ host.innerHTML=layout==='settings'?settingsFrame({id,label,items,panels:panelMarkup,icon:item=>item.icon?icon(item.icon):'',e,tabAttribute:'data-workspace-tab'}):`<nav class="studio-profile-tabs" role="tablist" aria-label="${e(label)}">${items.map(item=>`<button type="button" role="tab" id="${id}-tab-${e(item.id)}" aria-controls="${id}-${e(item.id)}" aria-selected="false" tabindex="-1" data-workspace-tab="${e(item.id)}">${item.icon?icon(item.icon):''}<span>${e(item.label)}</span></button>`).join('')}</nav><div class="studio-settings-content control-center-settings-content">${panelMarkup}</div>`;
  const tabs=[...host.querySelectorAll('[data-workspace-tab]')],panels=[...host.querySelectorAll('[data-workspace-panel]')];
  const select=key=>{
   const active=items.find(item=>item.id===key)||items[0];

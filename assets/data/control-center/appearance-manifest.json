@@ -1,10 +1,30 @@
 {
   "source": "artandavoodi/artanrecords-studio",
-  "revision": "0afeed49c329bea9a4f856d8bf65300c465e0f33",
+  "revision": "a1ec716efa1c9b18adb4ec8b20ad80a4d5283394",
   "files": {
     "assets/data/control-center/appearance.json": {
       "source": "content/appearance.json",
       "sha256": "1269fb402e457c666b31a6b010686f32eb5fde83cc8c588d69812ac0b8211488"
+    },
+    "assets/data/control-center/email-change.json": {
+      "source": "content/email-change.json",
+      "sha256": "241b0f97aa35de3010aff31784b7bd18097e3ac431b37c8dc500d47661d29f41"
+    },
+    "assets/js/layers/control-center/operations/shared/email-change.js": {
+      "source": "app/shared/email-change.js",
+      "sha256": "54692716ed68ad3f37448cc1c3cc4e6f129a9adb868af26b7ee3cbe3257800de"
+    },
+    "assets/js/layers/control-center/operations/shared/identity-fields.js": {
+      "source": "app/shared/identity-fields.js",
+      "sha256": "3fe97dbec6afb5cc38f572cec277f78ef6794136059c22703f4da16ca989a1e6"
+    },
+    "assets/js/layers/control-center/operations/shared/verification-code.js": {
+      "source": "app/shared/verification-code.js",
+      "sha256": "65bd2b758e7323ae569212d846ac5b78f4dbeb109e639aca70bc71c1004ac03d"
+    },
+    "assets/css/layers/control-center/shared/verification-code.css": {
+      "source": "app/shared/verification-code.css",
+      "sha256": "41e73a41d7e5bf94003ff14e40abd775a087d90ae58eca610204218c625f0b90"
     },
     "assets/js/layers/control-center/operations/shared/appearance-values.js": {
       "source": "app/appearance-values.js",
@@ -44,7 +64,7 @@
     },
     "assets/css/layers/control-center/shared/settings-layout.css": {
       "source": "app/settings-layout.css",
-      "sha256": "d44b1b5eec0c2bb153aadc4d084b545b39904269ee82bfc0140ade91d319c645"
+      "sha256": "bb11c16c406b59da349f3b90d83de2ffa40cb8d3f183319994921819875b5f23"
     },
     "assets/css/layers/control-center/shared/workspace-tabs.css": {
       "source": "app/workspace-tabs.css",

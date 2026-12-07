@@ -1,5 +1,6 @@
 {
  "title":"Control Center",
+ "panelHeaders":{"profile":"tabs","settings":"tabs","help":"tabs"},
  "description":"Staff operations across the Artan ecosystem",
  "brand":{"name":"Control Center"},
  "agreementDraft":{"title":"Artist agreement — working draft","tags":"legal, agreement, draft, review-required","body":"WORKING DRAFT — NOT FOR SIGNATURE\n\nParties: [to be confirmed]\nScope and services: [to be confirmed]\nTerm and territory: [to be confirmed]\nRecording rights and ownership: [legal review required]\nStore responsibilities and revenue shares: [separate approval required]\nReporting, refunds, reserves and payment terms: [to be confirmed]\nTax responsibilities: [qualified review required]\nTermination and dispute handling: [legal review required]\n\nRequired legal review: [reviewer and approved version not assigned]\nSignature assurance and identity method: [legal decision required]\n\nNo fee, entitlement, acceptance or signature is created by this draft. Complete legal and commercial review before issuing an immutable approved version through the internal signing system. A qualified external provider may be required for the chosen assurance level. The current Studio preview is non-binding and cannot execute this document."},

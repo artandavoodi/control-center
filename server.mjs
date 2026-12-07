@@ -25,8 +25,8 @@ const server=http.createServer(async(request,response)=>{
   if(!['GET','HEAD'].includes(request.method)){reply(response,405,'Method not allowed');return;}
   const url=new URL(request.url||'/','http://127.0.0.1');
   if(url.pathname.startsWith('/api/')){reply(response,410,'Legacy local administration is disabled. Use authenticated staff controls.');return;}
-  const requested=decodeURIComponent(url.pathname==='/'?'/index.html':url.pathname);
-  if(requested.split('/').some(part=>part.startsWith('.'))||!types.has(path.extname(requested))||!(/^\/(assets|registry)\//.test(requested)||requested==='/index.html')){
+  const requested=decodeURIComponent(url.pathname==='/'?'/index.html':url.pathname==='/cv/'?'/cv/index.html':url.pathname);
+  if(requested.split('/').some(part=>part.startsWith('.'))||!types.has(path.extname(requested))||!(/^\/(assets|registry)\//.test(requested)||['/index.html','/cv/index.html'].includes(requested))){
    reply(response,403,'Forbidden');return;
   }
   const target=await realpath(path.resolve(root,requested.slice(1)));

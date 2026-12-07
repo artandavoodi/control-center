@@ -4,6 +4,11 @@ import {createHash} from 'node:crypto';
 const manifestPath='assets/data/control-center/appearance-manifest.json';
 const sources={
  'assets/data/control-center/appearance.json':'content/appearance.json',
+ 'assets/data/control-center/email-change.json':'content/email-change.json',
+ 'assets/js/layers/control-center/operations/shared/email-change.js':'app/shared/email-change.js',
+ 'assets/js/layers/control-center/operations/shared/identity-fields.js':'app/shared/identity-fields.js',
+ 'assets/js/layers/control-center/operations/shared/verification-code.js':'app/shared/verification-code.js',
+ 'assets/css/layers/control-center/shared/verification-code.css':'app/shared/verification-code.css',
  'assets/js/layers/control-center/operations/shared/appearance-values.js':'app/appearance-values.js',
  'assets/js/layers/control-center/operations/shared/appearance-markup.js':'app/appearance-markup.js',
  'assets/js/layers/control-center/operations/shared/settings-frame.js':'app/settings-frame.js',

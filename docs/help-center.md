@@ -1,6 +1,6 @@
 # Control Center Help
 
-Version 0.1.0 · Build fbb88c99cada1ed1
+Version 0.1.0 · Build 2987192b255b36da
 
 Generated from `assets/data/control-center/help.json`. Do not edit this document directly.
 
@@ -94,17 +94,19 @@ A saved draft or completed review is not delivery to music services. Distributio
 
 Keep a private CV and choose what to publish.
 
-Open My account, then CV. Add experience, education, certifications, languages and your chosen contact information. Save CV stores your private version; switching tabs also saves valid changes.
+Open My account, then CV. Names, phone, location, email and photo are read-only reflections of My account. Update those details in My account; career information is edited in CV. Your display name identifies you in the console without replacing your legal CV name or changing permissions.
 
-View document, View as PDF, Download PDF and Print use the same CV content. Publish CV link shares a fixed copy and provides its QR code. Later private edits do not change that copy until you update the published CV. Unpublish removes the link.
+Add experience, education, skills, certifications, languages and portfolio projects. Import profile reads supported LinkedIn CSV or ZIP files, CV JSON and Europass XML in your browser. Review the selected career fields before applying them; descriptions are preserved as written. A profile link or signing in on another website does not connect that account.
 
-CV content never changes your staff role, permissions or legal identity. Personal details remain shared between My account and Settings. Internal job applications and delegated position changes are separate workflows.
+View as PDF, Download PDF and Print use the same CV content. More opens photo and QR options for these exports; these preferences stay on this browser. Publish CV link shares a fixed text copy at a public CV address, with a QR code and no recruiter sign-in. A private profile photo is not automatically published. Later private edits do not change that copy until you update the published CV. Unpublish removes the link.
+
+Internal job applications and delegated position changes are separate workflows.
 
 ### Manage account and appearance
 
 Update personal settings without changing permissions.
 
-Use the account menu for your personal details and Settings. Appearance controls your own theme and presentation; it does not change an artist's agreement tier.
+My account contains personal details, Security and CV. Security contains password reset and verified email changes. Settings contains Appearance only; it does not change an artist's agreement tier.
 
 Use the password reset action for your verified account and keep passwords and verification codes private. Changes to organizational access require authorized staff management, not profile edits.
 

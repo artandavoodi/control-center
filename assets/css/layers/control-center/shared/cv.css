@@ -1,15 +1,17 @@
 /* CV-specific composition; all spacing, typography, controls and colors stay token-owned. */
 .control-center-cv,.control-center-cv-section,.control-center-cv-entry,.control-center-cv-document { display:grid; gap:var(--spacing-lg); min-inline-size:0; }
-.control-center-cv { max-inline-size:var(--reading-width-md); margin-inline:auto; }
+.control-center-cv { inline-size:100%; box-sizing:border-box; max-inline-size:var(--reading-width-md); margin-inline:auto; }
 .control-center-cv-section { margin-block-start:var(--spacing-xl); }
 .control-center-cv-heading { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:var(--spacing-md); }
 .control-center-cv-heading :is(h2,h3) { margin:0; }
 .control-center-cv-entry { padding-block:var(--spacing-lg); }
 .control-center-cv [data-cv-rows] { display:grid; gap:var(--spacing-lg); }
+.control-center-cv [data-cv-part] { display:grid; gap:var(--spacing-lg); min-inline-size:0; }
 .control-center-cv-document p { white-space:pre-wrap; overflow-wrap:anywhere; margin:0; }
 .control-center-cv-document h2 { font-size:var(--font-size-h4); font-weight:var(--font-weight-medium); margin-block:0 var(--spacing-sm); }
 .control-center-cv-document section:first-child h2 { font-size:var(--font-size-h2); }
 .control-center-cv-public { inline-size:min(var(--reading-width-md),calc(100% - var(--spacing-xl) * 2)); margin-inline:auto; padding-block:var(--spacing-xl); }
 [data-cv-sharing] { display:grid; justify-items:start; gap:var(--spacing-lg); overflow-wrap:anywhere; }
-[data-cv-document] { margin-block-start:var(--spacing-xl); }
-[data-cv-document] canvas { display:block; inline-size:100%; block-size:auto; margin-block-end:var(--spacing-lg); }
+[data-cv-preview] canvas { display:block; inline-size:100%; block-size:auto; margin-block-end:var(--spacing-lg); }
+.control-center-cv .control-center-cv-import-choice { display:flex; align-items:flex-start; gap:var(--spacing-sm); padding-block:var(--spacing-sm); overflow-wrap:anywhere; }
+.control-center-cv-import-choice input { flex:none; margin-block-start:var(--spacing-2xs); }

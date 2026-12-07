@@ -26,7 +26,6 @@ config.functions.push({id:'local-previews',panel:'previews',label:'Start local p
 import {hasPermission,permittedNavigation} from './access.js';
 import {createAccess} from './auth.js';
 import {mountAccountWorkspace} from './account-workspace.js';
-import {mountPublicCv} from './cv.js';
 import {mountOrganization} from './organization.js';
 import {mountWorkspace,readWorkspacePreference,rememberWorkspace} from './workspace.js';
 import {flushDraftSaves,discardDraftSaves} from './draft-save.js';
@@ -144,7 +143,7 @@ function showError(error){const status=root.querySelector('[data-operation-statu
 const publicCv=new URL(location.href).searchParams.get('cv');
 if(publicCv){
  if(!/^[a-f0-9-]{36}$/i.test(publicCv))root.textContent='This CV is not available.';
- else mountPublicCv({root,client,token:publicCv,e,icon}).catch(()=>{root.textContent='This CV could not be loaded.';});
+ else location.replace('/cv/?ref='+encodeURIComponent(publicCv));
 }else{
  client.auth.onAuthStateChange(event=>{if(event==='SIGNED_OUT'){++revision;signin();}});
  showLoading(root);

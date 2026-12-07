@@ -1,6 +1,8 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {normalizeCv,cvBlocks} from '../assets/js/layers/control-center/operations/cv-model.js';
+import {csvRows,readCvExport,mergeCvImport} from '../assets/js/layers/control-center/operations/cv-import.js';
+import {zipSync,strToU8} from 'fflate';
 test('CV content never inherits staff permissions or private identity fields',()=>{
  const cv=normalizeCv({display_name:'  Public Name  ',date_of_birth:'1990-01-01',account_id:'private-id',permissions:['staff.manage'],experience:[{title:'Designer',salary:'private',description:'Original text'}]});
  assert.equal(cv.display_name,'Public Name');assert(!('date_of_birth' in cv));assert(!('account_id' in cv));assert(!('permissions' in cv));assert(!('salary' in cv.experience[0]));assert.equal(cv.experience[0].description,'Original text');
@@ -12,4 +14,27 @@ test('CV normalization bounds content without inventing employment or education'
 test('One content projection supplies document and PDF views',()=>{
  const blocks=cvBlocks(normalizeCv({display_name:'Name',experience:[{title:'Designer',organization:'Example',start:'2024',end:'Present'}]}),[{id:'experience',label:'Experience'}]);
  assert.equal(blocks[1].title,'Experience');assert.match(blocks[1].text,/2024 – Present/);assert(!JSON.stringify(blocks).includes('undefined'));
+});
+test('CV names derive from first and last name, and legacy skills become editable rows',()=>{
+ const cv=normalizeCv({first_name:' Test ',last_name:' Person ',display_name:'Outdated',skills:'Design\nResearch, Communication'});
+ assert.equal(cv.display_name,'Test Person');assert.deepEqual(cv.skills.map(row=>row.title),['Design','Research','Communication']);
+});
+test('CSV preserves quoted punctuation, newlines and original descriptions',async()=>{
+ assert.deepEqual(csvRows('Name,Description\n"A, B","Line 1\nLine ""2"""\n'),[['Name','Description'],['A, B','Line 1\nLine "2"']]);
+ const result=await readCvExport(new File(['Company Name,Title,Description\nExample,Designer,"My original description."\n'],'Positions.csv'));
+ assert.equal(result.experience[0].description,'My original description.');
+});
+test('LinkedIn archives ignore contacts and import only supported career files',async()=>{
+ const archive=zipSync({'Profile.csv':strToU8('First Name,Last Name\nTest,Person\n'),'Skills.csv':strToU8('Name\nDesign\n'),'Contacts.csv':strToU8('PRIVATE CONTACTS MUST NOT BE IMPORTED')});
+ const result=await readCvExport(new File([archive],'profile.zip'));assert.equal(result.first_name,'Test');assert.equal(result.skills[0].title,'Design');assert(!JSON.stringify(result).includes('PRIVATE CONTACTS'));
+});
+test('Profile imports retain existing entries and do not manufacture missing experience',()=>{
+ const current={first_name:'Existing',experience:[{title:'Designer',organization:'Example'}]};
+ const result=mergeCvImport(current,{first_name:'Imported',experience:[{title:'Designer',organization:'Example'},{title:'Researcher',organization:'Other'}]},['experience']);
+ assert.equal(result.first_name,'Existing');assert.equal(result.experience.length,2);assert(!('education'in result));
+});
+test('Oversized and unrelated profile files fail closed',async()=>{
+ await assert.rejects(readCvExport(new File(['{}'],'file.txt')),/Choose LinkedIn/);
+ await assert.rejects(readCvExport(new File([new Uint8Array(5242881)],'profile.zip')),/5 MB/);
+ const archive=zipSync({'Skills.csv':new Uint8Array(2097153)});await assert.rejects(readCvExport(new File([archive],'profile.zip')),/too large/);
 });

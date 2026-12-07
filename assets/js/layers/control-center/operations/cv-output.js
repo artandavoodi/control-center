@@ -1,0 +1,20 @@
+import {bindRecordOptions} from './shared/record-options.js';
+import QRCode from 'qrcode';
+
+export function bindCvOutput({host,icon,e,accountId,publicUrl}){
+ const key='control-center:cv-output:'+accountId;
+ let preferences={photo:false,photoPosition:'left',qr:false,qrPosition:'right'};
+ try{const saved=JSON.parse(localStorage.getItem(key));if(saved&&typeof saved==='object')for(const field of Object.keys(preferences)){if(typeof preferences[field]==='boolean'&&typeof saved[field]==='boolean')preferences[field]=saved[field];else if(['left','center','right'].includes(saved[field]))preferences[field]=saved[field];}}catch{}
+ const anchor=document.createElement('span');host.querySelector('.agreement-document-toolbar').append(anchor);
+ const options=bindRecordOptions({host,before:anchor,icon,title:'PDF options',triggerLabel:'More',renderContent:menu=>{
+  menu.innerHTML=`<p>For PDF, download and print on this browser.</p>${[['photo','Profile photo'],['qr','Public CV QR code']].map(([field,label])=>`<label class="control-center-operation-check"><input type="checkbox" name="${field}"${preferences[field]?' checked':''}>${e(label)}</label><label>${e(label)} position<select name="${field}Position">${['left','center','right'].map(position=>`<option value="${position}"${preferences[field+'Position']===position?' selected':''}>${position[0].toUpperCase()+position.slice(1)}</option>`).join('')}</select></label>`).join('')}`;
+  menu.onchange=()=>{for(const field of ['photo','qr']){preferences[field]=menu.querySelector(`[name="${field}"]`).checked;preferences[field+'Position']=menu.querySelector(`[name="${field}Position"]`).value;}try{localStorage.setItem(key,JSON.stringify(preferences));}catch{}};
+ }});
+ options.trigger.dataset.documentOptions='';anchor.remove();
+ return async()=>{
+  const output={...preferences};
+  if(output.photo){const image=host.querySelector('[data-profile-photo]');if(!image||image.hidden||!image.complete||!image.naturalWidth)throw Error('Add your profile photo in My account before including it.');const canvas=document.createElement('canvas');canvas.width=canvas.height=256;const context=canvas.getContext('2d');const side=Math.min(image.naturalWidth,image.naturalHeight);context.fillStyle='#fff';context.fillRect(0,0,256,256);context.drawImage(image,(image.naturalWidth-side)/2,(image.naturalHeight-side)/2,side,side,0,0,256,256);output.photoData=canvas.toDataURL('image/jpeg',0.9);}
+  if(output.qr){const url=publicUrl();if(!url)throw Error('Publish your CV link before including its QR code.');output.qrData=await QRCode.toDataURL(url,{margin:2});}
+  return output;
+ };
+}

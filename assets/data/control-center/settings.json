@@ -1,9 +1,7 @@
 {
  "settingsLabel":"Settings topics",
  "settings":[
-  {"id":"appearance","label":"Appearance","icon":"layers/website/home/platform-menu/settings/platform-menue-settings-appearance.svg"},
-  {"id":"details","label":"Personal details","icon":"core/identity/profile/profile.svg"},
-  {"id":"security","label":"Security","icon":"core/identity/password/password.svg"}
+  {"id":"appearance","label":"Appearance","icon":"layers/website/home/platform-menu/settings/platform-menue-settings-appearance.svg"}
  ],
  "helpLabel":"Help topics",
  "help":[
