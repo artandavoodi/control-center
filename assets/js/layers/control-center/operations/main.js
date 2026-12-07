@@ -1,4 +1,5 @@
 import {createClient} from '@supabase/supabase-js';
+import './shared/password-field.js';
 import config from '../../../../data/control-center/operations.json';
 import updateConfig from '../../../../data/control-center/update-actions.json';
 import {mountUpdates} from './updates.js';

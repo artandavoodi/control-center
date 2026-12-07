@@ -16,6 +16,8 @@ sources['toast.js']='docs/assets/js/core/02-systems/toast.js';
 sources['toast.css']='docs/assets/css/core/04-systems/toast.css';
 sources['notification-feed.js']='docs/assets/js/core/02-systems/notification-feed.js';
 sources['magnetic-navigation.js']='docs/assets/js/core/02-systems/magnetic-navigation.js';
+sources['password-field.js']='docs/assets/js/core/02-systems/password-field.js';
+sources['password-field.css']='docs/assets/css/core/03-primitives/password-field.css';
 sources['notifications.css']='docs/assets/css/core/04-systems/notifications.css';
 sources['toggle.css']='docs/assets/css/core/03-primitives/toggle.css';
 sources['theme-system.js']='docs/assets/js/core/02-systems/theme.js';
@@ -30,7 +32,9 @@ sources['document-reader.js']='docs/assets/js/core/02-systems/document-reader.js
 sources['document-reader-markup.js']='docs/assets/js/core/02-systems/document-reader-markup.js';
 const hash=bytes=>createHash('sha256').update(bytes).digest('hex');
 if(process.argv.includes('--sync')){
- const source='../website',revision=execFileSync('git',['-C',source,'rev-parse','HEAD'],{encoding:'utf8'}).trim();
+ const source='../website',requested=process.argv.find(argument=>argument.startsWith('--revision='))?.slice('--revision='.length);
+ if(requested&&!/^[a-f0-9]{40}$/.test(requested))throw Error('Use a full committed design revision');
+ const revision=requested||execFileSync('git',['-C',source,'rev-parse','HEAD'],{encoding:'utf8'}).trim();
  await mkdir(target,{recursive:true});const files={};
  for(const [name,file] of Object.entries(sources)){const original=execFileSync('git',['-C',source,'show',revision+':'+file]);const bytes=name.endsWith('.html.js')?Buffer.from('export default '+JSON.stringify(original.toString())+';\n'):original;await writeFile(destination(name),bytes);files[name]={file,sha256:hash(bytes)};}
  await writeFile(target+'/manifest.json',JSON.stringify({source:'artandavoodi/website',revision,files},null,2)+'\n');

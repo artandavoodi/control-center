@@ -17188,6 +17188,7 @@
       ],
       "source": "registry/tokens/manifests/runtime-tokens.json",
       "brands": [
+        "control-center",
         "neuroartan",
         "store",
         "artanrecords",
@@ -61480,7 +61481,9 @@
         "width"
       ],
       "source": "registry/tokens/manifests/runtime-tokens.json",
-      "brands": []
+      "brands": [
+        "control-center"
+      ]
     },
     {
       "id": "data-gauge-track-color",
@@ -107765,8 +107768,8 @@
           "brand": "control-center",
           "evidence": [
             "assets/data/control-center/chart-controls.json",
-            "assets/data/control-center/update-actions.json",
-            "assets/js/layers/control-center/operations/agreement-workspace.js"
+            "assets/data/control-center/cv.json",
+            "assets/data/control-center/update-actions.json"
           ]
         },
         {
@@ -107812,9 +107815,18 @@
       "hasArtwork": true,
       "sha256": "0f07cc7401d26b9bdafaec8efda0a5d810f6d7d87e00e3f0a6f8bf497e7eb1d1",
       "brands": [
+        "control-center",
         "neuroartan"
       ],
       "usage": [
+        {
+          "brand": "control-center",
+          "evidence": [
+            "assets/data/control-center/cv.json",
+            "assets/js/layers/control-center/operations/dist.js",
+            "assets/js/layers/control-center/operations/public-cv.dist.js"
+          ]
+        },
         {
           "brand": "neuroartan",
           "evidence": [
@@ -113704,7 +113716,9 @@
         {
           "brand": "control-center",
           "evidence": [
-            "assets/js/layers/control-center/operations/shared/document-reader.js"
+            "assets/js/layers/control-center/operations/dist.js",
+            "assets/js/layers/control-center/operations/shared/document-reader.js",
+            "assets/js/layers/control-center/operations/shared/password-field.js"
           ]
         },
         {
@@ -113762,7 +113776,9 @@
         {
           "brand": "control-center",
           "evidence": [
-            "assets/js/layers/control-center/operations/shared/document-reader.js"
+            "assets/js/layers/control-center/operations/dist.js",
+            "assets/js/layers/control-center/operations/shared/document-reader.js",
+            "assets/js/layers/control-center/operations/shared/password-field.js"
           ]
         },
         {

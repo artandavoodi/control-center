@@ -70,6 +70,14 @@
       "file": "docs/assets/js/core/02-systems/magnetic-navigation.js",
       "sha256": "d4ea49568edc7f5d8e0348b745283e36da452384a15ae6637a667b4c320dd379"
     },
+    "password-field.js": {
+      "file": "docs/assets/js/core/02-systems/password-field.js",
+      "sha256": "d4dc75b4f53a934880bd04f2761dc4a9d941581910253f0ed8bb903debed4446"
+    },
+    "password-field.css": {
+      "file": "docs/assets/css/core/03-primitives/password-field.css",
+      "sha256": "2f6bad49c2e0ffcb7f1125ea71e4a21532cfec9ee9530ccebe2f8247cfe522a1"
+    },
     "notifications.css": {
       "file": "docs/assets/css/core/04-systems/notifications.css",
       "sha256": "b84ed037fd01e7b9013ad6bb9759cabd79e35d014d10bb2863afd45192e56d47"

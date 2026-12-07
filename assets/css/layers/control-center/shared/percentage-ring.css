@@ -1,0 +1,8 @@
+/* Shared static percentage indicator. Geometry is owned by percentage-ring.js. */
+:root { --percentage-ring-stroke-width:var(--data-gauge-track-width); --percentage-ring-track-opacity:var(--overlay-opacity-subtle); }
+.ui-percentage-ring { flex:none; inline-size:var(--icon-size-md); block-size:var(--icon-size-md); overflow:visible; }
+.ui-percentage-ring path { fill:none; stroke:currentColor; stroke-width:var(--percentage-ring-stroke-width); stroke-linecap:round; vector-effect:non-scaling-stroke; }
+.ui-percentage-ring .ui-percentage-ring__track { opacity:var(--percentage-ring-track-opacity); }
+.ui-proficiency-row { display:flex; align-items:center; gap:var(--spacing-md); }
+.ui-proficiency-row > span:not(:last-child) { min-inline-size:0; overflow-wrap:anywhere; }
+.ui-proficiency-row > :last-child { margin-inline-start:auto; font:var(--type-label); }

@@ -1,4 +1,5 @@
 import config from '../../../../data/control-center/cv.json' with {type:'json'};
+import {percentageValue} from './shared/percentage-ring.js';
 export const cvSections=config.sections.map(section=>section.id);
 const text=(value,max=200)=>String(value??'').trim().slice(0,max);
 export function normalizeCv(value={}){
@@ -9,5 +10,5 @@ export function normalizeCv(value={}){
  return cv;
 }
 export function cvBlocks(cv,labels){
- return [{title:cv.display_name,text:[cv.headline,cv.location,[cv.email,cv.phone].filter(Boolean).join(' · '),...config.socialLinks.map(field=>cv[field.id])].filter(Boolean).join('\n')},...(cv.summary?[{title:'Profile',text:cv.summary}]:[]),...labels.flatMap(section=>(cv[section.id]||[]).filter(row=>row.title||row.organization).map((row,index)=>({title:index===0?section.label:'',text:[row.title,row.organization,[row.start,row.end].filter(Boolean).join(' – '),row.location,row.description,row.url].filter(Boolean).join('\n')})))];
+ return [{title:cv.display_name,text:[cv.headline,cv.location,[cv.email,cv.phone].filter(Boolean).join(' · '),...config.socialLinks.map(field=>cv[field.id])].filter(Boolean).join('\n')},...(cv.summary?[{title:'Profile',text:cv.summary}]:[]),...labels.flatMap(section=>(cv[section.id]||[]).filter(row=>row.title||row.organization).map((row,index)=>({title:index===0?section.label:'',text:[row.title,row.organization,[row.start,row.end].filter(Boolean).join(' – '),row.location,row.description,row.url].filter(Boolean).join('\n'),...(section.id==='skills'&&percentageValue(row.organization)!==null?{proficiency:percentageValue(row.organization),label:row.title}:{})})))];
 }

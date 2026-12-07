@@ -4,8 +4,13 @@
 .control-center-cv-section { margin-block-start:var(--spacing-xl); }
 .control-center-cv-heading { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:var(--spacing-md); }
 .control-center-cv-heading :is(h2,h3) { margin:0; }
-.control-center-cv-entry { padding-block:var(--spacing-lg); }
-.control-center-cv-entry > button { justify-self:start; }
+.control-center-cv-entry,.control-center-cv-list-head { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)) var(--control-height-md); column-gap:var(--spacing-md); align-items:center; }
+.control-center-cv-entry { padding-block:var(--spacing-sm); row-gap:var(--spacing-md); }
+.control-center-cv-entry > .control-center-field-pair { display:contents; }
+.control-center-cv-entry > .control-center-field-pair > label:nth-child(odd) { grid-column:1; }
+.control-center-cv-entry > .control-center-field-pair > label:nth-child(even) { grid-column:2; }
+.control-center-cv-entry > label { grid-column:1 / 3; }
+.control-center-cv-entry > button { grid-column:3; grid-row:1; justify-self:center; align-self:center; }
 .control-center-cv [data-cv-rows] { display:grid; gap:var(--spacing-lg); }
 .control-center-cv [data-cv-part] { display:grid; gap:var(--spacing-lg); min-inline-size:0; }
 .control-center-cv-document p { white-space:pre-wrap; overflow-wrap:anywhere; margin:0; }
@@ -17,6 +22,9 @@
 .control-center-cv .control-center-cv-import-choice { display:flex; align-items:flex-start; gap:var(--spacing-sm); padding-block:var(--spacing-sm); overflow-wrap:anywhere; }
 .control-center-cv-import-choice input { flex:none; margin-block-start:var(--spacing-2xs); }
 .control-center-field-label,.control-center-proficiency { display:flex; align-items:center; gap:var(--spacing-md); }
+.control-center-proficiency { min-block-size:var(--account-field-height); }
+.control-center-cv-links { display:grid; gap:var(--spacing-lg); }
 .control-center-proficiency output { min-inline-size:var(--control-height-md); font:var(--type-label); }
 .control-center-cv-output { display:grid; gap:var(--spacing-lg); padding-block:var(--spacing-md); }
 .control-center-cv-output h3 { margin:0; font:var(--type-label); }
+@media(max-width:600px){.control-center-cv-entry > .control-center-field-pair > label:nth-child(n+3),.control-center-cv-entry > label { grid-column:1 / -1; }}

@@ -3,6 +3,15 @@ import assert from 'node:assert/strict';
 import {normalizeCv,cvBlocks} from '../assets/js/layers/control-center/operations/cv-model.js';
 import {csvRows,readCvExport,mergeCvImport} from '../assets/js/layers/control-center/operations/cv-import.js';
 import {zipSync,strToU8} from 'fflate';
+import {percentageRingPath,percentageValue} from '../assets/js/layers/control-center/operations/shared/percentage-ring.js';
+import {normalizeProfileUrl} from '../assets/js/layers/control-center/operations/shared/url-field.js';
+test('Percentage rings retain exact assessed values without inventing legacy grades',()=>{
+ assert.equal(percentageValue('75%'),75);assert.equal(percentageValue('Expert'),null);assert.equal(percentageRingPath(0),'');assert.equal((percentageRingPath(100).match(/A10 10/g)||[]).length,2);assert.match(percentageRingPath(75),/^M12 2 A10 10 0 1 1 /);
+ const blocks=cvBlocks(normalizeCv({display_name:'Name',skills:[{title:'Design',organization:'75%'}]}),[{id:'skills',label:'Skills'}]);assert.equal(blocks[1].proficiency,75);assert.equal(blocks[1].label,'Design');
+});
+test('Profile URL normalization accepts handles and rejects credential-bearing or executable links',()=>{
+ assert.equal(normalizeProfileUrl('@artist.name',{base:'https://www.instagram.com/'}),'https://www.instagram.com/artist.name');assert.equal(normalizeProfileUrl('linkedin.com/in/example',{base:'https://www.linkedin.com/',handlePrefix:'in/'}),'https://linkedin.com/in/example');assert.equal(normalizeProfileUrl('open.spotify.com/artist/example',{base:'https://open.spotify.com/',allowHandle:false}),'https://open.spotify.com/artist/example');assert.equal(normalizeProfileUrl('example.com'),'https://example.com/');assert.throws(()=>normalizeProfileUrl('javascript:alert(1)'));assert.throws(()=>normalizeProfileUrl('https://user:password@example.com'));
+});
 test('CV content never inherits staff permissions or private identity fields',()=>{
  const cv=normalizeCv({display_name:'  Public Name  ',date_of_birth:'1990-01-01',account_id:'private-id',permissions:['staff.manage'],experience:[{title:'Designer',salary:'private',description:'Original text'}]});
  assert.equal(cv.display_name,'Public Name');assert(!('date_of_birth' in cv));assert(!('account_id' in cv));assert(!('permissions' in cv));assert(!('salary' in cv.experience[0]));assert.equal(cv.experience[0].description,'Original text');
