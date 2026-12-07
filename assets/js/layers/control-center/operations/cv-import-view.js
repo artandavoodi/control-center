@@ -7,7 +7,7 @@ export function bindCvImport({host,current,apply,e}){
  host.querySelector('[data-cv-import]').onclick=()=>{panel.hidden=false;panel.scrollIntoView({block:'start'});};
  panel.querySelector('[aria-label="Close import"]').onclick=()=>panel.hidden=true;
  const status=panel.querySelector('[data-cv-import-status]'),preview=panel.querySelector('[data-cv-import-preview]'),use=panel.querySelector('[data-cv-import-apply]');
- const labels=Object.fromEntries([...config.fields,...config.sections,{id:'summary',label:'Profile'}].map(field=>[field.id,field.label]));
+ const labels=Object.fromEntries([...config.fields,...config.socialLinks,...config.sections,{id:'summary',label:'Profile'}].map(field=>[field.id,field.label]));
  panel.querySelector('[data-cv-export]').onchange=async event=>{
   use.hidden=true;preview.replaceChildren();incoming=null;
   try{

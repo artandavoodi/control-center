@@ -6,7 +6,7 @@ export const profilePhotoMarkup=icon=>`<div class="control-center-profile-photo"
 export function bindProfilePhoto({content,client,user,isCurrent,status,readOnly=false}){
  const app=content.closest('.control-center-app');
  if(!app.querySelector('[data-profile-media-editor]')){const editor=document.createElement('div');editor.innerHTML=editorMarkup;app.append(editor.firstElementChild);}
- const show=url=>{if(!isCurrent())return;const image=content.querySelector('[data-profile-photo]');image.crossOrigin='anonymous';image.onload=()=>{image.hidden=false;content.querySelector('[data-photo-fallback]').hidden=true;};image.src=url;};
+ const show=url=>new Promise(resolve=>{if(!isCurrent()){resolve(false);return;}const image=content.querySelector('[data-profile-photo]');image.crossOrigin='anonymous';image.onload=()=>{if(isCurrent()){image.hidden=false;content.querySelector('[data-photo-fallback]').hidden=true;}resolve(isCurrent());};image.onerror=()=>resolve(false);image.src=url;});
  registerProfileMediaEditorTarget('control-center',{
   getCurrentImageUrl:()=>content.querySelector('[data-profile-photo]')?.getAttribute('src')||'',
   async save({file}){
@@ -17,9 +17,9 @@ export function bindProfilePhoto({content,client,user,isCurrent,status,readOnly=
    show(signed.data.signedUrl);status.textContent='Photo updated.';updateAccountPhoto(content.closest('[data-control-center-root]'),signed.data.signedUrl);
   }
  });
- client.storage.from('control-center-photos').createSignedUrl(user.id+'/photo',300).then(photo=>{
-  if(photo.data?.signedUrl)show(photo.data.signedUrl);
-  else {const avatar=user.user_metadata?.avatar_url;if(typeof avatar==='string'&&/^https:\/\/[^/]+\.googleusercontent\.com\//.test(avatar))show(avatar);}
+ const ready=client.storage.from('control-center-photos').createSignedUrl(user.id+'/photo',300).then(async photo=>{
+  if(photo.data?.signedUrl)await show(photo.data.signedUrl);
+  else {const avatar=user.user_metadata?.avatar_url;if(typeof avatar==='string'&&/^https:\/\/[^/]+\.googleusercontent\.com\//.test(avatar))await show(avatar);}
  }).catch(()=>{});
  content.querySelector('[data-edit-photo]').hidden=readOnly;
  content.querySelector('[data-edit-photo]').onclick=()=>{if(!readOnly)openProfileMediaEditor({target:'control-center',kind:'avatar'});};
@@ -28,4 +28,5 @@ export function bindProfilePhoto({content,client,user,isCurrent,status,readOnly=
   if(!['image/jpeg','image/png','image/webp'].includes(file.type)||file.size>2097152){status.textContent='Choose a JPEG, PNG or WebP image up to 2 MB. Your photo is private to your account.';input.value='';return;}
   openProfileMediaEditor({target:'control-center',kind:'avatar',file});input.value='';
  };
+ return ready;
 }

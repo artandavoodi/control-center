@@ -7625,6 +7625,12 @@
     "publicPath": "/registry/icons/public/assets/system/cv/certifications.svg",
     "sourcePath": "/Users/artan/Documents/Neuroartan/control-center/registry/icons/source/system/cv/certifications.svg"
   },
+  "system/cv/education": {
+    "id": "system/cv/education",
+    "path": "system/cv/education.svg",
+    "publicPath": "/registry/icons/public/assets/system/cv/education.svg",
+    "sourcePath": "/Users/artan/Documents/Neuroartan/control-center/registry/icons/source/system/cv/education.svg"
+  },
   "system/cv/experience": {
     "id": "system/cv/experience",
     "path": "system/cv/experience.svg",
@@ -7654,6 +7660,12 @@
     "path": "system/cv/projects.svg",
     "publicPath": "/registry/icons/public/assets/system/cv/projects.svg",
     "sourcePath": "/Users/artan/Documents/Neuroartan/control-center/registry/icons/source/system/cv/projects.svg"
+  },
+  "system/cv/skills": {
+    "id": "system/cv/skills",
+    "path": "system/cv/skills.svg",
+    "publicPath": "/registry/icons/public/assets/system/cv/skills.svg",
+    "sourcePath": "/Users/artan/Documents/Neuroartan/control-center/registry/icons/source/system/cv/skills.svg"
   },
   "system/social/behance": {
     "id": "system/social/behance",

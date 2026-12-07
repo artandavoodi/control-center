@@ -2,12 +2,12 @@ import config from '../../../../data/control-center/cv.json' with {type:'json'};
 export const cvSections=config.sections.map(section=>section.id);
 const text=(value,max=200)=>String(value??'').trim().slice(0,max);
 export function normalizeCv(value={}){
- const cv=Object.fromEntries(config.fields.map(field=>[field.id,text(value[field.id],field.maxlength||200)]));
+ const cv=Object.fromEntries([...config.fields,...config.socialLinks].map(field=>[field.id,text(value[field.id],field.maxlength||200)]));
  cv.display_name=[cv.first_name,cv.last_name].filter(Boolean).join(' ')||text(value.display_name);
  cv.summary=text(value.summary,5000);
  for(const section of cvSections){const rows=section==='skills'&&typeof value.skills==='string'?value.skills.split(/[\n,]+/).filter(item=>item.trim()).map(title=>({title})):value[section];cv[section]=(Array.isArray(rows)?rows:[]).slice(0,100).map(row=>Object.fromEntries(['title','organization','location','start','end','description','url'].map(key=>[key,text(row?.[key],key==='description'?5000:200)])));}
  return cv;
 }
 export function cvBlocks(cv,labels){
- return [{title:cv.display_name,text:[cv.headline,cv.location,[cv.email,cv.phone,cv.website].filter(Boolean).join(' · '),cv.linkedin_url,cv.behance_url].filter(Boolean).join('\n')},...(cv.summary?[{title:'Profile',text:cv.summary}]:[]),...labels.flatMap(section=>(cv[section.id]||[]).filter(row=>row.title||row.organization).map((row,index)=>({title:index===0?section.label:'',text:[row.title,row.organization,[row.start,row.end].filter(Boolean).join(' – '),row.location,row.description,row.url].filter(Boolean).join('\n')})))];
+ return [{title:cv.display_name,text:[cv.headline,cv.location,[cv.email,cv.phone].filter(Boolean).join(' · '),...config.socialLinks.map(field=>cv[field.id])].filter(Boolean).join('\n')},...(cv.summary?[{title:'Profile',text:cv.summary}]:[]),...labels.flatMap(section=>(cv[section.id]||[]).filter(row=>row.title||row.organization).map((row,index)=>({title:index===0?section.label:'',text:[row.title,row.organization,[row.start,row.end].filter(Boolean).join(' – '),row.location,row.description,row.url].filter(Boolean).join('\n')})))];
 }

@@ -34,33 +34,39 @@ export async function mountCv({content,client,user,staff,e,icon,isCurrent}){
  const profile=identity.data||{},cv=normalizeCv({...saved.data?.content,...Object.fromEntries(['first_name','last_name','phone','location'].filter(field=>typeof profile[field]==='string').map(field=>[field,profile[field]]))});
  let revision=saved.data?.revision||0,dirty=false,busy=null;
  const legacyName=saved.data?.content?.display_name,reviewName=legacyName&&!saved.data?.content?.first_name&&legacyName!==cv.display_name;
- content.innerHTML=`<section class="control-center-cv">${toolbar(icon,true)}<div data-cv-content>
+ content.innerHTML=`<section class="control-center-cv control-center-profile">${toolbar(icon,true)}<div data-cv-content>
  ${reviewName?`<p data-cv-identity-note>Identity is supplied by My account.</p>`:''}
  <section class="control-center-cv-section" data-cv-import-panel hidden></section>
- <form data-cv-form data-draft-save><div data-cv-section-nav></div><section data-cv-part="personal">${profilePhotoMarkup(icon)}<div class="control-center-field-pair">${config.fields.map(field=>`<label>${e(field.label)}<input name="${e(field.id)}" type="${field.type||'text'}" maxlength="${field.maxlength||200}"${field.autocomplete?` autocomplete="${e(field.autocomplete)}"`:''}${field.required?' required':''}></label>`).join('')}</div>
+ <form data-cv-form data-draft-save><div data-cv-section-nav></div><section data-cv-part="personal">${profilePhotoMarkup(icon)}<div class="control-center-field-pair">${config.fields.filter(field=>!config.socialLinks.some(link=>link.id===field.id)).map(field=>`<label>${e(field.label)}<input name="${e(field.id)}" type="${field.type||'text'}" maxlength="${field.maxlength||200}"${field.autocomplete?` autocomplete="${e(field.autocomplete)}"`:''}${field.required?' required':''}></label>`).join('')}</div>
  <label>Profile<textarea name="summary" rows="4" maxlength="5000"></textarea></label></section>
  ${config.sections.map(section=>`<section data-cv-part="${section.id}" class="control-center-cv-section"><header class="control-center-cv-heading"><button type="button" class="ui-button" data-cv-add="${section.id}">${icon(config.icons.add)}<span>${e(section.addLabel)}</span></button></header><div data-cv-rows="${section.id}"></div></section>`).join('')}
+ <section data-cv-part="links" class="control-center-cv-section"><div class="control-center-field-pair">${config.socialLinks.map(field=>`<label><span class="control-center-field-label">${icon(field.icon)}${e(field.label)}</span><input type="url" name="${field.id}" maxlength="200" autocomplete="url"></label>`).join('')}</div></section>
  <section data-cv-part="sharing" class="control-center-cv-section"><p>Only your published CV is shared.</p><div class="control-center-action-row"><button type="button" class="ui-button ui-button--primary" data-cv-share>${monochromeIcon(config.icons.share)}<span>Publish CV link</span></button><button type="button" class="ui-button" data-cv-revoke hidden>Unpublish</button></div><div data-cv-sharing></div></section>
  <div class="control-center-action-row"><button class="ui-button ui-button--primary" type="submit">${monochromeIcon(config.icons.save)}<span>Save CV</span></button></div><p role="status" data-cv-status></p></form></div></section>`;
  const host=content.firstElementChild,form=host.querySelector('form'),status=host.querySelector('[data-cv-status]');
  form.noValidate=true;
- const parts=[...form.querySelectorAll('[data-cv-part]')],items=[{id:'personal',label:config.personalLabel},...config.sections.map(({id,label})=>({id,label})),{id:'sharing',label:config.sharingLabel}];
+ const parts=[...form.querySelectorAll('[data-cv-part]')],items=[{id:'personal',label:config.personalLabel},...config.sections.map(({id,label})=>({id,label})),{id:'links',label:config.linksLabel},{id:'sharing',label:config.sharingLabel}].map(item=>({...item,icon:config.sectionIcons[item.id]}));
  const sections=mountWorkspaceTabs({host:form.querySelector('[data-cv-section-nav]'),id:'cv-section',label:config.sectionsLabel,items,selected:readView('cv-section','personal'),e,icon,onSelect:id=>writeView('cv-section',id)});
  for(const part of parts)form.querySelector(`[data-workspace-panel="${part.dataset.cvPart}"]`).append(part);
- bindProfilePhoto({content:host,client,user,isCurrent,status,readOnly:true});
- function snapshot(){const value=Object.fromEntries(new FormData(form));for(const field of config.accountFields)value[field]=field==='email'?user.email:profile[field]||'';for(const section of config.sections)value[section.id]=[...form.querySelectorAll(`[data-cv-rows="${section.id}"] [data-cv-row]`)].map(row=>Object.fromEntries([...row.querySelectorAll('[data-cv-field]')].map(field=>[field.dataset.cvField,field.value||field.dataset.originalDate||''])));return normalizeCv(value);}
+ const photoReady=bindProfilePhoto({content:host,client,user,isCurrent,status,readOnly:true});
+ function snapshot(){const value=Object.fromEntries(new FormData(form));for(const field of config.accountFields)value[field]=field==='email'?user.email:profile[field]||'';for(const section of config.sections)value[section.id]=[...form.querySelectorAll(`[data-cv-rows="${section.id}"] [data-cv-row]`)].map(row=>Object.fromEntries([...row.querySelectorAll('[data-cv-field]')].map(field=>[field.dataset.cvField,field.type==='range'?(Object.hasOwn(field.dataset,'originalProficiency')?field.dataset.originalProficiency:field.value+'%'):field.value||field.dataset.originalDate||''])));return normalizeCv(value);}
  function changed(){dirty=true;status.textContent='Unsaved changes.';}
  function add(section,row={}){
   const item=document.createElement('section');item.className='control-center-cv-entry';item.dataset.cvRow='';
-  const fields=[['title',section.titleLabel],['organization',section.organizationLabel],...(section.compact?[]:[['location','Location'],['start','From'],['end','Until'],['url','Link']])];
+  const fields=[['title',section.titleLabel],...(section.compact?[]:[['organization',section.organizationLabel],['location','Location'],['start','From'],['end','Until'],['url','Link']])];
   item.innerHTML=`<div class="control-center-field-pair">${fields.map(([id,label])=>`<label>${e(label)}<input data-cv-field="${id}" type="${id==='url'?'url':['start','end'].includes(id)?'date':'text'}" value="${e(row[id]||'')}" maxlength="200"></label>`).join('')}</div>${section.compact?'':`<label>Details<textarea data-cv-field="description" rows="3" maxlength="5000">${e(row.description||'')}</textarea></label>`}<button type="button" class="ui-button" aria-label="Remove ${e(section.label.toLowerCase())} entry">${icon(config.icons.remove)}<span>Remove</span></button>`;
+  if(section.id==='skills'){
+   const label=document.createElement('label'),percentage=/^(100|\d{1,2})%$/.exec(row.organization||'');label.innerHTML=`${e(section.organizationLabel)}<div class="control-center-proficiency"><input class="ui-slider" type="range" min="0" max="100" step="5" data-cv-field="organization" aria-label="${e(section.organizationLabel)}" value="${percentage?percentage[1]:0}" data-original-proficiency="${e(row.organization||'')}"><output>${e(row.organization||'Not set')}</output></div>`;const range=label.querySelector('input');range.oninput=()=>{delete range.dataset.originalProficiency;label.querySelector('output').textContent=range.value+'%';};item.querySelector('.control-center-field-pair').append(label);
+  }else if(section.id==='languages'){
+   const label=document.createElement('label');label.innerHTML=`${e(section.organizationLabel)}<select data-cv-field="organization"><option value="">Select proficiency</option>${row.organization&&!config.languageLevels.includes(row.organization)?`<option value="${e(row.organization)}" selected>${e(row.organization)}</option>`:''}${config.languageLevels.map(level=>`<option${row.organization===level?' selected':''}>${e(level)}</option>`).join('')}</select>`;item.querySelector('.control-center-field-pair').append(label);
+  }
   for(const field of item.querySelectorAll('input[type=date]')){
    const original=row[field.dataset.cvField];if(original&&!field.value){field.dataset.originalDate=original;const note=document.createElement('span');note.className='control-center-field-note';note.textContent='Saved date: '+original;field.after(note);field.addEventListener('input',()=>{delete field.dataset.originalDate;note.remove();},{once:true});}
   }
   item.querySelector('button').onclick=()=>{item.remove();changed();};form.querySelector(`[data-cv-rows="${section.id}"]`).append(item);
  }
  function fill(value){
-  for(const field of [...config.fields,{id:'summary'}]){const source=config.accountFields.includes(field.id);form.elements[field.id].value=source?(field.id==='email'?user.email:profile[field.id]||''):value[field.id]||'';form.elements[field.id].readOnly=source;}
+  for(const field of [...config.fields,...config.socialLinks,{id:'summary'}]){const source=config.accountFields.includes(field.id);form.elements[field.id].value=source?(field.id==='email'?user.email:profile[field.id]||''):value[field.id]||'';form.elements[field.id].readOnly=source;}
   for(const section of config.sections){form.querySelector(`[data-cv-rows="${section.id}"]`).replaceChildren();for(const row of value[section.id])add(section,row);}
  }
  fill(cv);form.oninput=changed;
@@ -74,14 +80,14 @@ export async function mountCv({content,client,user,staff,e,icon,isCurrent}){
   for(const section of config.sections)if(value[section.id].some(row=>/^\d{4}-\d{2}-\d{2}$/.test(row.start)&&/^\d{4}-\d{2}-\d{2}$/.test(row.end)&&row.end<row.start)){sections.select(section.id);status.textContent='Choose an end date on or after the start date.';return false;}
   if(value.phone&&!/^\+[1-9]\d{6,14}$/.test(value.phone)){sections.select('personal');status.textContent='Enter a phone number with its country code.';return false;}
   form.inert=true;status.textContent='Saving CV…';
-  busy=(async()=>{try{await checkOwner();const result=await client.rpc('control_center_save_cv',{value,expected_revision:revision});if(result.error)throw result.error;if(!isCurrent())return false;revision=result.data;host.querySelector('[data-cv-identity-note]')?.remove();dirty=false;status.textContent='CV saved.';return true;}catch(error){status.textContent=error.code==='40001'?'Your details changed on another page. Reload before saving this CV.':'Your CV was not saved. Keep this page open and try again.';return false;}finally{form.inert=false;busy=null;}})();return busy;
+  busy=(async()=>{try{await checkOwner();const result=await client.rpc('control_center_save_cv',{value,expected_revision:revision});if(result.error)throw result.error;if(!isCurrent())return false;revision=result.data;Object.assign(cv,value);host.querySelector('[data-cv-identity-note]')?.remove();dirty=false;status.textContent='CV saved.';return true;}catch(error){status.textContent=error.code==='40001'?'Your details changed on another page. Reload before saving this CV.':'Your CV was not saved. Keep this page open and try again.';return false;}finally{form.inert=false;busy=null;}})();return busy;
  }
  form.onsubmit=event=>{event.preventDefault();save();};
  form.addEventListener('control-center:before-leave',event=>event.detail.waitUntil(dirty?save():Promise.resolve(true)));
  addEventListener('beforeunload',event=>{if(isCurrent()&&dirty){event.preventDefault();event.returnValue='';}});
  bindCvImport({host,current:snapshot,apply:value=>{fill(normalizeCv(value));changed();status.textContent='Imported. Review your details before saving.';},e});
  let publicLink=saved.data?.share_token?new URL('/cv/?ref='+saved.data.share_token,config.publicOrigin).href:null;
- bindExports(host,snapshot,bindCvOutput({host,icon,e,accountId:user.id,publicUrl:()=>publicLink}));
+ bindExports(host,snapshot,bindCvOutput({host,icon,e,accountId:user.id,photoReady,publicUrl:()=>publicLink,restore:()=>{if(confirm('Discard unsaved CV changes?')){fill(cv);dirty=false;status.textContent='Saved CV restored.';}}}));
  async function sharing(token){
   publicLink=token?new URL('/cv/?ref='+token,config.publicOrigin).href:null;
   const target=host.querySelector('[data-cv-sharing]');target.replaceChildren();host.querySelector('[data-cv-revoke]').hidden=!token;

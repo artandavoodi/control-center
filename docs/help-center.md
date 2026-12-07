@@ -1,6 +1,6 @@
 # Control Center Help
 
-Version 0.1.0 · Build 0461efd7cbf9fa3d
+Version 0.1.0 · Build 546d796c6db884c1
 
 Generated from `assets/data/control-center/help.json`. Do not edit this document directly.
 
@@ -106,7 +106,7 @@ Internal job applications and delegated position changes are separate workflows.
 
 Update personal settings without changing permissions.
 
-My account contains personal details, Security and CV. Security contains password reset and verified email changes. Settings contains Appearance only; it does not change an artist's agreement tier.
+My account contains personal details and the edit actions beside email and phone. Email changes require verification; phone changes save a contact number without claiming SMS verification. Security contains password reset. Settings contains Appearance only; it does not change an artist's agreement tier.
 
 Use the password reset action for your verified account and keep passwords and verification codes private. Changes to organizational access require authorized staff management, not profile edits.
 

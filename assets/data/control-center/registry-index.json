@@ -108304,9 +108304,18 @@
       "hasArtwork": true,
       "sha256": "620ca3cbbf79bba7efa479cd2f688023018086d986295dfe59b520f0c932c5fe",
       "brands": [
+        "control-center",
         "neuroartan"
       ],
       "usage": [
+        {
+          "brand": "control-center",
+          "evidence": [
+            "assets/data/control-center/cv.json",
+            "assets/js/layers/control-center/operations/dist.js",
+            "assets/js/layers/control-center/operations/public-cv.dist.js"
+          ]
+        },
         {
           "brand": "neuroartan",
           "evidence": [
@@ -117474,6 +117483,7 @@
         {
           "brand": "control-center",
           "evidence": [
+            "assets/data/control-center/cv.json",
             "assets/data/control-center/update-actions.json",
             "assets/js/layers/control-center/operations/dist.js"
           ]
@@ -133397,6 +133407,7 @@
           "brand": "control-center",
           "evidence": [
             "assets/data/control-center/artist-enquiries.json",
+            "assets/data/control-center/cv.json",
             "assets/js/layers/control-center/operations/dist.js"
           ]
         },
@@ -133895,8 +133906,46 @@
       "category": "system/cv",
       "hasArtwork": true,
       "sha256": "58dda772f07ad1f17aa83e5a42d00783e852886013773b1d1952dae6897202ef",
-      "brands": [],
-      "usage": []
+      "brands": [
+        "control-center"
+      ],
+      "usage": [
+        {
+          "brand": "control-center",
+          "evidence": [
+            "assets/data/control-center/cv.json",
+            "assets/js/layers/control-center/operations/dist.js",
+            "assets/js/layers/control-center/operations/public-cv.dist.js"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "system/cv/education",
+      "path": "system/cv/education.svg",
+      "publicPath": "/registry/icons/public/assets/system/cv/education.svg",
+      "source": "registry/icons/source/system/cv/education.svg",
+      "tags": [
+        "system",
+        "cv",
+        "education"
+      ],
+      "category": "system/cv",
+      "hasArtwork": false,
+      "sha256": "d286108d4cbc896837e05ef9ca93701c9ecf9cd983577dcb4bb0a554d65a0e8e",
+      "brands": [
+        "control-center"
+      ],
+      "usage": [
+        {
+          "brand": "control-center",
+          "evidence": [
+            "assets/data/control-center/cv.json",
+            "assets/js/layers/control-center/operations/dist.js",
+            "assets/js/layers/control-center/operations/public-cv.dist.js"
+          ]
+        }
+      ]
     },
     {
       "id": "system/cv/experience",
@@ -133911,8 +133960,19 @@
       "category": "system/cv",
       "hasArtwork": true,
       "sha256": "58dda772f07ad1f17aa83e5a42d00783e852886013773b1d1952dae6897202ef",
-      "brands": [],
-      "usage": []
+      "brands": [
+        "control-center"
+      ],
+      "usage": [
+        {
+          "brand": "control-center",
+          "evidence": [
+            "assets/data/control-center/cv.json",
+            "assets/js/layers/control-center/operations/dist.js",
+            "assets/js/layers/control-center/operations/public-cv.dist.js"
+          ]
+        }
+      ]
     },
     {
       "id": "system/cv/focus",
@@ -133952,8 +134012,19 @@
       "category": "system/cv",
       "hasArtwork": true,
       "sha256": "58dda772f07ad1f17aa83e5a42d00783e852886013773b1d1952dae6897202ef",
-      "brands": [],
-      "usage": []
+      "brands": [
+        "control-center"
+      ],
+      "usage": [
+        {
+          "brand": "control-center",
+          "evidence": [
+            "assets/data/control-center/cv.json",
+            "assets/js/layers/control-center/operations/dist.js",
+            "assets/js/layers/control-center/operations/public-cv.dist.js"
+          ]
+        }
+      ]
     },
     {
       "id": "system/cv/links",
@@ -133969,9 +134040,18 @@
       "hasArtwork": true,
       "sha256": "2dc4c6bf84b23bb580502cff1cad47c57923649682eaa09a71bd0fe7ceddd5c4",
       "brands": [
+        "control-center",
         "artan-live"
       ],
       "usage": [
+        {
+          "brand": "control-center",
+          "evidence": [
+            "assets/data/control-center/cv.json",
+            "assets/js/layers/control-center/operations/dist.js",
+            "assets/js/layers/control-center/operations/public-cv.dist.js"
+          ]
+        },
         {
           "brand": "artan-live",
           "evidence": [
@@ -133994,13 +134074,49 @@
       "hasArtwork": true,
       "sha256": "58dda772f07ad1f17aa83e5a42d00783e852886013773b1d1952dae6897202ef",
       "brands": [
+        "control-center",
         "artan-live"
       ],
       "usage": [
         {
+          "brand": "control-center",
+          "evidence": [
+            "assets/data/control-center/cv.json",
+            "assets/js/layers/control-center/operations/dist.js",
+            "assets/js/layers/control-center/operations/public-cv.dist.js"
+          ]
+        },
+        {
           "brand": "artan-live",
           "evidence": [
             "docs/assets/js/layers/site/cv.js"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "system/cv/skills",
+      "path": "system/cv/skills.svg",
+      "publicPath": "/registry/icons/public/assets/system/cv/skills.svg",
+      "source": "registry/icons/source/system/cv/skills.svg",
+      "tags": [
+        "system",
+        "cv",
+        "skills"
+      ],
+      "category": "system/cv",
+      "hasArtwork": false,
+      "sha256": "d286108d4cbc896837e05ef9ca93701c9ecf9cd983577dcb4bb0a554d65a0e8e",
+      "brands": [
+        "control-center"
+      ],
+      "usage": [
+        {
+          "brand": "control-center",
+          "evidence": [
+            "assets/data/control-center/cv.json",
+            "assets/js/layers/control-center/operations/dist.js",
+            "assets/js/layers/control-center/operations/public-cv.dist.js"
           ]
         }
       ]
@@ -134019,9 +134135,18 @@
       "hasArtwork": true,
       "sha256": "cbb2714e44309445c8e0d28b5dc2c4f334941898f059f241340108a90de7b3d0",
       "brands": [
+        "control-center",
         "artan-live"
       ],
       "usage": [
+        {
+          "brand": "control-center",
+          "evidence": [
+            "assets/data/control-center/cv.json",
+            "assets/js/layers/control-center/operations/dist.js",
+            "assets/js/layers/control-center/operations/public-cv.dist.js"
+          ]
+        },
         {
           "brand": "artan-live",
           "evidence": [
@@ -134159,6 +134284,7 @@
       "hasArtwork": true,
       "sha256": "7e4b0ad497c7afdbec799228d72ea8e32f851adf56d04598bf93cfa333cec0c7",
       "brands": [
+        "control-center",
         "neuroartan",
         "artanrecords",
         "studio",
@@ -134166,6 +134292,14 @@
         "artan-live"
       ],
       "usage": [
+        {
+          "brand": "control-center",
+          "evidence": [
+            "assets/data/control-center/cv.json",
+            "assets/js/layers/control-center/operations/dist.js",
+            "assets/js/layers/control-center/operations/public-cv.dist.js"
+          ]
+        },
         {
           "brand": "neuroartan",
           "evidence": [
@@ -134215,10 +134349,19 @@
       "hasArtwork": true,
       "sha256": "1ab87fe9ea2878ec17ae06dd859c0c992deab786b8f8828aed91bdb6432d5aee",
       "brands": [
+        "control-center",
         "neuroartan",
         "artan-live"
       ],
       "usage": [
+        {
+          "brand": "control-center",
+          "evidence": [
+            "assets/data/control-center/cv.json",
+            "assets/js/layers/control-center/operations/dist.js",
+            "assets/js/layers/control-center/operations/public-cv.dist.js"
+          ]
+        },
         {
           "brand": "neuroartan",
           "evidence": [
