@@ -1,6 +1,6 @@
 {
   "source": "artandavoodi/artanrecords-studio",
-  "revision": "a1ec716efa1c9b18adb4ec8b20ad80a4d5283394",
+  "revision": "9c6597ff81d2d67012d5457688226be37c9bf041",
   "files": {
     "assets/data/control-center/appearance.json": {
       "source": "content/appearance.json",
@@ -64,7 +64,7 @@
     },
     "assets/css/layers/control-center/shared/settings-layout.css": {
       "source": "app/settings-layout.css",
-      "sha256": "bb11c16c406b59da349f3b90d83de2ffa40cb8d3f183319994921819875b5f23"
+      "sha256": "be63354b9b7f5ad3c1d520efa22fc89e58cf88e00d44fca64e3054652a2d98dd"
     },
     "assets/css/layers/control-center/shared/workspace-tabs.css": {
       "source": "app/workspace-tabs.css",
