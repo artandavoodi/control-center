@@ -292,6 +292,7 @@ test('CV workspace saves entries, preserves changes across tabs and exports a PD
  await expect(page.locator('[data-profile-media-editor]')).toHaveCount(1);
  await page.getByRole('button',{name:'View as PDF',exact:true}).click();await expect(dialog.locator('canvas').first()).toBeVisible();await dialog.getByRole('button',{name:'Close CV',exact:true}).click();
  const downloadPromise=page.waitForEvent('download');await page.getByRole('button',{name:'Download PDF',exact:true}).click();const download=await downloadPromise;const pdf=await PDFDocument.load(await readFile(await download.path()));expect(pdf.getPageCount()).toBeGreaterThan(0);
+ const printPromise=page.waitForEvent('popup');await page.getByRole('button',{name:'Print',exact:true}).click();const print=await printPromise;await expect(print.locator('iframe')).toHaveAttribute('src',/^blob:/);await print.close();
  page.once('dialog',dialog=>dialog.accept());await page.getByRole('button',{name:'Publish CV link',exact:true}).click();await expect(page.getByRole('link',{name:'Open public CV',exact:true})).toHaveAttribute('href',/control\.artan\.live.*cv=/);await expect(page.getByAltText('QR code for public CV')).toBeVisible();await page.getByRole('button',{name:'Unpublish',exact:true}).click();await expect(page.getByRole('link',{name:'Open public CV',exact:true})).toHaveCount(0);expect(await page.locator('body').evaluate(node=>node.scrollWidth<=innerWidth)).toBe(true);await page.screenshot({path:testInfo.outputPath('cv-workspace.png'),fullPage:true});
 });
 

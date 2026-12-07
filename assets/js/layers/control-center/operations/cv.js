@@ -17,7 +17,7 @@ function bindExports(host,cv,e){
  dialog.querySelector('[data-cv-close]').onclick=()=>dialog.close();dialog.addEventListener('close',()=>{body.replaceChildren();if(url){URL.revokeObjectURL(url);url=null;}});
 }
 function toolbar(icon){return `<div class="control-center-action-row"><button type="button" class="ui-button" data-cv-view>${icon(config.icons.document)}<span>View document</span></button><button type="button" class="ui-button" data-cv-pdf>View as PDF</button><button type="button" class="ui-icon-button ui-hover-tooltip" aria-label="Download PDF" data-label="Download PDF" data-tooltip-position="top" data-cv-download>${icon(config.icons.download)}</button><button type="button" class="ui-icon-button ui-hover-tooltip" aria-label="Print" data-label="Print" data-tooltip-position="top" data-cv-print>${icon(config.icons.print)}</button></div>`;}
-function reader(){return `<dialog data-cv-reader><header class="control-center-cv-heading"><h2>CV</h2>${closeMarkup}</header><div data-cv-document></div></dialog>`;}
+function reader(){return `<dialog data-cv-reader aria-label="CV"><header class="control-center-cv-heading"><h2>CV</h2>${closeMarkup}</header><div data-cv-document></div></dialog>`;}
 export async function mountCv({content,client,user,staff,e,icon,isCurrent}){
  const [saved,identity]=await Promise.all([client.from('control_center_cvs').select('content,revision,share_token,published_at').eq('account_id',user.id).maybeSingle(),client.from('control_center_profiles').select('first_name,last_name,location').eq('account_id',user.id).maybeSingle()]);
  if(!isCurrent())return;
