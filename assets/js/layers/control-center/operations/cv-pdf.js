@@ -33,7 +33,7 @@ export async function cvPdf(cv,sections,output={}){
  for(const block of cvBlocks(cv,sections)){
   if(output.separator&&output.separatorStyle&&block.title===sections.find(section=>section.id==='experience')?.label){if(y<100)next();page.drawLine({start:{x:48,y},end:{x:547.28,y},thickness:output.separatorStyle.width,color:accent,opacity:output.separatorStyle.opacity});y-=24;}
   const skillLines=block.proficiency!==undefined?wrap(block.label,355):null,rowHeight=skillLines?Math.max(38,skillLines.length*bodySize*1.6+12):0;
-  if(block.title){if(y<(skillLines?rowHeight+70:100))next();const name=block.title===cv.display_name;font=fonts.get(name?p.nameFont:p.bodyFont);const size=name?Math.min(30,Math.max(15,20*(output.nameScale||100)/100)):12;line(block.title,Math.min(size,499/font.widthOfTextAtSize(block.title,1)),name?p.namePosition:'left',name?textColor:accent);font=fonts.get(p.bodyFont);}
+  if(block.title){if(y<(skillLines?rowHeight+70:100))next();const name=block.title===cv.display_name;font=fonts.get(name?p.nameFont:p.bodyFont);const size=name?Math.min(30,Math.max(15,20*(output.nameScale||100)/100)):12*p.bodyScale/100;line(block.title,Math.min(size,499/font.widthOfTextAtSize(block.title,1)),name?p.namePosition:'left',name?textColor:accent);font=fonts.get(p.bodyFont);}
   if(block.logo){if(y<86)next();const logo=await pdf.embedPng(block.logo);page.drawImage(logo,{x:48,y:y-24,width:24,height:24});if(block.proficiency===undefined)y-=32;}
   if(block.proficiency!==undefined){
    if(y<rowHeight+48)next();const ring=output.ring;if(!ring)throw Error('Progress indicator tokens are unavailable.');

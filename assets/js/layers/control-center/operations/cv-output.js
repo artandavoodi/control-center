@@ -1,7 +1,12 @@
 import {bindRecordOptions} from './shared/record-options.js';
 import QRCode from 'qrcode';
-import config from '../../../../data/control-center/cv.json';
+import config from '../../../../data/control-center/cv.json' with {type:'json'};
 import {normalizeCvPresentation} from './cv-presentation.js';
+
+export function encodeCvPortrait(canvas){
+ for(const quality of [0.85,0.7,0.5]){const data=canvas.toDataURL('image/jpeg',quality);if(normalizeCvPresentation({photoData:data}).photoData)return data;}
+ throw Error('Your profile photo could not be prepared. Choose a simpler photo in My account.');
+}
 
 export function bindCvOutput({host,icon,e,accountId,publicUrl,photoReady,restore,initial,onChange,onEdit}){
  const key='control-center:cv-output:v2:'+accountId;let stored;
@@ -18,8 +23,7 @@ export function bindCvOutput({host,icon,e,accountId,publicUrl,photoReady,restore
   const result={...preferences};
   for(const field of config.presentation.colors)if(!result[field.id])result[field.id]=getComputedStyle(host).getPropertyValue(field.token).trim();
   if(result.separator){const style=getComputedStyle(host);result.separatorStyle={width:parseFloat(style.getPropertyValue('--border-width-hairline')),opacity:Number(style.getPropertyValue('--overlay-opacity-subtle'))};}
-  await photoReady;
-  if(result.photo){const image=host.querySelector('[data-profile-photo]');if(image?.src&&!image.complete)await image.decode();if(image&&!image.hidden&&image.complete&&image.naturalWidth){const canvas=document.createElement('canvas');canvas.width=canvas.height=256;const context=canvas.getContext('2d'),side=Math.min(image.naturalWidth,image.naturalHeight);context.fillStyle=result.backgroundColor;context.fillRect(0,0,256,256);if(result.photoShape==='circle'){context.beginPath();context.arc(128,128,128,0,Math.PI*2);context.clip();}context.drawImage(image,(image.naturalWidth-side)/2,(image.naturalHeight-side)/2,side,side,0,0,256,256);result.photoData=canvas.toDataURL('image/jpeg',0.85);}}
+  if(result.photo){await photoReady;const image=host.querySelector('[data-profile-photo]');if(image?.src&&!image.complete)await image.decode();if(image&&!image.hidden&&image.complete&&image.naturalWidth){const canvas=document.createElement('canvas');canvas.width=canvas.height=256;const context=canvas.getContext('2d'),side=Math.min(image.naturalWidth,image.naturalHeight);context.fillStyle=result.backgroundColor;context.fillRect(0,0,256,256);if(result.photoShape==='circle'){context.beginPath();context.arc(128,128,128,0,Math.PI*2);context.clip();}context.drawImage(image,(image.naturalWidth-side)/2,(image.naturalHeight-side)/2,side,side,0,0,256,256);result.photoData=encodeCvPortrait(canvas);}}
   else delete result.photoData;
   if(result.qr&&!publicView){const url=publicUrl();if(!url)throw Error('Publish your CV link before including its QR code.');result.qrData=await QRCode.toDataURL(url,{margin:2});}
   return result;

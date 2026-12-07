@@ -7,6 +7,10 @@ import {percentageRingPath,percentageValue} from '../assets/js/layers/control-ce
 import {normalizeProfileUrl} from '../assets/js/layers/control-center/operations/shared/url-field.js';
 import {cvLogo} from '../assets/js/layers/control-center/operations/cv-logo.js';
 import {normalizeCvPresentation} from '../assets/js/layers/control-center/operations/cv-presentation.js';
+import {encodeCvPortrait} from '../assets/js/layers/control-center/operations/cv-output.js';
+test('Portrait encoding stays within the saved-image limit instead of silently omitting the photo',()=>{
+ const large='data:image/jpeg;base64,'+'A'.repeat(50000),small='data:image/jpeg;base64,AAAA',qualities=[];assert.equal(encodeCvPortrait({toDataURL:(_,quality)=>{qualities.push(quality);return quality>0.5?large:small;}}),small);assert.deepEqual(qualities,[0.85,0.7,0.5]);assert.throws(()=>encodeCvPortrait({toDataURL:()=>large}),/profile photo could not be prepared/);
+});
 test('CV presentation permits only bounded document choices and embedded portraits',()=>{
  const p=normalizeCvPresentation({nameFont:'url(https://example.com/font)',nameScale:999,bodyScale:0,backgroundColor:'red;display:none',photoData:'https://example.com/private-photo',permissions:['staff.manage']});assert.equal(p.nameFont,'noto');assert.equal(p.nameScale,150);assert.equal(p.bodyScale,75);assert(!('backgroundColor'in p));assert(!('photoData'in p));assert(!('permissions'in p));
  assert.equal(normalizeCv({presentation:{nameFont:'liberation',accentColor:'#008080'}}).presentation.accentColor,'#008080');
