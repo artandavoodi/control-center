@@ -6,6 +6,11 @@ import {zipSync,strToU8} from 'fflate';
 import {percentageRingPath,percentageValue} from '../assets/js/layers/control-center/operations/shared/percentage-ring.js';
 import {normalizeProfileUrl} from '../assets/js/layers/control-center/operations/shared/url-field.js';
 import {cvLogo} from '../assets/js/layers/control-center/operations/cv-logo.js';
+import {normalizeCvPresentation} from '../assets/js/layers/control-center/operations/cv-presentation.js';
+test('CV presentation permits only bounded document choices and embedded portraits',()=>{
+ const p=normalizeCvPresentation({nameFont:'url(https://example.com/font)',nameScale:999,bodyScale:0,backgroundColor:'red;display:none',photoData:'https://example.com/private-photo',permissions:['staff.manage']});assert.equal(p.nameFont,'noto');assert.equal(p.nameScale,150);assert.equal(p.bodyScale,75);assert(!('backgroundColor'in p));assert(!('photoData'in p));assert(!('permissions'in p));
+ assert.equal(normalizeCv({presentation:{nameFont:'liberation',accentColor:'#008080'}}).presentation.accentColor,'#008080');
+});
 test('CV logos reject external tracking, SVG markup and unbounded image data',()=>{
  assert.equal(cvLogo('https://example.com/tracking.png'),'');assert.equal(cvLogo('data:image/svg+xml;base64,PHN2Zz4='),'');assert.equal(cvLogo('data:image/png;base64,'+'A'.repeat(12000)),'');
  const image='data:image/png;base64,iVBORw0KGgo=';assert.equal(normalizeCv({skills:[{title:'Design',logo:image}]}).skills[0].logo,image);assert.equal(cvBlocks(normalizeCv({skills:[{title:'Design',organization:'50%',logo:image}]}),[{id:'skills',label:'Skills'}])[1].logo,image);
@@ -13,6 +18,9 @@ test('CV logos reject external tracking, SVG markup and unbounded image data',()
 test('Percentage rings retain exact assessed values without inventing legacy grades',()=>{
  assert.equal(percentageValue('75%'),75);assert.equal(percentageValue('Expert'),null);assert.equal(percentageRingPath(0),'');assert.equal((percentageRingPath(100).match(/A10 10/g)||[]).length,2);assert.match(percentageRingPath(75),/^M12 2 A10 10 0 1 1 /);
  const blocks=cvBlocks(normalizeCv({display_name:'Name',skills:[{title:'Design',organization:'75%'}]}),[{id:'skills',label:'Skills'}]);assert.equal(blocks[1].proficiency,75);assert.equal(blocks[1].label,'Design');
+});
+test('Language scales share the same document ring projection without changing saved labels',()=>{
+ const cv=normalizeCv({languages:[{title:'English',organization:'Fluent'},{title:'Croatian',organization:'Native'},{title:'French',organization:'Conversational'}]});const blocks=cvBlocks(cv,[{id:'languages',label:'Languages'}]);assert.equal(blocks[1].proficiency,50);assert.equal(blocks[2].proficiency,100);assert.equal(blocks[3].proficiency,undefined);assert.equal(cv.languages[0].organization,'Fluent');
 });
 test('Profile URL normalization accepts handles and rejects credential-bearing or executable links',()=>{
  assert.equal(normalizeProfileUrl('@artist.name',{base:'https://www.instagram.com/'}),'https://www.instagram.com/artist.name');assert.equal(normalizeProfileUrl('linkedin.com/in/example',{base:'https://www.linkedin.com/',handlePrefix:'in/'}),'https://linkedin.com/in/example');assert.equal(normalizeProfileUrl('open.spotify.com/artist/example',{base:'https://open.spotify.com/',allowHandle:false}),'https://open.spotify.com/artist/example');assert.equal(normalizeProfileUrl('example.com'),'https://example.com/');assert.throws(()=>normalizeProfileUrl('javascript:alert(1)'));assert.throws(()=>normalizeProfileUrl('https://user:password@example.com'));

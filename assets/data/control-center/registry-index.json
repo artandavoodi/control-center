@@ -1493,7 +1493,6 @@
       ],
       "source": "registry/tokens/manifests/runtime-tokens.json",
       "brands": [
-        "control-center",
         "neuroartan",
         "store",
         "artanrecords",
@@ -1533,7 +1532,6 @@
       ],
       "source": "registry/tokens/manifests/runtime-tokens.json",
       "brands": [
-        "control-center",
         "neuroartan",
         "store",
         "artanrecords",
@@ -86499,6 +86497,7 @@
       ],
       "source": "registry/tokens/manifests/runtime-tokens.json",
       "brands": [
+        "control-center",
         "neuroartan",
         "artanrecords",
         "studio",
@@ -105422,9 +105421,9 @@
         {
           "brand": "control-center",
           "evidence": [
+            "assets/data/control-center/cv.json",
             "assets/data/control-center/operations.json",
-            "assets/js/layers/control-center/operations/agreement-issuance.js",
-            "assets/js/layers/control-center/operations/agreement-workspace.js"
+            "assets/js/layers/control-center/operations/agreement-issuance.js"
           ]
         },
         {
@@ -119431,8 +119430,19 @@
       "category": "layers/icos",
       "hasArtwork": true,
       "sha256": "633946171b724ae2f5815de95949671c0b7b74cf5c681f0ff5362bc04b244f65",
-      "brands": [],
-      "usage": []
+      "brands": [
+        "control-center"
+      ],
+      "usage": [
+        {
+          "brand": "control-center",
+          "evidence": [
+            "assets/data/control-center/cv.json",
+            "assets/js/layers/control-center/operations/dist.js",
+            "assets/js/layers/control-center/operations/public-cv.dist.js"
+          ]
+        }
+      ]
     },
     {
       "id": "layers/icos/features/auto-theme",

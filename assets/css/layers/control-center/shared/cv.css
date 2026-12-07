@@ -4,6 +4,10 @@
 .control-center-cv-identity { display:grid; gap:var(--spacing-sm); align-content:start; }
 .control-center-cv-identity p { margin:0; overflow-wrap:anywhere; }
 .control-center-cv-save { justify-content:center; margin-block-start:var(--spacing-xl); }
+.control-center-cv [data-cv-save] { background:var(--color-primary1); color:var(--color-white); }
+.control-center-cv [data-cv-save][data-save-state=unsaved] { background:var(--status-warning-color); }
+.control-center-cv [data-cv-save][data-save-state=saved] { background:var(--status-success-color); }
+.control-center-cv [data-cv-status]:empty { display:none; }
 .control-center-cv-logo { grid-column:1; display:flex; flex-wrap:wrap; align-items:center; gap:var(--spacing-sm); }
 .control-center-cv-logo img,.control-center-cv-entry-logo { inline-size:var(--icon-size-md); block-size:var(--icon-size-md); object-fit:contain; }
 .control-center-cv-section { margin-block-start:var(--spacing-xl); }
@@ -18,9 +22,21 @@
 .control-center-cv-entry > button { grid-column:3; grid-row:1; justify-self:center; align-self:center; }
 .control-center-cv [data-cv-rows] { display:grid; gap:var(--spacing-lg); }
 .control-center-cv [data-cv-part] { display:grid; gap:var(--spacing-lg); min-inline-size:0; }
-.control-center-cv-document p { white-space:pre-wrap; overflow-wrap:anywhere; margin:0; }
-.control-center-cv-document h2 { font-size:var(--font-size-h4); font-weight:var(--font-weight-medium); margin-block:0 var(--spacing-sm); }
-.control-center-cv-document section:first-child h2 { font-size:var(--font-size-h2); }
+.control-center-cv-document { padding:var(--spacing-xl); color:var(--cv-text,var(--color-black)); background:var(--cv-background,var(--color-white)); line-height:var(--line-height-body); font-family:var(--cv-body-font,CvNotoSans),sans-serif; font-size:calc(10pt * var(--cv-body-scale,1)); }
+.control-center-cv-document p { white-space:pre-wrap; overflow-wrap:anywhere; margin:0; font:inherit; }
+.control-center-cv-document h2 { color:var(--cv-accent,var(--color-primary1)); font-size:calc(12pt * var(--cv-body-scale,1)); font-weight:var(--font-weight-regular); margin-block:0 var(--spacing-sm); }
+.control-center-cv-document > section:first-of-type h2 { color:inherit; font-family:var(--cv-name-font,CvNotoSans),sans-serif; font-size:calc(20pt * var(--cv-name-scale,1)); text-align:var(--cv-name-alignment,left); }
+.control-center-cv-document .ui-percentage-ring { color:var(--cv-accent,var(--color-primary1)); }
+.control-center-cv-document[data-cv-separator=true] [data-cv-experience] { padding-block-start:var(--spacing-lg); border-block-start:var(--border-width-hairline) solid color-mix(in srgb,var(--cv-accent,var(--color-primary1)) calc(var(--overlay-opacity-subtle) * 100%),transparent); }
+.control-center-cv-portrait { display:flex; justify-content:flex-start; }
+.control-center-cv-portrait img { inline-size:calc(var(--icon-size-md) * 4); block-size:calc(var(--icon-size-md) * 4); object-fit:cover; }
+[data-photo-position=center] .control-center-cv-portrait { justify-content:center; }
+[data-photo-position=right] .control-center-cv-portrait { justify-content:flex-end; }
+[data-photo-shape=circle] .control-center-cv-portrait img { border-radius:var(--radius-circle); }
+.control-center-cv-layout-editor { display:grid; box-sizing:border-box; padding:var(--spacing-lg); grid-template-columns:repeat(2,minmax(0,1fr)); align-items:start; gap:var(--spacing-xl); min-inline-size:0; }
+.control-center-cv-layout-editor > * { min-inline-size:0; }
+.agreement-focus > [data-layout-status] { padding-inline:var(--spacing-lg); }
+.agreement-focus > [data-layout-status]:empty { display:none; }
 .control-center-cv-public { inline-size:min(var(--reading-width-md),calc(100% - var(--spacing-xl) * 2)); margin-inline:auto; padding-block:var(--spacing-xl); }
 [data-cv-sharing] { display:grid; justify-items:start; gap:var(--spacing-lg); overflow-wrap:anywhere; }
 [data-cv-preview] canvas { display:block; inline-size:100%; block-size:auto; margin-block-end:var(--spacing-lg); }
@@ -33,3 +49,4 @@
 .control-center-cv-output { display:grid; gap:var(--spacing-lg); padding-block:var(--spacing-md); }
 .control-center-cv-output h3 { margin:0; font:var(--type-label); }
 @media(max-width:600px){.control-center-cv-entry > .control-center-field-pair > label:nth-child(n+3),.control-center-cv-entry > label,.control-center-cv-logo { grid-column:1 / -1; }}
+@media(max-width:1024px){.control-center-cv-layout-editor { grid-template-columns:minmax(0,1fr); }}
