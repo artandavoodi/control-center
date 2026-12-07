@@ -1493,6 +1493,7 @@
       ],
       "source": "registry/tokens/manifests/runtime-tokens.json",
       "brands": [
+        "control-center",
         "neuroartan",
         "store",
         "artanrecords",
@@ -1532,6 +1533,7 @@
       ],
       "source": "registry/tokens/manifests/runtime-tokens.json",
       "brands": [
+        "control-center",
         "neuroartan",
         "store",
         "artanrecords",
@@ -104975,9 +104977,9 @@
         {
           "brand": "control-center",
           "evidence": [
+            "assets/data/control-center/cv.json",
             "assets/data/control-center/operations.json",
-            "assets/js/layers/control-center/operations/communications.js",
-            "assets/js/layers/control-center/operations/dist.js"
+            "assets/js/layers/control-center/operations/communications.js"
           ]
         },
         {
@@ -105193,9 +105195,9 @@
         {
           "brand": "control-center",
           "evidence": [
+            "assets/data/control-center/cv.json",
             "assets/js/layers/control-center/operations/agreement-workspace.js",
-            "assets/js/layers/control-center/operations/agreements.js",
-            "assets/js/layers/control-center/operations/dist.js"
+            "assets/js/layers/control-center/operations/agreements.js"
           ]
         },
         {
@@ -105316,9 +105318,9 @@
         {
           "brand": "control-center",
           "evidence": [
+            "assets/data/control-center/cv.json",
             "assets/js/layers/control-center/operations/agreement-workspace.js",
-            "assets/js/layers/control-center/operations/agreements.js",
-            "assets/js/layers/control-center/operations/dist.js"
+            "assets/js/layers/control-center/operations/agreements.js"
           ]
         },
         {
@@ -106279,6 +106281,7 @@
         {
           "brand": "control-center",
           "evidence": [
+            "assets/data/control-center/cv.json",
             "assets/js/layers/control-center/operations/artist-enquiries.js",
             "assets/js/layers/control-center/operations/dist.js"
           ]
@@ -107488,9 +107491,9 @@
         {
           "brand": "control-center",
           "evidence": [
+            "assets/data/control-center/cv.json",
             "assets/js/layers/control-center/operations/agreement-workspace.js",
-            "assets/js/layers/control-center/operations/agreements.js",
-            "assets/js/layers/control-center/operations/dist.js"
+            "assets/js/layers/control-center/operations/agreements.js"
           ]
         },
         {
@@ -107969,9 +107972,9 @@
         {
           "brand": "control-center",
           "evidence": [
+            "assets/data/control-center/cv.json",
             "assets/data/control-center/operations.json",
-            "assets/js/layers/control-center/operations/agreement-issuance.js",
-            "assets/js/layers/control-center/operations/artist-details-actions.js"
+            "assets/js/layers/control-center/operations/agreement-issuance.js"
           ]
         },
         {
@@ -113289,9 +113292,9 @@
         {
           "brand": "control-center",
           "evidence": [
+            "assets/data/control-center/cv.json",
             "assets/data/control-center/operations.json",
-            "assets/data/control-center/update-actions.json",
-            "assets/js/layers/control-center/operations/agreements.js"
+            "assets/data/control-center/update-actions.json"
           ]
         },
         {
@@ -114128,9 +114131,9 @@
         {
           "brand": "control-center",
           "evidence": [
+            "assets/data/control-center/cv.json",
             "assets/data/control-center/operations.json",
-            "assets/data/control-center/settings.json",
-            "assets/js/layers/control-center/operations/account-menu.js"
+            "assets/data/control-center/settings.json"
           ]
         },
         {
