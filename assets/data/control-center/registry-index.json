@@ -6611,6 +6611,7 @@
       ],
       "source": "registry/tokens/manifests/runtime-tokens.json",
       "brands": [
+        "control-center",
         "neuroartan",
         "store",
         "artanrecords",
@@ -12256,6 +12257,7 @@
       ],
       "source": "registry/tokens/manifests/runtime-tokens.json",
       "brands": [
+        "control-center",
         "neuroartan",
         "artanrecords"
       ]
@@ -17932,6 +17934,7 @@
       ],
       "source": "registry/tokens/manifests/runtime-tokens.json",
       "brands": [
+        "control-center",
         "neuroartan",
         "artanrecords"
       ]
@@ -17947,6 +17950,7 @@
       ],
       "source": "registry/tokens/manifests/runtime-tokens.json",
       "brands": [
+        "control-center",
         "neuroartan",
         "artanrecords"
       ]
@@ -17962,6 +17966,7 @@
       ],
       "source": "registry/tokens/manifests/runtime-tokens.json",
       "brands": [
+        "control-center",
         "neuroartan",
         "artanrecords"
       ]
@@ -17977,6 +17982,7 @@
       ],
       "source": "registry/tokens/manifests/runtime-tokens.json",
       "brands": [
+        "control-center",
         "neuroartan",
         "artanrecords"
       ]
@@ -17993,6 +17999,7 @@
       ],
       "source": "registry/tokens/manifests/runtime-tokens.json",
       "brands": [
+        "control-center",
         "neuroartan",
         "artanrecords"
       ]
@@ -86545,6 +86552,7 @@
       ],
       "source": "registry/tokens/manifests/runtime-tokens.json",
       "brands": [
+        "control-center",
         "neuroartan",
         "store",
         "artanrecords",
@@ -113669,12 +113677,19 @@
       "hasArtwork": true,
       "sha256": "655bfe844eb290946a3fb9622fc8ca5433ca261b1c3531346442c6b1b6d7e190",
       "brands": [
+        "control-center",
         "neuroartan",
         "store",
         "artanrecords",
         "studio"
       ],
       "usage": [
+        {
+          "brand": "control-center",
+          "evidence": [
+            "assets/js/layers/control-center/operations/shared/document-reader.js"
+          ]
+        },
         {
           "brand": "neuroartan",
           "evidence": [
@@ -113720,12 +113735,19 @@
       "hasArtwork": true,
       "sha256": "d499bf0b785f4a5910794a4fc77e9a975592d21c022117ad906aeb67b1aad3e7",
       "brands": [
+        "control-center",
         "neuroartan",
         "store",
         "artanrecords",
         "studio"
       ],
       "usage": [
+        {
+          "brand": "control-center",
+          "evidence": [
+            "assets/js/layers/control-center/operations/shared/document-reader.js"
+          ]
+        },
         {
           "brand": "neuroartan",
           "evidence": [
@@ -116824,8 +116846,8 @@
           "brand": "control-center",
           "evidence": [
             "assets/css/layers/control-center/operations.css",
-            "assets/data/control-center/operations.json",
-            "assets/js/layers/control-center/operations/dist.js"
+            "assets/css/layers/control-center/shared/document-reader.css",
+            "assets/data/control-center/operations.json"
           ]
         },
         {

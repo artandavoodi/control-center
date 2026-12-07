@@ -1,0 +1,7 @@
+{
+ "tabs":[{"id":"account","label":"My account","icon":"core/identity/profile/profile.svg"},{"id":"cv","label":"CV","icon":"core/files/document/document.svg"}],
+ "fields":[{"id":"display_name","label":"Name","required":true},{"id":"headline","label":"Professional title"},{"id":"location","label":"Location"},{"id":"email","label":"Contact email","type":"email"},{"id":"phone","label":"Contact phone","type":"tel"},{"id":"website","label":"Website","type":"url"}],
+ "sections":[{"id":"experience","label":"Experience","titleLabel":"Position","organizationLabel":"Organization"},{"id":"education","label":"Education","titleLabel":"Qualification","organizationLabel":"Institution"},{"id":"certifications","label":"Certifications","titleLabel":"Certificate","organizationLabel":"Issuer"},{"id":"languages","label":"Languages","titleLabel":"Language","organizationLabel":"Proficiency"}],
+ "icons":{"document":"core/files/document/document.svg","download":"core/actions/download/download.svg","print":"core/actions/print/print.svg","share":"core/actions/link/link.svg","save":"core/actions/save/save.svg","add":"core/actions/create/plus.svg","remove":"core/actions/delete/delete.svg"},
+ "publicOrigin":"https://control.artan.live"
+}

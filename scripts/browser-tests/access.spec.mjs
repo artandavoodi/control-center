@@ -9,7 +9,7 @@ const token=[{alg:'HS256'},{sub:id,role:'authenticated',exp:Math.floor(Date.now(
 const records='98000000-0000-0000-0001-000000000001',neuro='98000000-0000-0000-0001-000000000002';
 const department='98000000-0000-0000-0002-000000000001',office='98000000-0000-0000-0003-000000000001';
 async function backend(page,permissions,{owner=false,macOrigin=''}={}){
- const documents=[],vacancies=[],signatureAssets=[];let acknowledgments=false;
+ const documents=[],vacancies=[],signatureAssets=[];let acknowledgments=false,cv=null;
  await page.route('**/assets/data/control-center/registry-index.json*',route=>route.fulfill({status:200,contentType:'application/json',body:JSON.stringify({brands:[{id:'store',label:'Artan Store'},{id:'studio',label:'Artanrecords Studio'}],tokens:[{id:'spacing-md',value:'1rem',source:'registry/tokens/manifests/runtime-tokens.json'}],icons:[{id:'core/actions/create/plus',path:'core/actions/create/plus.svg',source:'registry/icons/source/core/actions/create/plus.svg',hasArtwork:true,brands:['store'],usage:[{brand:'store',evidence:['web/catalog.json']}]}]})}));
  await page.route('https://hahtbepdrjkjluhespbs.supabase.co/**',async route=>{
   const path=new URL(route.request().url()).pathname;let body;
@@ -22,6 +22,9 @@ async function backend(page,permissions,{owner=false,macOrigin=''}={}){
   else if(path.endsWith('/control_center_effective_permissions'))body=permissions||[];
   else if(path.endsWith('/control_center_workspaces'))body=[{id:records,name:'Artanrecords',workspace_key:'artanrecords'},...(owner?[{id:neuro,name:'Neuroartan',workspace_key:'neuroartan'}]:[])];
   else if(path.endsWith('/control_center_profiles')){if(route.request().method()==='GET')body=macOrigin?[{private_mac_origin:macOrigin}]:[];else{macOrigin=route.request().postDataJSON().private_mac_origin||macOrigin;body={};}}
+  else if(path.endsWith('/control_center_cvs'))body=cv?[cv]:[];
+  else if(path.endsWith('/control_center_save_cv')){const args=route.request().postDataJSON();cv={content:args.value,revision:(cv?.revision||0)+1,share_token:cv?.share_token||null};body=cv.revision;}
+  else if(path.endsWith('/control_center_publish_cv')){const args=route.request().postDataJSON();cv.share_token=args.publish?'98000000-0000-0000-0000-000000000099':null;body=cv.share_token;}
   else if(path.endsWith('/control_center_set_appearance'))body=null;
   else if(path.endsWith('/control_center_set_appearance_state'))body=null;
   else if(path.endsWith('/control_center_workspace_directory'))body=[{account_id:id,manager_id:null,display_name:'Test reviewer',authority_level:'executive',department:'Operations',office:'',is_owner:owner,enabled:true,unit_id:records}];
@@ -279,6 +282,28 @@ test('email delivery failures do not claim that a reset was sent',async({page})=
  await page.goto('/');await page.getByRole('button',{name:'Forgot password?'}).click();await page.getByLabel('Email',{exact:true}).fill('staff@example.test');await page.getByRole('button',{name:'Send reset link',exact:true}).click();await expect(page.getByRole('status')).toContainText('could not be sent');await expect(page.getByRole('button',{name:'Send reset link',exact:true})).toBeEnabled();
 });
 async function enter(page,permissions,options){await backend(page,permissions,options);await page.goto('/');await page.getByLabel('Email',{exact:true}).fill('staff@example.test');await page.getByRole('button',{name:'Continue',exact:true}).click();await page.getByLabel('Password',{exact:true}).fill('not-a-real-password');await page.getByRole('button',{name:'Sign in',exact:true}).click();await expect(page.getByRole('navigation',{name:'Operations'})).toBeVisible();}
+
+test('CV workspace saves entries, preserves changes across tabs and exports a PDF',async({page},testInfo)=>{
+ await enter(page,['artists.read']);await page.getByRole('button',{name:'Account menu',exact:true}).click();await page.getByRole('menuitem',{name:'My account',exact:true}).click();
+ await page.getByRole('tab',{name:'CV',exact:true}).click();const form=page.locator('[data-cv-form]');await expect(form).toBeVisible();
+ await form.getByLabel('Name',{exact:true}).fill('CV Test Person');await form.getByLabel('Professional title',{exact:true}).fill('Designer');await form.getByRole('button',{name:'Add experience',exact:true}).click();await form.getByLabel('Position',{exact:true}).fill('Design Lead');await form.getByLabel('Organization',{exact:true}).fill('Example Company');await form.getByRole('button',{name:'Save CV',exact:true}).click();await expect(form.locator('[data-cv-status]')).toHaveText('CV saved.');
+ await form.getByLabel('Professional title',{exact:true}).fill('Senior Designer');await page.getByRole('tab',{name:'My account',exact:true}).click();await page.getByRole('tab',{name:'CV',exact:true}).click();await expect(form.getByLabel('Professional title',{exact:true})).toHaveValue('Senior Designer');await expect(form.getByLabel('Position',{exact:true})).toHaveValue('Design Lead');
+ await page.getByRole('button',{name:'View document',exact:true}).click();const dialog=page.locator('[data-cv-reader]');await expect(dialog).toContainText('CV Test Person');await expect(dialog).toContainText('Design Lead');await dialog.getByRole('button',{name:'Close CV',exact:true}).click();
+ await expect(page.locator('[data-profile-media-editor]')).toHaveCount(1);
+ await page.getByRole('button',{name:'View as PDF',exact:true}).click();await expect(dialog.locator('canvas').first()).toBeVisible();await dialog.getByRole('button',{name:'Close CV',exact:true}).click();
+ const downloadPromise=page.waitForEvent('download');await page.getByRole('button',{name:'Download PDF',exact:true}).click();const download=await downloadPromise;const pdf=await PDFDocument.load(await readFile(await download.path()));expect(pdf.getPageCount()).toBeGreaterThan(0);
+ page.once('dialog',dialog=>dialog.accept());await page.getByRole('button',{name:'Publish CV link',exact:true}).click();await expect(page.getByRole('link',{name:'Open public CV',exact:true})).toHaveAttribute('href',/control\.artan\.live.*cv=/);await expect(page.getByAltText('QR code for public CV')).toBeVisible();await page.getByRole('button',{name:'Unpublish',exact:true}).click();await expect(page.getByRole('link',{name:'Open public CV',exact:true})).toHaveCount(0);expect(await page.locator('body').evaluate(node=>node.scrollWidth<=innerWidth)).toBe(true);await page.screenshot({path:testInfo.outputPath('cv-workspace.png'),fullPage:true});
+});
+
+test('Owner can import the published Artan profile without publishing or inventing qualifications',async({page})=>{
+ await enter(page,['artists.read'],{owner:true});await page.getByRole('button',{name:'Account menu',exact:true}).click();await page.getByRole('menuitem',{name:'My account',exact:true}).click();await page.getByRole('tab',{name:'CV',exact:true}).click();await page.getByRole('button',{name:'Import Artan.live profile',exact:true}).click();
+ await expect(page.getByLabel('Name',{exact:true})).toHaveValue('Artan Davoodi');await expect(page.getByLabel('Professional title',{exact:true})).toHaveValue('Product & Interface Systems Lead');await expect(page.locator('[data-cv-rows=experience] [data-cv-row]')).toHaveCount(6);await expect(page.locator('[data-cv-rows=education] [data-cv-row]')).toHaveCount(0);await expect(page.getByRole('link',{name:'Open public CV',exact:true})).toHaveCount(0);
+});
+
+test('Public CV uses only the published snapshot without staff sign-in',async({page})=>{
+ const requests=[];await page.route('https://hahtbepdrjkjluhespbs.supabase.co/**',route=>{requests.push(new URL(route.request().url()).pathname);return route.fulfill({contentType:'application/json',body:JSON.stringify({display_name:'Public Person',headline:'Designer',experience:[]})});});
+ await page.goto('/?cv=98000000-0000-0000-0000-000000000099');await expect(page.getByRole('heading',{name:'Public Person',exact:true})).toBeVisible();await expect(page.locator('[data-staff-signin]')).toHaveCount(0);expect(requests.every(path=>path.endsWith('/control_center_public_cv'))).toBe(true);
+});
 async function openArtistAgreements(page){await page.getByRole('button',{name:'Agreements',exact:true}).click();await expect(page.locator('.control-center-artist-directory:visible, [data-artist-account]:visible')).toHaveCount(1);if(!await page.getByRole('button',{name:'Exit artist',exact:true}).isVisible())await page.locator('.control-center-artist-directory .control-center-artist-result').first().click();await page.getByRole('tab',{name:'Contracts',exact:true}).click();}
 test('brand selection filters reviews and retains the chosen function',async({page})=>{
  await enter(page,['artists.read','staff.manage'],{owner:true});await chooseContext(page,{function:'administration'});await expect(page.getByRole('heading',{name:'Staff & offices',exact:true})).toBeVisible();await chooseContext(page,{brand:neuro});await expect(page.getByRole('heading',{name:'Staff & offices',exact:true})).toBeVisible();await page.getByRole('button',{name:'Choose workspace',exact:true}).click();await expect(page.getByRole('dialog').getByRole('combobox',{name:'Workspace',exact:true}).locator('option[value=reviews]')).toHaveAttribute('disabled','');await page.getByRole('button',{name:'Close workspace picker'}).click();await expect(page.getByText('Artanrecords Studio',{exact:true})).toHaveCount(0);

@@ -25,7 +25,8 @@ config.workspaces.push(previewConfig.workspace);
 config.functions.push({id:'local-previews',panel:'previews',label:'Start local preview',ownerOnly:true,icon:previewConfig.navigation.icon});
 import {hasPermission,permittedNavigation} from './access.js';
 import {createAccess} from './auth.js';
-import {mountProfile} from './profile.js';
+import {mountAccountWorkspace} from './account-workspace.js';
+import {mountPublicCv} from './cv.js';
 import {mountOrganization} from './organization.js';
 import {mountWorkspace,readWorkspacePreference,rememberWorkspace} from './workspace.js';
 import {flushDraftSaves,discardDraftSaves} from './draft-save.js';
@@ -82,6 +83,7 @@ async function loadAccess(){
  if(!config.workspaces.some(group=>group.id===context.function))context.function='operations';
  panel=context.function==='operations'?'overview':permittedNavigation(config,staff).find(item=>item.workspace===context.function)?.id||'overview';
  const remembered=readView('navigation',null);if(remembered){const savedWorkspace=workspaces.find(item=>item.id===remembered.workspace),savedPanel=permittedNavigation(config,staff).find(item=>item.id===remembered.panel);if(savedWorkspace&&savedPanel&&(savedPanel.workspace!=='reviews'||savedWorkspace.workspace_key==='artanrecords')){workspace=savedWorkspace;context=normalizeContext(remembered.context||{},units,workspace);panel=savedPanel.id;}}
+ if(new URL(location.href).searchParams.get('account')==='cv'){panel='profile';context=normalizeContext({function:'personal'},units,workspace);writeView('account','cv');history.replaceState(null,'',location.pathname);}
  const appearance=await client.from('control_center_profiles').select('appearance,appearance_state').eq('account_id',user.id).maybeSingle();if(appearance.data?.appearance_state||appearance.data?.appearance)setTheme(appearance.data.appearance_state||appearance.data.appearance);await render();
  if(staff?.is_owner&&!isLocalMac()&&!['previews','updates'].includes(panel)){
   try{if(await savedMacConnection(client)){await useMacConnection(client,{interactive:true});updateMonitor?.refresh();}}catch{/* Declining browser consent does not block the staff console. */}
@@ -99,7 +101,7 @@ async function render(){
   if(panel==='overview'){
    content.innerHTML=`<div class="control-center-operation-grid">${config.services.filter(service=>service.workspace===workspace.workspace_key).map(service=>`<section><h3><img class="control-center-service-logo" src="${e(service.logo)}" alt="${e(service.name)}"></h3><p>${e(service.state)}</p><p>${e(service.detail)}</p><a href="${e(service.url)}" target="_blank" rel="noopener">Open service</a></section>`).join('')||'<p>No service connector is registered for this workspace.</p>'}</div>`;
   }else if(panel==='profile'){
-   await mountProfile({content,client,user,staff,e,icon,onReset:()=>access.recover(user.email),isCurrent:()=>turn===revision});
+   mountAccountWorkspace({content,client,user,staff,e,icon,onReset:()=>access.recover(user.email),isCurrent:()=>turn===revision});
   }else if(panel==='settings'){
    mountSettings({content,client,user,staff,e,icon,onReset:()=>access.recover(user.email),isCurrent:()=>turn===revision,onTheme:async value=>{const saved=await client.rpc(typeof value==='string'?'control_center_set_appearance':'control_center_set_appearance_state',typeof value==='string'?{mode:value}:{value});const status=root.querySelector('[data-appearance-status]');if(status)status.textContent=saved.error?'Saved in this browser. Account sync is unavailable.':'Appearance saved.';}});
   }else if(panel==='help'){
@@ -139,6 +141,12 @@ async function render(){
  }catch(error){if(turn===revision)showError(error);}
 }
 function showError(error){const status=root.querySelector('[data-operation-status]');if(status)status.textContent=error.message;}
-client.auth.onAuthStateChange(event=>{if(event==='SIGNED_OUT'){++revision;signin();}});
-showLoading(root);
-access.consumeCallback(new URL(location.href)).then(consumed=>{if(!consumed)return loadAccess();}).catch(error=>signin(error.message));
+const publicCv=new URL(location.href).searchParams.get('cv');
+if(publicCv){
+ if(!/^[a-f0-9-]{36}$/i.test(publicCv))root.textContent='This CV is not available.';
+ else mountPublicCv({root,client,token:publicCv,e,icon}).catch(()=>{root.textContent='This CV could not be loaded.';});
+}else{
+ client.auth.onAuthStateChange(event=>{if(event==='SIGNED_OUT'){++revision;signin();}});
+ showLoading(root);
+ access.consumeCallback(new URL(location.href)).then(consumed=>{if(!consumed)return loadAccess();}).catch(error=>signin(error.message));
+}

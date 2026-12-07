@@ -1,0 +1,103 @@
+{
+  "sources": [
+    "https://artan.live/assets/data/cv/profile.json",
+    "https://artan.live/assets/data/cv/contact.json",
+    "https://artan.live/assets/data/cv/focus.json",
+    "https://artan.live/assets/data/cv/experience.json",
+    "https://artan.live/assets/data/cv/certifications.json",
+    "https://artan.live/assets/data/cv/languages.json"
+  ],
+  "content": {
+    "display_name": "Artan Davoodi",
+    "headline": "Product & Interface Systems Lead",
+    "summary": "Artan Davoodi designs product interfaces, structures cognitive systems, and translates complex ideas into clear public language, documentation, and commercial presentation",
+    "location": "Open to remote projects worldwide",
+    "email": "davoodi@artan.live",
+    "phone": "",
+    "website": "https://artan.live/",
+    "skills": "Product interfaces\nCognitive systems\nProduct communication\nAI-assisted direction",
+    "experience": [
+      {
+        "title": "Founder · Product & Interface Systems Lead",
+        "organization": "Neuroartan",
+        "location": "Bremen, Germany",
+        "start": "Feb 2026",
+        "end": "Present",
+        "description": "Building a governed cognitive product system across interface design, model personalization, documentation, and AI-assisted implementation"
+      },
+      {
+        "title": "Founder",
+        "organization": "Artanrecords",
+        "location": "Founded in Bremen, Germany · Currently based in Zagreb, Croatia",
+        "start": "2025",
+        "end": "Present",
+        "description": "Founded Artanrecords as a home for music releases, artists, and creative collaboration"
+      },
+      {
+        "title": "Brand & Website Designer",
+        "organization": "Kreativoli",
+        "location": "Copenhagen, Denmark",
+        "start": "2024",
+        "end": "Oct 2024",
+        "description": "Developed the brand identity, website direction, visual system, early social media presence, photography direction, and early business presentation"
+      },
+      {
+        "title": "Visual Communication Designer",
+        "organization": "IKEA",
+        "location": "Belgrade, Serbia",
+        "start": "May 2021",
+        "end": "Mar 2023",
+        "description": "Worked on commercial activity design, sales-driven visual communication, customer-facing layouts, video projects, and brand-aligned visual materials"
+      },
+      {
+        "title": "Design Lead",
+        "organization": "Tarahe Bartar",
+        "location": "Zahedan, Iran",
+        "start": "Feb 2016",
+        "end": "Feb 2017",
+        "description": "Led design work across brand, campaign, and visual communication projects"
+      },
+      {
+        "title": "Freelance Artist & Designer",
+        "organization": "Freelance Art & Design",
+        "location": "Independent",
+        "start": "Oct 2014",
+        "end": "Present",
+        "description": "Created independent visual, artistic, and design work across selected personal and client-facing projects"
+      }
+    ],
+    "education": [],
+    "certifications": [
+      {
+        "title": "The Art of Music Production",
+        "organization": "Berklee College of Music / Coursera",
+        "end": "Dec 2025"
+      },
+      {
+        "title": "FLOKKR — Labs for Arts & Activism",
+        "organization": "Roskilde Festival",
+        "end": "Jul 2024"
+      },
+      {
+        "title": "Foundations of Project Management",
+        "organization": "Google / Coursera",
+        "end": "Sep 2022"
+      },
+      {
+        "title": "Social Media Management",
+        "organization": "Meta / Coursera",
+        "end": "Oct 2022"
+      }
+    ],
+    "languages": [
+      {
+        "title": "English",
+        "organization": "Fluent"
+      },
+      {
+        "title": "Persian",
+        "organization": "Native"
+      }
+    ]
+  }
+}

@@ -7,7 +7,7 @@
     "dev:preview": "node server.mjs --preview",
     "dev:operations": "node server.mjs --updates --previews",
     "build": "node scripts/build-operations.mjs",
-    "test:operations": "node --test scripts/operations.test.mjs scripts/agreement-dates.test.mjs scripts/agreement-guide.test.mjs scripts/agreement-pdf.test.mjs scripts/publish-output.test.mjs tools/update-service.test.mjs tools/preview-service.test.mjs tools/mail-service.test.mjs tools/acknowledgment-worker.test.mjs",
+    "test:operations": "node --test scripts/operations.test.mjs scripts/cv.test.mjs scripts/agreement-dates.test.mjs scripts/agreement-guide.test.mjs scripts/agreement-pdf.test.mjs scripts/publish-output.test.mjs tools/update-service.test.mjs tools/preview-service.test.mjs tools/mail-service.test.mjs tools/acknowledgment-worker.test.mjs",
     "test:published": "CONTROL_TEST_ARTIFACT=1 playwright test --config scripts/browser-tests/config.mjs -g 'notifications route|Communication saves'",
     "test:browser": "playwright test --config scripts/browser-tests/config.mjs",
     "sync:icons": "node registry/icons/sync-icons.js",
@@ -24,7 +24,8 @@
     "i18n-iso-countries": "7.14.0",
     "nodemailer": "10.2.1",
     "pdf-lib": "1.17.1",
-    "pdfjs-dist": "6.5.438"
+    "pdfjs-dist": "6.5.438",
+    "qrcode": "1.5.4"
   },
   "devDependencies": {
     "@playwright/test": "^1.64.0",

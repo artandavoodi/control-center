@@ -1,6 +1,6 @@
 # Control Center Help
 
-Version 0.1.0 · Build cc17c46ebe219fce
+Version 0.1.0 · Build 3c9b17e8d27b39c4
 
 Generated from `assets/data/control-center/help.json`. Do not edit this document directly.
 
@@ -89,6 +89,16 @@ Review the selected release and its required audio, artwork, metadata, credits a
 A saved draft or completed review is not delivery to music services. Distribution, royalty accounting and payouts require their own connected services and explicit operational confirmation.
 
 ## Account & safety
+
+### Build and share your CV
+
+Keep a private CV and choose what to publish.
+
+Open My account, then CV. Add experience, education, certifications, languages and your chosen contact information. Save CV stores your private version; switching tabs also saves valid changes.
+
+View document, View as PDF, Download PDF and Print use the same CV content. Publish CV link shares a fixed copy and provides its QR code. Later private edits do not change that copy until you update the published CV. Unpublish removes the link.
+
+CV content never changes your staff role, permissions or legal identity. Personal details remain shared between My account and Settings. Internal job applications and delegated position changes are separate workflows.
 
 ### Manage account and appearance
 
