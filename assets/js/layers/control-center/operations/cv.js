@@ -85,7 +85,7 @@ export async function mountCv({content,client,user,staff,e,icon,isCurrent}){
  async function sharing(token){
   publicLink=token?new URL('/cv/?ref='+token,config.publicOrigin).href:null;
   const target=host.querySelector('[data-cv-sharing]');target.replaceChildren();host.querySelector('[data-cv-revoke]').hidden=!token;
-  host.querySelector('[data-cv-share] span').textContent=token?'Update published CV':'Publish CV link';
+  host.querySelector('[data-cv-share] > span:last-child').textContent=token?'Update published CV':'Publish CV link';
   if(!token)return;
   const url=new URL('/cv/',config.publicOrigin);url.searchParams.set('ref',token);
   const link=document.createElement('a');link.href=url.href;link.textContent='Open public CV';link.target='_blank';link.rel='noopener';const image=document.createElement('img');image.alt='QR code for public CV';image.width=image.height=160;image.src=await QRCode.toDataURL(url.href,{margin:2});target.append(link,image);

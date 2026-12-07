@@ -27,7 +27,7 @@ export async function mountProfile({content,client,user,staff,e,icon,onReset,isC
  });
 }
 export async function mountAccountSecurity({content,client,user,e,icon,onReset}){
- content.innerHTML=`<section class="control-center-profile">${profileEmailMarkup(user,e)}<div class="control-center-action-row"><button type="button" class="ui-button" data-profile-reset>${icon('core/identity/password/password.svg')}<span>Send password reset link</span></button></div>${emailChangeMarkup(e)}</section>`;
+ content.innerHTML=`<section class="control-center-profile">${profileEmailMarkup(user,e,'security-email-status')}<div class="control-center-action-row"><button type="button" class="ui-button" data-profile-reset>${icon('core/identity/password/password.svg')}<span>Send password reset link</span></button></div>${emailChangeMarkup(e)}</section>`;
  bindProfileEmail({content,client,user});
  content.querySelector('[data-profile-reset]').addEventListener('click',onReset);
 }
