@@ -1,10 +1,9 @@
 import config from '../../../../data/control-center/cv.json' with {type:'json'};
-export const cvPresentationDefaults={photo:true,photoPosition:'left',photoShape:'square',qr:false,qrPosition:'right',namePosition:'left',nameScale:100,bodyScale:100,photoScale:100,separator:true,nameFont:'noto',bodyFont:'noto',logoPosition:'center',tabsPosition:'top',headerFade:false,headerBlur:false};
+export const cvPresentationDefaults={photo:true,photoPosition:'left',photoShape:'square',qr:false,qrPosition:'right',namePosition:'left',nameScale:100,bodyScale:100,photoScale:100,separator:true,nameFont:'noto',bodyFont:'noto',...Object.fromEntries([...config.publicLayout.selects,...config.publicLayout.effects].map(field=>[field.id,field.default]))};
 export function normalizeCvPresentation(value={}){
  const result={...cvPresentationDefaults};if(!value||typeof value!=='object')return result;
- for(const field of ['photo','qr','separator','headerFade','headerBlur'])if(typeof value[field]==='boolean')result[field]=value[field];
- if(['left','center','right','header-left','header-center','header-right'].includes(value.logoPosition))result.logoPosition=value.logoPosition;
- if(['top','bottom'].includes(value.tabsPosition))result.tabsPosition=value.tabsPosition;
+ for(const field of ['photo','qr','separator',...config.publicLayout.effects.map(field=>field.id)])if(typeof value[field]==='boolean')result[field]=value[field];
+ for(const field of config.publicLayout.selects)if(field.options.some(option=>option.id===value[field.id]))result[field.id]=value[field.id];
  for(const field of ['photoPosition','qrPosition','namePosition'])if(['left','center','right'].includes(value[field]))result[field]=value[field];
  if(['square','circle'].includes(value.photoShape))result.photoShape=value.photoShape;
  for(const field of ['nameScale','bodyScale','photoScale'])if(Number.isFinite(value[field]))result[field]=Math.min(150,Math.max(75,value[field]));

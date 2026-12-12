@@ -6,6 +6,24 @@ import {zipSync,strToU8} from 'fflate';
 import {percentageRingPath,percentageValue} from '../assets/js/layers/control-center/operations/shared/percentage-ring.js';
 import {normalizeProfileUrl} from '../assets/js/layers/control-center/operations/shared/url-field.js';
 import {cvLogo} from '../assets/js/layers/control-center/operations/cv-logo.js';
+import {logoSearchResults,fetchLogoImage,searchLogoImages} from '../assets/js/layers/control-center/operations/cv-logo-search.js';
+test('Logo search accepts only eligible Commons raster assets',()=>{
+ const row=(url,license='pd')=>({title:'File:Example.png',imageinfo:[{thumburl:url,extmetadata:{License:{value:license}}}]});
+ const url='https://thumb.wikimedia.org/wikipedia/commons/thumb/a/ab/Example.png?tracking=removed';
+ const rows=logoSearchResults({query:{pages:[row(url),row(url,'cc-by'),row('https://example.com/image.png'),row('https://upload.wikimedia.org/wikipedia/commons/a/ab/image.svg')]}});
+ assert.equal(rows.length,1);assert.equal(rows[0].url,url.split('?')[0]);assert.equal(rows[0].license,'Public domain');assert.match(rows[0].source,/commons.wikimedia.org/);
+});
+test('Logo downloads omit credentials and reject unsupported image responses',async()=>{
+ const url='https://upload.wikimedia.org/wikipedia/commons/a/ab/Example.png';let options;
+ const file=await fetchLogoImage({url},{fetcher:async(_url,init)=>{options=init;return new Response(new Uint8Array([1,2]),{headers:{'Content-Type':'image/png'}});}});
+ assert.equal(file.type,'image/png');assert.equal(options.credentials,'omit');assert.equal(options.redirect,'error');
+ await assert.rejects(fetchLogoImage({url},{fetcher:async()=>new Response('<svg/>',{headers:{'Content-Type':'image/svg+xml'}})}),/PNG/);
+ await assert.rejects(fetchLogoImage({url},{fetcher:async()=>new Response('large',{headers:{'Content-Length':'9999999'}})}),/could not complete/);
+});
+test('Logo search stays in the Commons API without changing the user query',async()=>{
+ let requested;await searchLogoImages('Unique test logo',{fetcher:async url=>{requested=new URL(url);return new Response(JSON.stringify({query:{pages:[]}}));}});
+ assert.equal(requested.origin,'https://commons.wikimedia.org');assert.equal(requested.searchParams.get('gsrsearch'),'Unique test logo');
+});
 import {normalizeCvPresentation} from '../assets/js/layers/control-center/operations/cv-presentation.js';
 import {encodeCvPortrait} from '../assets/js/layers/control-center/operations/cv-output.js';
 import {cvLinks} from '../assets/js/layers/control-center/operations/cv-links.js';
