@@ -13,11 +13,11 @@ export function bindCvOutput({host,icon,e,accountId,publicUrl,photoReady,restore
  try{stored=JSON.parse(localStorage.getItem(key));}catch{}
  let channel='public',preferences={pdf:normalizeCvPresentation(initial||stored?.pdf||stored),public:normalizeCvPresentation(initialPublic||stored?.public||{...initial,textColor:undefined,backgroundColor:undefined})};
  const anchor=document.createElement('span');host.querySelector('.agreement-document-toolbar').append(anchor);
- const options=bindRecordOptions({host,before:anchor,icon,title:'CV options',triggerLabel:'More',actions:()=>[
+ const options=bindRecordOptions({host,before:anchor,icon,title:'Profile options',triggerLabel:'More',actions:()=>[
   {label:'Edit layout',icon:config.optionIcons.layout,run:()=>onEdit()},
-  {label:'Show public CV',icon:config.optionIcons.public,run:()=>{const url=publicUrl();if(!url)throw Error('Publish your CV before opening the public page.');window.open(url,'_blank','noopener');}},
+  {label:'Show public profile',icon:config.optionIcons.public,run:()=>{const url=publicUrl();if(!url)throw Error('Publish your profile before opening the public page.');window.open(url,'_blank','noopener');}},
   {label:'Reset layout',icon:config.optionIcons.reset,run:()=>output.update({})},
-  {label:'Restore saved CV',icon:config.optionIcons.restore,run:restore}
+  {label:'Restore saved profile',icon:config.optionIcons.restore,run:restore}
  ]});options.trigger.dataset.documentOptions='';anchor.remove();
  const output=async({publicView=false,preview=false,channel:target='pdf'}={})=>{
   const result={...preferences[target]};
@@ -25,7 +25,7 @@ export function bindCvOutput({host,icon,e,accountId,publicUrl,photoReady,restore
   if(result.separator){const style=getComputedStyle(host);result.separatorStyle={width:parseFloat(style.getPropertyValue('--border-width-hairline')),opacity:Number(style.getPropertyValue('--overlay-opacity-subtle'))};}
   if(result.photo){await photoReady;const image=host.querySelector('[data-profile-photo]');if(image?.src&&!image.complete)await image.decode();if(image&&!image.hidden&&image.complete&&image.naturalWidth){const canvas=document.createElement('canvas');canvas.width=canvas.height=256;const context=canvas.getContext('2d'),side=Math.min(image.naturalWidth,image.naturalHeight);context.fillStyle=result.backgroundColor||getComputedStyle(host).getPropertyValue('--bg-color').trim();context.fillRect(0,0,256,256);if(result.photoShape==='circle'){context.beginPath();context.arc(128,128,128,0,Math.PI*2);context.clip();}context.drawImage(image,(image.naturalWidth-side)/2,(image.naturalHeight-side)/2,side,side,0,0,256,256);result.photoData=encodeCvPortrait(canvas);}}
   else delete result.photoData;
-  if(result.qr&&!publicView){const url=publicUrl();if(!url&&!preview)throw Error('Publish your CV link before including its QR code.');if(url)result.qrData=await QRCode.toDataURL(url,{margin:2});}
+  if(result.qr&&!publicView){const url=publicUrl();if(!url&&!preview)throw Error('Publish your profile link before including its QR code.');if(url)result.qrData=await QRCode.toDataURL(url,{margin:2});}
   return result;
  };
  output.preferences=(target=channel)=>({...preferences[target]});output.channel=()=>channel;output.selectChannel=value=>{if(['public','pdf'].includes(value))channel=value;};output.allPreferences=()=>({pdf:{...preferences.pdf},public:{...preferences.public}});

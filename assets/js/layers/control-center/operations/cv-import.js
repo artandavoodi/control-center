@@ -39,7 +39,7 @@ function jsonProfile(data){
   cv.projects=(data.projects||[]).map(row=>({title:row.name,description:row.description,url:row.url,start:row.startDate,end:row.endDate}));return cv;
  }
  const value=data.content||data;
- if(!value||typeof value!=='object'||!['first_name','headline','experience','education','skills','projects'].some(field=>field in value))throw Error('This JSON does not contain a recognized CV profile.');
+ if(!value||typeof value!=='object'||!['first_name','headline','experience','education','skills','projects'].some(field=>field in value))throw Error('This JSON does not contain a recognized professional profile.');
  return value;
 }
 function xmlProfile(source){
@@ -80,5 +80,5 @@ export async function readCvExport(file){
  if(name.endsWith('.csv'))return readCsv(name,source);
  if(name.endsWith('.json'))return jsonProfile(JSON.parse(source));
  if(name.endsWith('.xml'))return xmlProfile(source);
- throw Error('Choose LinkedIn CSV/ZIP, CV JSON or Europass XML.');
+ throw Error('Choose LinkedIn CSV/ZIP, profile JSON or Europass XML.');
 }

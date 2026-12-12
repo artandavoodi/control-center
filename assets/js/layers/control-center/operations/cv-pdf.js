@@ -6,7 +6,7 @@ import {cvBlocks} from './cv-model.js';
 import {percentageRingPath} from './shared/percentage-ring.js';
 export async function cvPdf(cv,sections,output={}){
  const pdf=await PDFDocument.create();pdf.registerFontkit(fontkit);const p=normalizeCvPresentation({...cv.presentation,...output}),fonts=new Map();for(const id of new Set([p.nameFont,p.bodyFont]))fonts.set(id,await pdf.embedFont(cvFonts[id].bytes,{subset:true}));let font=fonts.get(p.bodyFont);const bodySize=10*p.bodyScale/100;
- const color=value=>rgb(...value.slice(1).match(/../g).map(part=>parseInt(part,16)/255)),textColor=p.textColor?color(p.textColor):rgb(0,0,0),accent=(p.headingsColor||p.accentColor)&&((p.headingsColor||p.accentColor)!==p.backgroundColor)?color(p.headingsColor||p.accentColor):textColor;pdf.setTitle(cv.display_name+' · CV');pdf.setAuthor(cv.display_name);
+ const color=value=>rgb(...value.slice(1).match(/../g).map(part=>parseInt(part,16)/255)),textColor=p.textColor?color(p.textColor):rgb(0,0,0),accent=(p.headingsColor||p.accentColor)&&((p.headingsColor||p.accentColor)!==p.backgroundColor)?color(p.headingsColor||p.accentColor):textColor;pdf.setTitle(cv.display_name+' · Profile');pdf.setAuthor(cv.display_name);
  let page,y;
  output={...p,...output};
  const next=()=>{page=pdf.addPage([595.28,841.89]);if(p.backgroundColor)page.drawRectangle({x:0,y:0,width:595.28,height:841.89,color:color(p.backgroundColor)});y=793.89;};next();

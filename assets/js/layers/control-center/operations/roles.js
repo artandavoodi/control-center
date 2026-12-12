@@ -37,12 +37,12 @@ export function renderRoleBlueprint(roles,e,canDraft,assignments=new Map(),curre
  }).join('');
  return `<p class="control-center-field-note">Proposed reporting plan.</p><section class="control-center-team-explorer" aria-label="Team explorer"><div data-team-toolbar></div><nav data-team-breadcrumbs aria-label="Reporting path"></nav><p data-team-summary role="status"></p><ul class="control-center-team-cards">${cards}</ul></section>`;
 }
-export function mountTreeBranches(root,{icon=()=>'',onDraft=()=>{}}={}){
+export function mountTreeBranches(root,{icon=()=>'',onDraft=()=>{},onProfile}={}){
  const dialog=document.createElement('dialog');dialog.className='control-center-position-dialog';dialog.setAttribute('aria-label','Position details');dialog.innerHTML='<section><header><button type="button" class="global-close-button" aria-label="Close position details"></button></header><div data-position-content></div></section>';root.append(dialog);
  window.NeuroartanCloseButtons?.initCloseButtonPrimitive(dialog);
  let opener;
  dialog.querySelector('button').onclick=()=>dialog.close();dialog.addEventListener('close',()=>opener?.focus());
- function showDetails(button){opener=button;const target=dialog.querySelector('[data-position-content]');target.replaceChildren(button.closest('article').querySelector('template').content.cloneNode(true));target.querySelector('[data-role-draft]')?.addEventListener('click',event=>{dialog.close();onDraft(event.currentTarget.dataset.roleDraft);});dialog.showModal();}
+ function showDetails(button){opener=button;const target=dialog.querySelector('[data-position-content]');target.replaceChildren(button.closest('article').querySelector('template').content.cloneNode(true));target.querySelector('[data-role-draft]')?.addEventListener('click',event=>{dialog.close();onDraft(event.currentTarget.dataset.roleDraft);});const person=button.closest('article').dataset.personId;if(person&&onProfile){const view=document.createElement('button');view.type='button';view.className='control-center-inline-action';view.innerHTML=icon('core/identity/public/public.svg');view.append(operations.organization.profileLabel);view.onclick=()=>{dialog.close();onProfile(person);};target.append(view);}dialog.showModal();}
  root.querySelectorAll('.control-center-team-explorer').forEach(view=>{
   const list=view.querySelector('ul'),cards=[...list.children],toolbar=view.querySelector('[data-team-toolbar]'),breadcrumbs=view.querySelector('[data-team-breadcrumbs]'),summary=view.querySelector('[data-team-summary]');
   const top=cards.find(card=>!card.dataset.positionParent)?.dataset.positionId||'';

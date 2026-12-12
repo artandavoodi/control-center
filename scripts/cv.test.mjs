@@ -13,7 +13,7 @@ import {validateCvFile} from '../assets/js/layers/control-center/operations/cv-l
 import {cvBlockMarkup} from '../assets/js/layers/control-center/operations/cv-document.js';
 test('Portrait sizes and public layout choices remain bounded and separate',()=>{
  const cv=normalizeCv({presentation:{photoScale:75},publicPresentation:{photoScale:150,logoPosition:'header-left',tabsPosition:'bottom',headerFade:true,headerBlur:false}});
- assert.equal(cv.presentation.photoScale,75);assert.equal(cv.publicPresentation.photoScale,150);assert.equal(cv.publicPresentation.logoPosition,'header-left');assert.equal(cv.publicPresentation.tabsPosition,'bottom');assert.equal(normalizeCvPresentation({photoScale:999}).photoScale,150);assert.equal(normalizeCvPresentation({logoPosition:'url(evil)'}).logoPosition,undefined);
+ assert.equal(cv.presentation.photoScale,75);assert.equal(cv.publicPresentation.photoScale,150);assert.equal(cv.publicPresentation.logoPosition,'header-left');assert.equal(cv.publicPresentation.tabsPosition,'bottom');assert.equal(normalizeCvPresentation({photoScale:999}).photoScale,150);assert.equal(normalizeCvPresentation({logoPosition:'url(evil)'}).logoPosition,'center');
 });
 test('Language ring hints describe the level while skill hints retain percentages',()=>{
  const cv=normalizeCv({languages:[{title:'English',organization:'Advanced'}],skills:[{title:'Design',organization:'80%'}]});

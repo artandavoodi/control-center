@@ -1,5 +1,5 @@
 import config from '../../../../data/control-center/cv.json' with {type:'json'};
-export const cvPresentationDefaults={photo:true,photoPosition:'left',photoShape:'square',qr:false,qrPosition:'right',namePosition:'left',nameScale:100,bodyScale:100,photoScale:100,separator:true,nameFont:'noto',bodyFont:'noto'};
+export const cvPresentationDefaults={photo:true,photoPosition:'left',photoShape:'square',qr:false,qrPosition:'right',namePosition:'left',nameScale:100,bodyScale:100,photoScale:100,separator:true,nameFont:'noto',bodyFont:'noto',logoPosition:'center',tabsPosition:'top',headerFade:false,headerBlur:false};
 export function normalizeCvPresentation(value={}){
  const result={...cvPresentationDefaults};if(!value||typeof value!=='object')return result;
  for(const field of ['photo','qr','separator','headerFade','headerBlur'])if(typeof value[field]==='boolean')result[field]=value[field];

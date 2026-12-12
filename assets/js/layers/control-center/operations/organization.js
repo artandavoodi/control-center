@@ -1,6 +1,7 @@
 import {focusWhenReady} from './loading.js';
 import {descendants} from './context.js';
 import {roleBlueprint,renderRoleBlueprint,mountTreeBranches,mergeStaffPositions} from './roles.js';
+import {openStaffProfile} from './staff-profile.js';
 export async function mountOrganization({content,client,staff,user,config,e,icon,workspace,workspaces,context,units:registry,isCurrent,onSaved,onNavigate,action}){
  const directory=await client.rpc('control_center_workspace_directory',{workspace:workspace.id});
  if(directory.error)throw Error('The organization directory could not be loaded. Please try again.');
@@ -21,7 +22,7 @@ export async function mountOrganization({content,client,staff,user,config,e,icon
  const positionSection=document.createElement('section');positionSection.className='control-center-review';positionSection.innerHTML='<h3>Positions & reporting plan</h3>'+renderRoleBlueprint(merged.roles,e,staff.permissions.includes('jobs.write'),merged.assignments,user.id);
  positionSection.querySelectorAll('[data-role-draft]').forEach(button=>button.addEventListener('click',()=>onNavigate?.('vacancies','role:'+button.dataset.roleDraft)));
  content.prepend(positionSection);
- mountTreeBranches(content,{icon,onDraft:id=>onNavigate?.('vacancies','role:'+id)});
+ mountTreeBranches(content,{icon,onDraft:id=>onNavigate?.('vacancies','role:'+id),onProfile:target=>openStaffProfile({host:content,client,target,workspace:workspace.id,e,icon,isCurrent})});
  // Only the current user's private photo is requested; staff photos are not made public.
  content.querySelectorAll('.control-center-person').forEach(card=>{const fallback=document.createElement('span');fallback.className='control-center-tree-avatar';fallback.innerHTML=icon('core/identity/profile/profile.svg');card.querySelector('[data-role-open]').prepend(fallback);});
  const currentPhotos=content.querySelectorAll('.control-center-person[aria-current=true] .control-center-tree-avatar');

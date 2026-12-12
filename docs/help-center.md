@@ -1,6 +1,6 @@
 # Control Center Help
 
-Version 0.1.0 · Build 44e776c4b7dbc0cf
+Version 0.1.0 · Build b0eca26da7e63c80
 
 Generated from `assets/data/control-center/help.json`. Do not edit this document directly.
 
@@ -90,19 +90,23 @@ A saved draft or completed review is not delivery to music services. Distributio
 
 ## Account & safety
 
-### Build and share your CV
+### Build and share your professional profile
 
-Keep a private CV and choose what to publish.
+Career information, internal sharing and optional public publishing.
 
-Open My account, then CV. Names, phone, location, email and photo are read-only reflections of My account. Update those details in My account; career information is edited in CV. Your display name identifies you in the console without replacing your legal CV name or changing permissions.
+Open My account, then Professional profile. Names, phone, location, email and photo come from My account. Career information is edited in Professional profile; account identity and staff permissions remain separate.
 
-Add experience, education, skills, certifications, languages and portfolio projects. Import profile reads supported LinkedIn CSV or ZIP files, CV JSON and Europass XML in your browser. Review the selected career fields before applying them; descriptions are preserved as written. A profile link or signing in on another website does not connect that account.
+Add experience, education, skills, certifications, languages, projects and links. Import supported LinkedIn CSV or ZIP files, profile JSON or Europass XML, then review the selected fields before applying them. Imports stay in your browser.
 
-Links supports multiple websites and social profiles, with a label and optional logo for each. Choose a platform and enter its username or profile address. Remove a link with its close control. Library stores private certificates, motivation letters and documents. Add PDF, PNG, JPEG or WebP files up to 10 MB, then download or delete them from More. Library uploads are not published or marked verified.
+Library holds private certificates, motivation letters and documents. Upload PDF, PNG, JPEG or WebP files up to 10 MB. Library files are not included in public or recruiter profiles and are not marked verified.
 
-More opens Edit layout. Choose Public profile or PDF to edit that version separately. Public profiles use section tabs and the shared appearance toggle; PDF exports use a compact document layout with optional QR code. Save stores both layouts with your private CV. Publish CV link explicitly shares a fixed snapshot, including the selected photo and links, without recruiter sign-in. Later private edits do not change that snapshot until you update the published CV. Unpublish removes public access. PDF, download and print controls are available from the public profile's More menu.
+Graphics uses a format selector for Public profile or PDF. Edit layout previews the selected version with independent controls and scrolling. Customize the header, logo placement, photo size, typography, colours and tab position. PDF uses a compact document layout with optional QR code.
 
-Internal job applications and delegated position changes are separate workflows.
+Save keeps changes private. Publish in the layout editor, or Publish profile in Sharing, explicitly updates the public snapshot, including its header and photo. Later saved edits do not change the public page until published again. Unpublish removes public access.
+
+Share with internal recruiters is separate and off by default. Only recruiters with the profile-review permission in the permitted branch can read an internally shared saved profile; those reviews are audited. Organization offers View profile for staff records. Other staff can read published snapshots only.
+
+Internal job applications and delegated position changes remain separate workflows.
 
 ### Manage account and appearance
 
