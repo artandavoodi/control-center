@@ -12057,7 +12057,9 @@
         "xs"
       ],
       "source": "registry/tokens/manifests/runtime-tokens.json",
-      "brands": []
+      "brands": [
+        "control-center"
+      ]
     },
     {
       "id": "effect-blur-sm",
@@ -108122,9 +108124,9 @@
         {
           "brand": "control-center",
           "evidence": [
+            "assets/data/control-center/cv.json",
             "assets/data/control-center/operations.json",
-            "assets/data/control-center/update-actions.json",
-            "assets/js/layers/control-center/operations/agreement-workspace.js"
+            "assets/data/control-center/update-actions.json"
           ]
         },
         {

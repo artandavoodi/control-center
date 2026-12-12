@@ -1,11 +1,13 @@
 import config from '../../../../data/control-center/cv.json' with {type:'json'};
-export const cvPresentationDefaults={photo:true,photoPosition:'left',photoShape:'square',qr:false,qrPosition:'right',namePosition:'left',nameScale:100,bodyScale:100,separator:true,nameFont:'noto',bodyFont:'noto'};
+export const cvPresentationDefaults={photo:true,photoPosition:'left',photoShape:'square',qr:false,qrPosition:'right',namePosition:'left',nameScale:100,bodyScale:100,photoScale:100,separator:true,nameFont:'noto',bodyFont:'noto'};
 export function normalizeCvPresentation(value={}){
  const result={...cvPresentationDefaults};if(!value||typeof value!=='object')return result;
- for(const field of ['photo','qr','separator'])if(typeof value[field]==='boolean')result[field]=value[field];
+ for(const field of ['photo','qr','separator','headerFade','headerBlur'])if(typeof value[field]==='boolean')result[field]=value[field];
+ if(['left','center','right','header-left','header-center','header-right'].includes(value.logoPosition))result.logoPosition=value.logoPosition;
+ if(['top','bottom'].includes(value.tabsPosition))result.tabsPosition=value.tabsPosition;
  for(const field of ['photoPosition','qrPosition','namePosition'])if(['left','center','right'].includes(value[field]))result[field]=value[field];
  if(['square','circle'].includes(value.photoShape))result.photoShape=value.photoShape;
- for(const field of ['nameScale','bodyScale'])if(Number.isFinite(value[field]))result[field]=Math.min(150,Math.max(75,value[field]));
+ for(const field of ['nameScale','bodyScale','photoScale'])if(Number.isFinite(value[field]))result[field]=Math.min(150,Math.max(75,value[field]));
  for(const field of ['nameFont','bodyFont'])if(config.presentation.fonts.some(font=>font.id===value[field]))result[field]=value[field];
  for(const {id:field} of config.presentation.colors)if(/^#[0-9a-f]{6}$/i.test(value[field]||''))result[field]=value[field].toLowerCase();
  if(Array.isArray(value.palette)&&value.palette.length<=config.palette.maxColors&&value.palette.every(row=>row&&/^#[0-9a-f]{6}$/i.test(row.color)&&['',...config.presentation.colors.map(field=>field.id)].includes(row.assignment))&&new Set(value.palette.filter(row=>row.assignment).map(row=>row.assignment)).size===value.palette.filter(row=>row.assignment).length){result.palette=value.palette.map(row=>({color:row.color.toLowerCase(),assignment:row.assignment}));for(const field of config.presentation.colors)delete result[field.id];for(const row of result.palette)if(row.assignment)result[row.assignment]=row.color;}

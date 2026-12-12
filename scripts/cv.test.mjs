@@ -10,6 +10,17 @@ import {normalizeCvPresentation} from '../assets/js/layers/control-center/operat
 import {encodeCvPortrait} from '../assets/js/layers/control-center/operations/cv-output.js';
 import {cvLinks} from '../assets/js/layers/control-center/operations/cv-links.js';
 import {validateCvFile} from '../assets/js/layers/control-center/operations/cv-library.js';
+import {cvBlockMarkup} from '../assets/js/layers/control-center/operations/cv-document.js';
+test('Portrait sizes and public layout choices remain bounded and separate',()=>{
+ const cv=normalizeCv({presentation:{photoScale:75},publicPresentation:{photoScale:150,logoPosition:'header-left',tabsPosition:'bottom',headerFade:true,headerBlur:false}});
+ assert.equal(cv.presentation.photoScale,75);assert.equal(cv.publicPresentation.photoScale,150);assert.equal(cv.publicPresentation.logoPosition,'header-left');assert.equal(cv.publicPresentation.tabsPosition,'bottom');assert.equal(normalizeCvPresentation({photoScale:999}).photoScale,150);assert.equal(normalizeCvPresentation({logoPosition:'url(evil)'}).logoPosition,undefined);
+});
+test('Language ring hints describe the level while skill hints retain percentages',()=>{
+ const cv=normalizeCv({languages:[{title:'English',organization:'Advanced'}],skills:[{title:'Design',organization:'80%'}]});
+ const sections=[{id:'languages',label:'Languages'},{id:'skills',label:'Skills'}],blocks=cvBlocks(cv,sections),escape=value=>String(value);
+ assert.match(cvBlockMarkup(blocks.find(block=>block.label==='English'),escape,{hover:true}),/data-label="Advanced"/);
+ assert.match(cvBlockMarkup(blocks.find(block=>block.label==='Design'),escape,{hover:true}),/data-label="80%"/);
+});
 test('CV palettes project assigned roles and keep branding images bounded and embedded',()=>{
  const p=normalizeCvPresentation({palette:[{color:'#ABCDEF',assignment:'nameColor'},{color:'#112233',assignment:'logoColor'}],logoData:'data:image/png;base64,AAAA',headerData:'https://example.com/tracking.jpg',bodyFont:'noto-mono'});
  assert.equal(p.nameColor,'#abcdef');assert.equal(p.logoColor,'#112233');assert.equal(p.bodyFont,'noto-mono');assert.equal(p.logoData,'data:image/png;base64,AAAA');assert(!('headerData'in p));assert(!('textColor'in p));

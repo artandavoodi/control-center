@@ -11,15 +11,15 @@ export async function cvPdf(cv,sections,output={}){
  output={...p,...output};
  const next=()=>{page=pdf.addPage([595.28,841.89]);if(p.backgroundColor)page.drawRectangle({x:0,y:0,width:595.28,height:841.89,color:color(p.backgroundColor)});y=793.89;};next();
  const media=[];
- if(output.photoData)media.push({image:await pdf.embedJpg(output.photoData),position:output.photoPosition});
+ if(output.photoData)media.push({image:await pdf.embedJpg(output.photoData),position:output.photoPosition,size:72*p.photoScale/100});
  if(output.logoData)media.push({image:await pdf.embedPng(output.logoData),position:'center'});
  if(output.qrData)media.push({image:await pdf.embedPng(output.qrData),position:output.qrPosition});
  for(const [index,item] of media.entries()){
-  const size=72,x=item.position==='right'?475.28:item.position==='center'?261.64:48;
-  if(index&&item.position===media[0].position)y-=88;
+  const size=item.size||72,x=item.position==='right'?547.28-size:item.position==='center'?(595.28-size)/2:48;
+  if(index&&item.position===media[0].position)y-=Math.max(72,...media.map(item=>item.size||72))+16;
   const factor=Math.min(size/item.image.width,size/item.image.height);page.drawImage(item.image,{x,y:y-size,width:item.image.width*factor,height:item.image.height*factor});
  }
- if(media.length)y-=96;
+ if(media.length)y-=Math.max(...media.map(item=>item.size||72))+24;
  const line=(value,size,position='left',paint=textColor)=>{
   if(y<48)next();const width=font.widthOfTextAtSize(value,size),x=position==='center'?(595.28-width)/2:position==='right'?547.28-width:48;page.drawText(value,{x,y,size,font,color:paint});y-=size*1.6;
  };
