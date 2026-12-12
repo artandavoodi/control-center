@@ -198,6 +198,14 @@ test('artist contract inventory excludes documents belonging to a different inta
  await expect(page.getByRole('heading',{name:'First artist contract'})).toBeVisible();await expect(page.getByRole('heading',{name:'Second artist contract'})).toHaveCount(0);
 });
 
+test('final signature action remains available without overriding the section being read',async({page})=>{
+ await page.goto('/');await page.evaluate(async()=>{
+  const {signingGuide}=await import('/assets/js/layers/control-center/operations/shared/agreement-guide.js'),labels=(await fetch('/assets/data/control-center/agreement-rehearsal.json').then(r=>r.json())).guide;
+  document.body.innerHTML='<section data-envelope-content><div class="agreement-rehearsal-document"></div><form><label>First<input name="initial-1" value="AB"></label><label>Second<input name="initial-2" value="AB"></label><label>Signer<input name="signer" value="Fixture"></label><button type="submit">Record signature</button></form></section>';
+  const body=document.querySelector('[data-envelope-content]');signingGuide({body,form:body.querySelector('form'),version:{terms:{body:'1. First\n'+('Read this paragraph.\n'.repeat(70))+'\n2. Second\n'+('Read this second paragraph.\n'.repeat(70)),section_titles:['1. First','2. Second']}},labels,signatureReady:()=>true});const dialog=document.createElement('dialog');dialog.className='agreement-focus';dialog.innerHTML='<header><h2>Guide fixture</h2></header>';dialog.append(body);document.body.append(dialog);dialog.showModal();body.querySelector('[data-signature-step]').style.minHeight='900px';
+ });
+ const dialog=page.getByRole('dialog'),submit=dialog.getByRole('button',{name:'Record signature',exact:true});await dialog.evaluate(node=>{const target=node.querySelector('[data-signature-step]');node.scrollTop+=target.getBoundingClientRect().top-node.getBoundingClientRect().top-node.clientHeight/2;});await expect(submit).toBeVisible();await expect(submit).toBeEnabled();await expect(dialog.locator('.agreement-guide-header [role=status]')).toHaveText('Section 2 of 2');await dialog.locator('[data-guide-section="1"]').evaluate(node=>node.scrollIntoView({block:'start'}));await expect(submit).toBeHidden();await expect(dialog.locator('.agreement-guide-header [role=status]')).toHaveText('Section 1 of 2');
+});
 test('scroll guidance follows the visible section without recording initials',async({page})=>{
  await page.goto('/');await page.evaluate(async()=>{
   const {signingGuide}=await import('/assets/js/layers/control-center/operations/shared/agreement-guide.js');const labels=(await fetch('/assets/data/control-center/agreement-rehearsal.json').then(r=>r.json())).guide;
