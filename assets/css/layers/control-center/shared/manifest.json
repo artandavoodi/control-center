@@ -1,6 +1,6 @@
 {
   "source": "artandavoodi/website",
-  "revision": "270ebebe724073cc5cee015f5d59a0fa7b923994",
+  "revision": "46870258b14a1472b406a6d49ee865aa80dabbde",
   "files": {
     "themes.css": {
       "file": "docs/assets/css/core/02-foundation/themes.css",
@@ -16,7 +16,7 @@
     },
     "close-button.js": {
       "file": "docs/assets/js/core/01-foundation/close-button.js",
-      "sha256": "3f5bde8e08d4f1e18cad86394b6d16ac083faa66edb00e0a63e0a8d86f074e01"
+      "sha256": "d0e27af02c07ab7c4af79c315601b8f1fa8987ac73c6ea06e07d34fb99ebd537"
     },
     "profile-media-editor.js": {
       "file": "docs/assets/js/layers/website/ui/profile-media-editor.js",
@@ -28,15 +28,15 @@
     },
     "profile-media-editor.css": {
       "file": "docs/assets/css/layers/website/ui/profile-media-editor.css",
-      "sha256": "aa0c478e67baecf9267ce96983a86ce159d14ac00a888d99e1e46aa37124440f"
+      "sha256": "ac827cc944a6211ff60d06321566ed74592c994db0c3fa401aa0fd87dadac561"
     },
     "profile-media-action.css": {
       "file": "docs/assets/css/core/03-primitives/profile-media-action.css",
-      "sha256": "396097481d6d5440ebf9b78a61c1a4e4a3ce8226f57fb93761493eb1a4cf1b33"
+      "sha256": "5998fd2f1f1270894b875657e7ed06c2d3c78f0791ccfb45cd83ac83330b4e08"
     },
     "icons.css": {
       "file": "docs/assets/css/core/03-primitives/icons.css",
-      "sha256": "bf5f641e04854c30c36b0a2ba6f5a41454662201e63414fc3e6e360e8d8c42a3"
+      "sha256": "47610d443b2fd04558bab81d3a40e9330862a1488e666fb1f61e3d0b858f8fd0"
     },
     "overlays.css": {
       "file": "docs/assets/css/core/03-primitives/overlays.css",
@@ -48,7 +48,7 @@
     },
     "buttons.css": {
       "file": "docs/assets/css/core/03-primitives/buttons.css",
-      "sha256": "494622316829864e0f4030bc0916a2ac792120a61fc4e632f6ed18a739547c43"
+      "sha256": "129d32e98ec0cd5ec8d08f6af30c6e368dc8e88997e591f3a30cfc467b6e13a3"
     },
     "utilities.css": {
       "file": "docs/assets/css/core/02-foundation/utilities.css",
@@ -56,7 +56,7 @@
     },
     "toast.js": {
       "file": "docs/assets/js/core/02-systems/toast.js",
-      "sha256": "51a4f785b1120ff62833238855abea855911801b20c5cc40cae68cf9c41b205f"
+      "sha256": "75d0a6171dd6eef6d31068e251eda11e46cd8e6aa1e6427daa63bf40e2d429ab"
     },
     "toast.css": {
       "file": "docs/assets/css/core/04-systems/toast.css",
@@ -76,11 +76,11 @@
     },
     "password-field.css": {
       "file": "docs/assets/css/core/03-primitives/password-field.css",
-      "sha256": "2f6bad49c2e0ffcb7f1125ea71e4a21532cfec9ee9530ccebe2f8247cfe522a1"
+      "sha256": "a8320603a2d1cf2989d0201314d5a70fb52520ef19219d46e6b7e6722d602d13"
     },
     "notifications.css": {
       "file": "docs/assets/css/core/04-systems/notifications.css",
-      "sha256": "b84ed037fd01e7b9013ad6bb9759cabd79e35d014d10bb2863afd45192e56d47"
+      "sha256": "9ef08a5792433a0d35cd2279c3755cd1d5e9c7bc69ee6291b67c3b7651e83647"
     },
     "toggle.css": {
       "file": "docs/assets/css/core/03-primitives/toggle.css",
@@ -88,11 +88,11 @@
     },
     "theme-system.js": {
       "file": "docs/assets/js/core/02-systems/theme.js",
-      "sha256": "ae1f206fd9f27831fc081dc3ed195e6e0a19dad8382baea4de15ae715324f23f"
+      "sha256": "33c99b93eed2c99853b7357e1a0d14b2d21d3a9f8f1739b2eb58a93c0d4157a6"
     },
     "theme-toggle.css": {
       "file": "docs/assets/css/core/04-systems/theme-toggle.css",
-      "sha256": "a5615c37ad2100f16f157131f90b945b761e0d9eb65c06cf9f57d09518b0ee01"
+      "sha256": "ffd7b47fd447d9220630ea03a382068a99062cb082c0f62e6464b5d87cbad4ad"
     },
     "appearance.html.js": {
       "file": "docs/assets/fragments/layers/website/home/platform-menu/settings/appearance/index.html",
@@ -100,11 +100,11 @@
     },
     "appearance.css": {
       "file": "docs/assets/css/layers/website/home/platform-menu/settings/appearance/index.css",
-      "sha256": "0ef9264ac017a402cbde71009fdb92bb8caa808de28621b553c8ef8b0e1e2d46"
+      "sha256": "d445d4f3fb2d96e03a09ef9ee22cbdf3b50c3efa1010cc4171086eeb56fb41a2"
     },
     "settings-category.css": {
       "file": "docs/assets/css/layers/website/home/platform-menu/settings/_shared/settings-category.css",
-      "sha256": "a5120cb20b80830c3adf7f1548e99e0dd65e864b176c4be6c1673a1b7c707a44"
+      "sha256": "7f4786b0f24d354ad9b7aadbe7f265c8fea64b42dd8cf8b31d1438fcbd202382"
     },
     "radio-list.css": {
       "file": "docs/assets/css/core/03-primitives/radio-list.css",
@@ -124,7 +124,7 @@
     },
     "document-reader.js": {
       "file": "docs/assets/js/core/02-systems/document-reader.js",
-      "sha256": "b2a72d82c2cfdf4e8917aa0ad989649fa695b1699703175614685e65ed5604c7"
+      "sha256": "3e3933dae3bd3f5d27a104d7afa14f0f37d67eb91b2d264e83d7735e3d509541"
     },
     "document-reader-markup.js": {
       "file": "docs/assets/js/core/02-systems/document-reader-markup.js",
