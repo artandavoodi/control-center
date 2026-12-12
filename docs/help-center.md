@@ -1,6 +1,6 @@
 # Control Center Help
 
-Version 0.1.0 · Build 74f1d4639ccd792d
+Version 0.1.0 · Build ac3ad866b38c3025
 
 Generated from `assets/data/control-center/help.json`. Do not edit this document directly.
 
@@ -98,7 +98,7 @@ Open My account, then Professional profile. Names, phone, location, email and ph
 
 Add experience, education, skills, certifications, languages, projects and links using the button after each list. Mark an ongoing role, course or project as Ongoing rather than entering an end date. Import supported LinkedIn CSV or ZIP files, profile JSON or Europass XML, then review the selected fields before applying them. Imports stay in your browser.
 
-Library holds private certificates, motivation letters and documents. Upload PDF, PNG, JPEG or WebP files up to 10 MB. Use each file’s menu to preview it, rename it or add a description. Library files are not included in public or recruiter profiles and are not marked verified.
+Library holds certificates, motivation letters, portfolios, references, academic transcripts and other documents. Upload PDF, PNG, JPEG or WebP files up to 10 MB. A centered loader remains until an upload or preview is ready. Use More to preview, rename, describe, change type, download or delete a file. Files are private by default and are not marked verified. To share one, enable Show on public profile, link it to a profile section and publish your profile. Turning the toggle off stops new public access; it cannot remove copies already downloaded. Linked files are not included in the PDF export.
 
 Graphics uses a format selector for Public profile or PDF. Edit layout previews the selected version with independent controls and scrolling. Customize the header, logo placement, photo size and border, professional-title size, typography, colours, tab position and alignment. PDF uses a compact document layout with optional QR code.
 

@@ -2,6 +2,10 @@ import config from '../../../../data/control-center/cv.json' with {type:'json'};
 import {searchLogoImages,fetchLogoImage} from './cv-logo-search.js';
 
 export function cvLogo(value){return typeof value==='string'&&value.length<=12000&&/^data:image\/png;base64,[A-Za-z0-9+/]+={0,2}$/.test(value)?value:'';}
+export async function encodeCvLogo(file,{allowIcon=false,document:ownerDocument=document}={}){
+ if(!['image/png','image/jpeg','image/webp',...(allowIcon?['image/x-icon','image/vnd.microsoft.icon']:[])].includes(file.type)||file.size>2*1024*1024)throw Error('Choose a PNG, JPEG or WebP under 2 MB.');const source=URL.createObjectURL(file);
+ try{const bitmap=new ownerDocument.defaultView.Image();bitmap.src=source;await bitmap.decode();if(bitmap.naturalWidth*bitmap.naturalHeight>16000000)throw Error('Choose an image smaller than 16 megapixels.');let data='';for(const size of [64,48,32]){const canvas=ownerDocument.createElement('canvas');canvas.width=canvas.height=size;const context=canvas.getContext('2d'),scale=size/Math.max(bitmap.naturalWidth,bitmap.naturalHeight),width=bitmap.naturalWidth*scale,height=bitmap.naturalHeight*scale;context.drawImage(bitmap,(size-width)/2,(size-height)/2,width,height);data=canvas.toDataURL('image/png');if(cvLogo(data))return data;}throw Error('This logo is too detailed. Choose a simpler image.');}finally{URL.revokeObjectURL(source);}
+}
 
 export function bindCvLogoSource({field,choose,input,entry,icon,onSelectFile}){
  const document=field.ownerDocument,dialog=document.createElement('dialog'),header=document.createElement('header'),title=document.createElement('h2'),close=document.createElement('button'),upload=document.createElement('button'),label=document.createElement('label'),search=document.createElement('input'),submit=document.createElement('button'),note=document.createElement('p'),results=document.createElement('div'),message=document.createElement('p');let pending;
@@ -17,13 +21,8 @@ export function bindCvLogo({entry,value,icon,changed,status}){
  const set=value=>{entry.dataset.cvLogo=cvLogo(value);image.hidden=remove.hidden=!entry.dataset.cvLogo;if(entry.dataset.cvLogo)image.src=entry.dataset.cvLogo;else image.removeAttribute('src');choose.lastChild.textContent=entry.dataset.cvLogo?'Change logo':'Add logo';};set(value);
  const chooser=bindCvLogoSource({field,choose,input,entry,icon,onSelectFile:file=>applyFile(file)});remove.onclick=()=>{set('');changed();};
  const applyFile=async file=>{
-  if(!file)return;choose.disabled=true;entry.dataset.cvLogoPending='true';const source=URL.createObjectURL(file);
-  try{
-   if(!['image/png','image/jpeg','image/webp'].includes(file.type)||file.size>2*1024*1024)throw Error('Choose a PNG, JPEG or WebP under 2 MB.');
-   const bitmap=new Image();bitmap.src=source;await bitmap.decode();if(bitmap.naturalWidth*bitmap.naturalHeight>16000000)throw Error('Choose an image smaller than 16 megapixels.');
-   let data='';for(const size of [64,48,32]){const canvas=document.createElement('canvas');canvas.width=canvas.height=size;const context=canvas.getContext('2d'),scale=size/Math.max(bitmap.naturalWidth,bitmap.naturalHeight),width=bitmap.naturalWidth*scale,height=bitmap.naturalHeight*scale;context.drawImage(bitmap,(size-width)/2,(size-height)/2,width,height);data=canvas.toDataURL('image/png');if(cvLogo(data))break;}
-   if(!cvLogo(data))throw Error('This logo is too detailed. Choose a simpler image.');set(data);chooser.close();changed();
-  }catch(error){const message=error.message||'The logo could not be read.';status.textContent=message;chooser.setError(message);}finally{URL.revokeObjectURL(source);input.value='';choose.disabled=false;delete entry.dataset.cvLogoPending;}
+  if(!file)return;choose.disabled=true;entry.dataset.cvLogoPending='true';
+  try{set(await encodeCvLogo(file,{document:field.ownerDocument}));chooser.close();changed();}catch(error){const message=error.message||'The logo could not be read.';status.textContent=message;chooser.setError(message);}finally{input.value='';choose.disabled=false;delete entry.dataset.cvLogoPending;}
  };
  input.onchange=()=>applyFile(input.files[0]);
 }
