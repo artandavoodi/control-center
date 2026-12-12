@@ -7697,6 +7697,36 @@
     "publicPath": "/registry/icons/public/assets/system/registry/selection.svg",
     "sourcePath": "/Users/artan/Documents/Neuroartan/control-center/registry/icons/source/system/registry/selection.svg"
   },
+  "system/reviews/closed": {
+    "id": "system/reviews/closed",
+    "path": "system/reviews/closed.svg",
+    "publicPath": "/registry/icons/public/assets/system/reviews/closed.svg",
+    "sourcePath": "/Users/artan/Documents/Neuroartan/control-center/registry/icons/source/system/reviews/closed.svg"
+  },
+  "system/reviews/declined": {
+    "id": "system/reviews/declined",
+    "path": "system/reviews/declined.svg",
+    "publicPath": "/registry/icons/public/assets/system/reviews/declined.svg",
+    "sourcePath": "/Users/artan/Documents/Neuroartan/control-center/registry/icons/source/system/reviews/declined.svg"
+  },
+  "system/reviews/history": {
+    "id": "system/reviews/history",
+    "path": "system/reviews/history.svg",
+    "publicPath": "/registry/icons/public/assets/system/reviews/history.svg",
+    "sourcePath": "/Users/artan/Documents/Neuroartan/control-center/registry/icons/source/system/reviews/history.svg"
+  },
+  "system/reviews/reviewed": {
+    "id": "system/reviews/reviewed",
+    "path": "system/reviews/reviewed.svg",
+    "publicPath": "/registry/icons/public/assets/system/reviews/reviewed.svg",
+    "sourcePath": "/Users/artan/Documents/Neuroartan/control-center/registry/icons/source/system/reviews/reviewed.svg"
+  },
+  "system/reviews/reviewing": {
+    "id": "system/reviews/reviewing",
+    "path": "system/reviews/reviewing.svg",
+    "publicPath": "/registry/icons/public/assets/system/reviews/reviewing.svg",
+    "sourcePath": "/Users/artan/Documents/Neuroartan/control-center/registry/icons/source/system/reviews/reviewing.svg"
+  },
   "system/social/behance": {
     "id": "system/social/behance",
     "path": "system/social/behance.svg",
@@ -7900,5 +7930,23 @@
     "path": "system/themes/light.svg",
     "publicPath": "/registry/icons/public/assets/system/themes/light.svg",
     "sourcePath": "/Users/artan/Documents/Neuroartan/control-center/registry/icons/source/system/themes/light.svg"
+  },
+  "system/updates/actions": {
+    "id": "system/updates/actions",
+    "path": "system/updates/actions.svg",
+    "publicPath": "/registry/icons/public/assets/system/updates/actions.svg",
+    "sourcePath": "/Users/artan/Documents/Neuroartan/control-center/registry/icons/source/system/updates/actions.svg"
+  },
+  "system/updates/history": {
+    "id": "system/updates/history",
+    "path": "system/updates/history.svg",
+    "publicPath": "/registry/icons/public/assets/system/updates/history.svg",
+    "sourcePath": "/Users/artan/Documents/Neuroartan/control-center/registry/icons/source/system/updates/history.svg"
+  },
+  "system/updates/terminal": {
+    "id": "system/updates/terminal",
+    "path": "system/updates/terminal.svg",
+    "publicPath": "/registry/icons/public/assets/system/updates/terminal.svg",
+    "sourcePath": "/Users/artan/Documents/Neuroartan/control-center/registry/icons/source/system/updates/terminal.svg"
   }
 }

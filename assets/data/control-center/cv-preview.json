@@ -1,0 +1,65 @@
+{
+  "source": "artandavoodi/artanrecords-studio",
+  "revision": "dc7cef77e5370a00acb91652324ea551065dfdd1",
+  "views": [
+    {
+      "id": "desktop",
+      "label": "Desktop preview",
+      "icon": "core/devices/desktop/desktop.svg",
+      "width": 1280
+    },
+    {
+      "id": "tablet",
+      "label": "Tablet preview",
+      "icon": "core/devices/tablet/tablet.svg",
+      "width": 820
+    },
+    {
+      "id": "mobile",
+      "label": "Mobile preview",
+      "icon": "core/devices/mobile/mobile.svg",
+      "width": 390
+    }
+  ],
+  "logo": {
+    "maxBytes": 2097152,
+    "maxDimension": 8192,
+    "exportDimension": 1024
+  },
+  "colours": {
+    "defaultColors": [
+      {
+        "value": "#000000",
+        "label": "Use black"
+      },
+      {
+        "value": "#FFFFFF",
+        "label": "Use white"
+      }
+    ],
+    "icon": "core/system/settings/theme.svg"
+  },
+  "files": {
+    "assets/js/layers/control-center/operations/shared/colour-field.js": {
+      "source": "app/colour-field.js",
+      "sha256": "a5e919286090a1a6ee80e599425dd09361606b199e6a8f1383df06f49fc5b9c7"
+    },
+    "assets/css/layers/control-center/shared/colour-field.css": {
+      "source": "app/colour-field.css",
+      "sha256": "7ae143d12f89188cbdba98e0689d6a07db248068f67f3da29492cb53ce6d2568"
+    },
+    "assets/js/layers/control-center/operations/shared/preview-viewport.js": {
+      "source": "app/preview-viewport.js",
+      "sha256": "72e5febec139c905c6710de277553896362170e8a5ee9ea2d18a690b5800e409"
+    },
+    "assets/css/layers/control-center/shared/preview-viewport.css": {
+      "source": "app/preview-viewport.css",
+      "sha256": "094e0f07a2a864c75020b1eddcf840630c8dffd19e2e014a8625edb184159bc0"
+    },
+    "assets/js/layers/control-center/operations/shared/logo-asset.js": {
+      "source": "app/logo-asset.js",
+      "sha256": "8296f88758b52159af51f8634c7d70faf3d6d476273d374b8a14ac595f0f16b9"
+    }
+  },
+  "sha256": "e4f4e4471a5a488cf4b98a49dc156351faa2bfb52234f0d45a1f1f4ef2490749"
+}

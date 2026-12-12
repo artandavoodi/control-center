@@ -1,6 +1,6 @@
 # Control Center Help
 
-Version 0.1.0 · Build f34adb8291957f9f
+Version 0.1.0 · Build 7c0376877d23201f
 
 Generated from `assets/data/control-center/help.json`. Do not edit this document directly.
 

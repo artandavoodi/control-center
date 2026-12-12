@@ -10,6 +10,10 @@ import {normalizeCvPresentation} from '../assets/js/layers/control-center/operat
 import {encodeCvPortrait} from '../assets/js/layers/control-center/operations/cv-output.js';
 import {cvLinks} from '../assets/js/layers/control-center/operations/cv-links.js';
 import {validateCvFile} from '../assets/js/layers/control-center/operations/cv-library.js';
+test('CV palettes project assigned roles and keep branding images bounded and embedded',()=>{
+ const p=normalizeCvPresentation({palette:[{color:'#ABCDEF',assignment:'nameColor'},{color:'#112233',assignment:'logoColor'}],logoData:'data:image/png;base64,AAAA',headerData:'https://example.com/tracking.jpg',bodyFont:'noto-mono'});
+ assert.equal(p.nameColor,'#abcdef');assert.equal(p.logoColor,'#112233');assert.equal(p.bodyFont,'noto-mono');assert.equal(p.logoData,'data:image/png;base64,AAAA');assert(!('headerData'in p));assert(!('textColor'in p));
+});
 test('Private library rejects oversized or disguised documents',async()=>{
  await validateCvFile(new File(['%PDF-1.7\n'], 'certificate.pdf',{type:'application/pdf'}));
  await assert.rejects(validateCvFile(new File(['<script>bad</script>'],'fake.pdf',{type:'application/pdf'})),/Choose a PDF/);

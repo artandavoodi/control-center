@@ -6,5 +6,6 @@
  "invite":"Prepare private invitation",
  "providers":{"spotify":{"label":"Spotify","icon":"layers/website/social/platforms/spotify.svg"},"apple":{"label":"Apple Music","icon":"layers/website/social/platforms/apple-music.svg"}},
  "statuses":{"new":{"label":"New","tone":"new"},"under_review":{"label":"Under review","tone":"review"},"offered":{"label":"Partnership proposed","tone":"reviewed"},"declined":{"label":"Declined","tone":"declined"},"closed":{"label":"Closed","tone":"closed"}},
+ "tabIcons":{"under_review":"system/reviews/reviewing.svg","reviewed":"system/reviews/reviewed.svg","declined":"system/reviews/declined.svg","closed":"system/reviews/closed.svg","history":"system/reviews/history.svg"},
  "tabs":[{"id":"under_review","label":"Under review","statuses":["new","under_review"]},{"id":"reviewed","label":"Reviewed","statuses":["offered"]},{"id":"declined","label":"Declined","statuses":["declined"]},{"id":"closed","label":"Closed","statuses":["closed"]},{"id":"history","label":"History"}]
 }

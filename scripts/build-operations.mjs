@@ -9,6 +9,7 @@ execFileSync(process.execPath,['scripts/sync-account.mjs'],{stdio:'inherit'});
 execFileSync(process.execPath,['scripts/sync-agreements.mjs'],{stdio:'inherit'});
 execFileSync(process.execPath,['scripts/sync-design.mjs'],{stdio:'inherit'});
 execFileSync(process.execPath,['scripts/sync-appearance.mjs'],{stdio:'inherit'});
+execFileSync(process.execPath,['scripts/sync-cv-design.mjs'],{stdio:'inherit'});
 execFileSync(process.execPath,['scripts/build-registry.mjs'],{stdio:'inherit'});
 execFileSync(process.execPath,['scripts/build-roles.mjs'],{stdio:'inherit'});
 const buildHash=createHash('sha256').update(await readFile('package.json'));

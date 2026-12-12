@@ -21,7 +21,7 @@ export function bindCvOutput({host,icon,e,accountId,publicUrl,photoReady,restore
  ]});options.trigger.dataset.documentOptions='';anchor.remove();
  const output=async({publicView=false,preview=false,channel:target='pdf'}={})=>{
   const result={...preferences[target]};
-  if(target==='pdf')for(const field of config.presentation.colors)if(!result[field.id])result[field.id]=getComputedStyle(host).getPropertyValue(field.token).trim();
+  if(target==='pdf')for(const field of config.presentation.colors.filter(field=>field.default))if(!result[field.id])result[field.id]=getComputedStyle(host).getPropertyValue(field.token).trim();
   if(result.separator){const style=getComputedStyle(host);result.separatorStyle={width:parseFloat(style.getPropertyValue('--border-width-hairline')),opacity:Number(style.getPropertyValue('--overlay-opacity-subtle'))};}
   if(result.photo){await photoReady;const image=host.querySelector('[data-profile-photo]');if(image?.src&&!image.complete)await image.decode();if(image&&!image.hidden&&image.complete&&image.naturalWidth){const canvas=document.createElement('canvas');canvas.width=canvas.height=256;const context=canvas.getContext('2d'),side=Math.min(image.naturalWidth,image.naturalHeight);context.fillStyle=result.backgroundColor||getComputedStyle(host).getPropertyValue('--bg-color').trim();context.fillRect(0,0,256,256);if(result.photoShape==='circle'){context.beginPath();context.arc(128,128,128,0,Math.PI*2);context.clip();}context.drawImage(image,(image.naturalWidth-side)/2,(image.naturalHeight-side)/2,side,side,0,0,256,256);result.photoData=encodeCvPortrait(canvas);}}
   else delete result.photoData;

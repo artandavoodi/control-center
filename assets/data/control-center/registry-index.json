@@ -85529,6 +85529,7 @@
       ],
       "source": "registry/tokens/manifests/runtime-tokens.json",
       "brands": [
+        "control-center",
         "neuroartan",
         "store",
         "artanrecords",
@@ -112834,10 +112835,18 @@
       "hasArtwork": false,
       "sha256": "76215fe9cc07e031b93329770bae3d26da6563593c2ec24ea0c05bfc851d6627",
       "brands": [
+        "control-center",
         "studio",
         "artanrecords"
       ],
       "usage": [
+        {
+          "brand": "control-center",
+          "evidence": [
+            "assets/data/control-center/cv-preview.json",
+            "assets/js/layers/control-center/operations/dist.js"
+          ]
+        },
         {
           "brand": "studio",
           "evidence": [
@@ -112894,10 +112903,18 @@
       "hasArtwork": false,
       "sha256": "a04bb4f3824eafbfc4bc532febc8f579979e321406133960ac29d9b1ba43296c",
       "brands": [
+        "control-center",
         "studio",
         "artanrecords"
       ],
       "usage": [
+        {
+          "brand": "control-center",
+          "evidence": [
+            "assets/data/control-center/cv-preview.json",
+            "assets/js/layers/control-center/operations/dist.js"
+          ]
+        },
         {
           "brand": "studio",
           "evidence": [
@@ -112920,10 +112937,18 @@
       "hasArtwork": false,
       "sha256": "b0b3f9d1378492fd3ee8a882587f22749decf7b0e16bd622b887f5d1a45f50e4",
       "brands": [
+        "control-center",
         "studio",
         "artanrecords"
       ],
       "usage": [
+        {
+          "brand": "control-center",
+          "evidence": [
+            "assets/data/control-center/cv-preview.json",
+            "assets/js/layers/control-center/operations/dist.js"
+          ]
+        },
         {
           "brand": "studio",
           "evidence": [
@@ -117846,6 +117871,7 @@
           "brand": "control-center",
           "evidence": [
             "assets/data/control-center/chart-controls.json",
+            "assets/data/control-center/cv.json",
             "assets/js/layers/control-center/operations/dist.js"
           ]
         },
@@ -118990,10 +119016,18 @@
       "hasArtwork": true,
       "sha256": "27cfc3c404b443b55f762bdfc6d2ce52fb76955733332843c8e3ac265cf4956d",
       "brands": [
+        "control-center",
         "studio",
         "artanrecords"
       ],
       "usage": [
+        {
+          "brand": "control-center",
+          "evidence": [
+            "assets/data/control-center/cv-preview.json",
+            "assets/js/layers/control-center/operations/dist.js"
+          ]
+        },
         {
           "brand": "studio",
           "evidence": [
@@ -120609,9 +120643,18 @@
       "hasArtwork": true,
       "sha256": "94aa341e0432d0858e105dec1e70c8cddf2324f64f77081ed2fe29700a39fa3d",
       "brands": [
+        "control-center",
         "neuroartan"
       ],
       "usage": [
+        {
+          "brand": "control-center",
+          "evidence": [
+            "assets/data/control-center/cv.json",
+            "assets/js/layers/control-center/operations/dist.js",
+            "assets/js/layers/control-center/operations/public-cv.dist.js"
+          ]
+        },
         {
           "brand": "neuroartan",
           "evidence": [
@@ -134327,6 +134370,136 @@
       ]
     },
     {
+      "id": "system/reviews/closed",
+      "path": "system/reviews/closed.svg",
+      "publicPath": "/registry/icons/public/assets/system/reviews/closed.svg",
+      "source": "registry/icons/source/system/reviews/closed.svg",
+      "tags": [
+        "system",
+        "reviews",
+        "closed"
+      ],
+      "category": "system/reviews",
+      "hasArtwork": false,
+      "sha256": "f0f046a6dc89f8c70da1f120080d69c219bfcf48d0448b0bcef3186dbeb45944",
+      "brands": [
+        "control-center"
+      ],
+      "usage": [
+        {
+          "brand": "control-center",
+          "evidence": [
+            "assets/data/control-center/artist-enquiries.json",
+            "assets/js/layers/control-center/operations/dist.js"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "system/reviews/declined",
+      "path": "system/reviews/declined.svg",
+      "publicPath": "/registry/icons/public/assets/system/reviews/declined.svg",
+      "source": "registry/icons/source/system/reviews/declined.svg",
+      "tags": [
+        "system",
+        "reviews",
+        "declined"
+      ],
+      "category": "system/reviews",
+      "hasArtwork": false,
+      "sha256": "f0f046a6dc89f8c70da1f120080d69c219bfcf48d0448b0bcef3186dbeb45944",
+      "brands": [
+        "control-center"
+      ],
+      "usage": [
+        {
+          "brand": "control-center",
+          "evidence": [
+            "assets/data/control-center/artist-enquiries.json",
+            "assets/js/layers/control-center/operations/dist.js"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "system/reviews/history",
+      "path": "system/reviews/history.svg",
+      "publicPath": "/registry/icons/public/assets/system/reviews/history.svg",
+      "source": "registry/icons/source/system/reviews/history.svg",
+      "tags": [
+        "system",
+        "reviews",
+        "history"
+      ],
+      "category": "system/reviews",
+      "hasArtwork": false,
+      "sha256": "f0f046a6dc89f8c70da1f120080d69c219bfcf48d0448b0bcef3186dbeb45944",
+      "brands": [
+        "control-center"
+      ],
+      "usage": [
+        {
+          "brand": "control-center",
+          "evidence": [
+            "assets/data/control-center/artist-enquiries.json",
+            "assets/js/layers/control-center/operations/dist.js"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "system/reviews/reviewed",
+      "path": "system/reviews/reviewed.svg",
+      "publicPath": "/registry/icons/public/assets/system/reviews/reviewed.svg",
+      "source": "registry/icons/source/system/reviews/reviewed.svg",
+      "tags": [
+        "system",
+        "reviews",
+        "reviewed"
+      ],
+      "category": "system/reviews",
+      "hasArtwork": false,
+      "sha256": "f0f046a6dc89f8c70da1f120080d69c219bfcf48d0448b0bcef3186dbeb45944",
+      "brands": [
+        "control-center"
+      ],
+      "usage": [
+        {
+          "brand": "control-center",
+          "evidence": [
+            "assets/data/control-center/artist-enquiries.json",
+            "assets/js/layers/control-center/operations/dist.js"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "system/reviews/reviewing",
+      "path": "system/reviews/reviewing.svg",
+      "publicPath": "/registry/icons/public/assets/system/reviews/reviewing.svg",
+      "source": "registry/icons/source/system/reviews/reviewing.svg",
+      "tags": [
+        "system",
+        "reviews",
+        "reviewing"
+      ],
+      "category": "system/reviews",
+      "hasArtwork": false,
+      "sha256": "f0f046a6dc89f8c70da1f120080d69c219bfcf48d0448b0bcef3186dbeb45944",
+      "brands": [
+        "control-center"
+      ],
+      "usage": [
+        {
+          "brand": "control-center",
+          "evidence": [
+            "assets/data/control-center/artist-enquiries.json",
+            "assets/js/layers/control-center/operations/dist.js"
+          ]
+        }
+      ]
+    },
+    {
       "id": "system/social/behance",
       "path": "system/social/behance.svg",
       "publicPath": "/registry/icons/public/assets/system/social/behance.svg",
@@ -134399,6 +134572,7 @@
       "hasArtwork": true,
       "sha256": "cf2c19b26e0f7313cc851db282bbf6c08c115a41854c7fe9f0a910809f9e161c",
       "brands": [
+        "control-center",
         "neuroartan",
         "artanrecords",
         "studio",
@@ -134406,6 +134580,14 @@
         "artan-live"
       ],
       "usage": [
+        {
+          "brand": "control-center",
+          "evidence": [
+            "assets/data/control-center/cv.json",
+            "assets/js/layers/control-center/operations/dist.js",
+            "assets/js/layers/control-center/operations/public-cv.dist.js"
+          ]
+        },
         {
           "brand": "neuroartan",
           "evidence": [
@@ -135175,6 +135357,84 @@
       "sha256": "e12059ce8e2de342f5d92213581641c5021c69effc241edc3eae4e30bf835c57",
       "brands": [],
       "usage": []
+    },
+    {
+      "id": "system/updates/actions",
+      "path": "system/updates/actions.svg",
+      "publicPath": "/registry/icons/public/assets/system/updates/actions.svg",
+      "source": "registry/icons/source/system/updates/actions.svg",
+      "tags": [
+        "system",
+        "updates",
+        "actions"
+      ],
+      "category": "system/updates",
+      "hasArtwork": false,
+      "sha256": "f0f046a6dc89f8c70da1f120080d69c219bfcf48d0448b0bcef3186dbeb45944",
+      "brands": [
+        "control-center"
+      ],
+      "usage": [
+        {
+          "brand": "control-center",
+          "evidence": [
+            "assets/data/control-center/update-actions.json",
+            "assets/js/layers/control-center/operations/dist.js"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "system/updates/history",
+      "path": "system/updates/history.svg",
+      "publicPath": "/registry/icons/public/assets/system/updates/history.svg",
+      "source": "registry/icons/source/system/updates/history.svg",
+      "tags": [
+        "system",
+        "updates",
+        "history"
+      ],
+      "category": "system/updates",
+      "hasArtwork": false,
+      "sha256": "f0f046a6dc89f8c70da1f120080d69c219bfcf48d0448b0bcef3186dbeb45944",
+      "brands": [
+        "control-center"
+      ],
+      "usage": [
+        {
+          "brand": "control-center",
+          "evidence": [
+            "assets/data/control-center/update-actions.json",
+            "assets/js/layers/control-center/operations/dist.js"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "system/updates/terminal",
+      "path": "system/updates/terminal.svg",
+      "publicPath": "/registry/icons/public/assets/system/updates/terminal.svg",
+      "source": "registry/icons/source/system/updates/terminal.svg",
+      "tags": [
+        "system",
+        "updates",
+        "terminal"
+      ],
+      "category": "system/updates",
+      "hasArtwork": false,
+      "sha256": "f0f046a6dc89f8c70da1f120080d69c219bfcf48d0448b0bcef3186dbeb45944",
+      "brands": [
+        "control-center"
+      ],
+      "usage": [
+        {
+          "brand": "control-center",
+          "evidence": [
+            "assets/data/control-center/update-actions.json",
+            "assets/js/layers/control-center/operations/dist.js"
+          ]
+        }
+      ]
     }
   ],
   "motions": [

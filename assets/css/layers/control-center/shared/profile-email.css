@@ -1,5 +1,5 @@
 .control-center-email-label,.control-center-email-verification { display:inline-flex; align-items:center; gap:var(--spacing-sm); }
-.control-center-email-verification { font:var(--type-label); color:var(--text-secondary-color); }
+.control-center-email-verification { font:inherit; color:var(--text-secondary-color); }
 .control-center-email-verification > i { flex:none; inline-size:var(--spacing-xs); block-size:var(--spacing-xs); border-radius:var(--radius-circle); background:var(--status-warning-color); }
 .control-center-email-verification[data-verified=true] > i { background:var(--status-success-color); }
 [data-email-change-status]:has(.ui-loader-circle) { display:grid; place-items:center; min-block-size:var(--control-height-lg); }

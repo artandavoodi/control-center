@@ -1,0 +1,7 @@
+/* One field-label role across private workspace forms and read-only identity values. */
+.control-center-app :is(label:has(> input:not([type=checkbox],[type=radio],[type=range],[type=file])),label:has(> .ui-password-field),label:has(> .ui-url-field),label:has(> textarea),label:has(> select),[data-cv-label],.control-center-email-label,.control-center-cv-list-head,.control-center-cv-identity > span) {
+ font-family:var(--font-family);
+ font-size:var(--font-size-label-2);
+ font-weight:var(--font-weight-medium);
+ color:var(--text-secondary-color);
+}
