@@ -1,6 +1,6 @@
 # Control Center Help
 
-Version 0.1.0 · Build 7dc60efe4a0a05b6
+Version 0.1.0 · Build 74f1d4639ccd792d
 
 Generated from `assets/data/control-center/help.json`. Do not edit this document directly.
 
@@ -96,13 +96,13 @@ Career information, internal sharing and optional public publishing.
 
 Open My account, then Professional profile. Names, phone, location, email and photo come from My account. Career information is edited in Professional profile; account identity and staff permissions remain separate.
 
-Add experience, education, skills, certifications, languages, projects and links. Import supported LinkedIn CSV or ZIP files, profile JSON or Europass XML, then review the selected fields before applying them. Imports stay in your browser.
+Add experience, education, skills, certifications, languages, projects and links using the button after each list. Mark an ongoing role, course or project as Ongoing rather than entering an end date. Import supported LinkedIn CSV or ZIP files, profile JSON or Europass XML, then review the selected fields before applying them. Imports stay in your browser.
 
-Library holds private certificates, motivation letters and documents. Upload PDF, PNG, JPEG or WebP files up to 10 MB. Library files are not included in public or recruiter profiles and are not marked verified.
+Library holds private certificates, motivation letters and documents. Upload PDF, PNG, JPEG or WebP files up to 10 MB. Use each file’s menu to preview it, rename it or add a description. Library files are not included in public or recruiter profiles and are not marked verified.
 
-Graphics uses a format selector for Public profile or PDF. Edit layout previews the selected version with independent controls and scrolling. Customize the header, logo placement, photo size, typography, colours and tab position. PDF uses a compact document layout with optional QR code.
+Graphics uses a format selector for Public profile or PDF. Edit layout previews the selected version with independent controls and scrolling. Customize the header, logo placement, photo size and border, professional-title size, typography, colours, tab position and alignment. PDF uses a compact document layout with optional QR code.
 
-Save keeps changes private. Publish in the layout editor, or Publish profile in Sharing, explicitly updates the public snapshot, including its header and photo. Later saved edits do not change the public page until published again. Unpublish removes public access.
+Edits save privately after a short pause; Save is also available. A failed save keeps the same-tab recovery copy. Publish or Update public profile beside Save, or Publish in the layout editor, explicitly updates the public snapshot, including its header and photo. Later saved edits do not change the public page until published again. Unpublish removes public access.
 
 Share with internal recruiters is separate and off by default. Only recruiters with the profile-review permission in the permitted branch can read an internally shared saved profile; those reviews are audited. Organization offers View profile for staff records. Other staff can read published snapshots only.
 

@@ -295,7 +295,7 @@ html[data-theme-effective=light] :is(img.control-center-operation-icon,.control-
 .control-center-app summary::-webkit-details-marker { display:none; }
 .control-center-app summary:not(:has(> .agreement-disclosure-icon))::after { content:''; flex:none; inline-size:var(--icon-size-sm); block-size:var(--icon-size-sm); margin-inline-start:auto; background:var(--text-color); mask:url('/registry/icons/public/assets/core/navigation/chevron/chevron-down.svg') center/contain no-repeat; }
 .control-center-app details[open] > summary::after { transform:rotate(180deg); }
-.control-center-app dialog:not(.agreement-focus):not(.agreement-signature-dialog):not([data-search-dialog]) { inline-size:min(var(--reading-width-md),calc(100vw - var(--spacing-lg) * 2)); max-block-size:calc(100svh - var(--spacing-lg) * 2); overflow:auto; box-sizing:border-box; border:var(--border-width-hairline) solid var(--control-center-border); border-radius:var(--shape-dialog-radius); background:var(--bg-color); color:var(--text-color); padding:var(--spacing-xl); box-shadow:var(--shadow-medium); }
+.control-center-app dialog:not(.agreement-focus):not(.agreement-signature-dialog):not([data-search-dialog]) { inline-size:min(var(--reading-width-md),calc(100vw - var(--spacing-lg) * 2)); max-block-size:calc(100svh - var(--spacing-lg) * 2); box-sizing:border-box; border:var(--border-width-hairline) solid var(--control-center-border); border-radius:var(--shape-dialog-radius); background:var(--bg-color); color:var(--text-color); padding:var(--spacing-xl); box-shadow:var(--shadow-medium); }
 .control-center-app dialog::backdrop { background:var(--overlay-backdrop-dark); backdrop-filter:blur(var(--panel-blur-unified)); }
 @media(prefers-reduced-motion:no-preference){.control-center-contract-options[open] { animation:control-center-account-enter var(--duration-fast) var(--ease-standard); }}
 .control-center-context-form { display:grid; gap:var(--spacing-lg); }
@@ -398,7 +398,6 @@ html::-webkit-scrollbar,body::-webkit-scrollbar,.control-center-app::-webkit-scr
 .control-center-search > [data-search-scroll] { overflow-y:auto; overscroll-behavior:contain; min-block-size:0; min-inline-size:0; padding-block:var(--spacing-lg); }
 .control-center-search [data-search-status] { margin:0; padding-block-start:var(--spacing-lg); font-size:var(--text-caption-size); color:var(--text-secondary-color); }
 [data-search-results] > button { display:flex; align-items:center; gap:var(--spacing-md); min-block-size:var(--control-height-lg); padding:var(--spacing-md); font:inherit; border:0; border-radius:var(--panel-radius-unified); background:transparent; color:inherit; text-align:start; cursor:pointer; }
-[data-search-results] > button:hover { background:var(--control-bg-hover); }
 [data-search-results] > button > span { display:grid; gap:var(--spacing-xs); min-inline-size:0; overflow-wrap:anywhere; }
 [data-search-results] strong { font-weight:var(--font-weight-medium); }
 [data-search-results] > button > span > span { color:var(--text-secondary-color); font-size:var(--text-caption-size); }

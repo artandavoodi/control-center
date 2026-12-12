@@ -6,7 +6,7 @@ export function normalizeCvPresentation(value={}){
  for(const field of config.publicLayout.selects)if(field.options.some(option=>option.id===value[field.id]))result[field.id]=value[field.id];
  for(const field of ['photoPosition','qrPosition','namePosition'])if(['left','center','right'].includes(value[field]))result[field]=value[field];
  if(['square','circle'].includes(value.photoShape))result.photoShape=value.photoShape;
- for(const field of ['nameScale','bodyScale','photoScale'])if(Number.isFinite(value[field]))result[field]=Math.min(150,Math.max(75,value[field]));
+ for(const field of config.presentation.scales){result[field.id]=field.default??100;if(Number.isFinite(value[field.id]))result[field.id]=Math.min(field.max??150,Math.max(field.min??75,value[field.id]));}
  for(const field of ['nameFont','bodyFont'])if(config.presentation.fonts.some(font=>font.id===value[field]))result[field]=value[field];
  for(const {id:field} of config.presentation.colors)if(/^#[0-9a-f]{6}$/i.test(value[field]||''))result[field]=value[field].toLowerCase();
  if(Array.isArray(value.palette)&&value.palette.length<=config.palette.maxColors&&value.palette.every(row=>row&&/^#[0-9a-f]{6}$/i.test(row.color)&&['',...config.presentation.colors.map(field=>field.id)].includes(row.assignment))&&new Set(value.palette.filter(row=>row.assignment).map(row=>row.assignment)).size===value.palette.filter(row=>row.assignment).length){result.palette=value.palette.map(row=>({color:row.color.toLowerCase(),assignment:row.assignment}));for(const field of config.presentation.colors)delete result[field.id];for(const row of result.palette)if(row.assignment)result[row.assignment]=row.color;}

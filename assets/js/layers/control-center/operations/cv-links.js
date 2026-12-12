@@ -1,13 +1,14 @@
 import config from '../../../../data/control-center/cv.json' with {type:'json'};
 import {normalizeProfileUrl} from './shared/url-field.js';
 import {bindCvLogo,cvLogo} from './cv-logo.js';
+import {profileAddAction} from './cv-actions.js';
 
 export function cvLinks(cv){
  const dynamic=Array.isArray(cv.links)?cv.links:[],values=[...dynamic,...config.socialLinks.filter(field=>cv[field.id]&&!dynamic.some(row=>row?.platform===field.id)).map(field=>({platform:field.id,label:field.label,url:cv[field.id]}))],seen=new Set();
  return values.filter(row=>row&&typeof row==='object').flatMap(row=>{const platform=config.socialLinks.find(field=>field.id===row.platform);let url;try{url=normalizeProfileUrl(row.url,platform);}catch{return [];}if(!url||seen.has(url))return [];seen.add(url);return [{platform:platform?.id||'website',label:String(row.label||platform?.label||'Website').slice(0,100),url,...(cvLogo(row.logo)?{logo:cvLogo(row.logo)}:{})}];});
 }
 export function bindCvLinks({host,cv,e,icon,changed,status}){
- host.innerHTML=`<button type="button" class="ui-button" data-cv-add-link>${icon(config.icons.add)}<span>Add link</span></button><div class="control-center-cv-links" data-cv-link-rows></div>`;const rows=host.querySelector('[data-cv-link-rows]');
+ host.innerHTML=`<div class="control-center-cv-links" data-cv-link-rows></div>${profileAddAction('Add link','data-cv-add-link',e)}`;const rows=host.querySelector('[data-cv-link-rows]');
  function add(value={}){
   if(rows.children.length>=50)return;
   const row=document.createElement('section');row.className='control-center-cv-link-row';row.dataset.cvLink='';row.innerHTML=`<div class="control-center-field-pair"><label><span>Platform</span><select data-link-platform>${config.socialLinks.map(field=>`<option value="${field.id}">${e(field.label)}</option>`).join('')}</select></label><label><span>Label</span><input data-link-label maxlength="100" aria-label="Link label"></label></div><label><span data-link-name>Website</span><span class="ui-url-field"><span data-link-prefix aria-hidden="true">https://</span><input type="text" inputmode="url" autocomplete="url" data-link-value maxlength="500" aria-label="Link address"></span></label><button type="button" class="global-close-button" aria-label="Remove link"></button>`;

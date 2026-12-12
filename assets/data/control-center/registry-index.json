@@ -10355,7 +10355,6 @@
       ],
       "source": "registry/tokens/manifests/runtime-tokens.json",
       "brands": [
-        "control-center",
         "neuroartan",
         "store"
       ]
@@ -10407,7 +10406,6 @@
       ],
       "source": "registry/tokens/manifests/runtime-tokens.json",
       "brands": [
-        "control-center",
         "neuroartan",
         "store",
         "artanrecords",
@@ -10627,7 +10625,6 @@
       ],
       "source": "registry/tokens/manifests/runtime-tokens.json",
       "brands": [
-        "control-center",
         "neuroartan",
         "store",
         "studio",
@@ -11379,7 +11376,6 @@
       ],
       "source": "registry/tokens/manifests/runtime-tokens.json",
       "brands": [
-        "control-center",
         "neuroartan",
         "store",
         "artanrecords",
@@ -11422,7 +11418,6 @@
       ],
       "source": "registry/tokens/manifests/runtime-tokens.json",
       "brands": [
-        "control-center",
         "neuroartan",
         "store",
         "artanrecords",
@@ -11486,7 +11481,6 @@
       ],
       "source": "registry/tokens/manifests/runtime-tokens.json",
       "brands": [
-        "control-center",
         "neuroartan",
         "store",
         "artanrecords",
@@ -16364,7 +16358,6 @@
       ],
       "source": "registry/tokens/manifests/runtime-tokens.json",
       "brands": [
-        "control-center",
         "neuroartan",
         "store",
         "artanrecords",
@@ -51463,10 +51456,7 @@
         "hover"
       ],
       "source": "registry/tokens/manifests/runtime-tokens.json",
-      "brands": [
-        "control-center",
-        "neuroartan"
-      ]
+      "brands": []
     },
     {
       "id": "button-bg-active",
@@ -52861,7 +52851,6 @@
       ],
       "source": "registry/tokens/manifests/runtime-tokens.json",
       "brands": [
-        "control-center",
         "neuroartan",
         "store",
         "artanrecords",
@@ -52902,7 +52891,6 @@
       ],
       "source": "registry/tokens/manifests/runtime-tokens.json",
       "brands": [
-        "control-center",
         "neuroartan",
         "store",
         "artanrecords",
@@ -55026,7 +55014,6 @@
       ],
       "source": "registry/tokens/manifests/runtime-tokens.json",
       "brands": [
-        "control-center",
         "neuroartan"
       ]
     },
@@ -61995,10 +61982,7 @@
         "hover"
       ],
       "source": "registry/tokens/manifests/runtime-tokens.json",
-      "brands": [
-        "control-center",
-        "neuroartan"
-      ]
+      "brands": []
     },
     {
       "id": "profile-media-editor-control-border",
@@ -62030,10 +62014,7 @@
         "hover"
       ],
       "source": "registry/tokens/manifests/runtime-tokens.json",
-      "brands": [
-        "control-center",
-        "neuroartan"
-      ]
+      "brands": []
     },
     {
       "id": "profile-media-editor-control-active-bg",

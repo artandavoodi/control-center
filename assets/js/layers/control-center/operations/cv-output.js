@@ -14,7 +14,6 @@ export function bindCvOutput({host,icon,e,accountId,publicUrl,photoReady,restore
  let channel='public',preferences={pdf:normalizeCvPresentation(initial||stored?.pdf||stored),public:normalizeCvPresentation(initialPublic||stored?.public||{...initial,textColor:undefined,backgroundColor:undefined})};
  const anchor=document.createElement('span');host.querySelector('.agreement-document-toolbar').append(anchor);
  const options=bindRecordOptions({host,before:anchor,icon,title:'Profile options',triggerLabel:'More',actions:()=>[
-  {label:'Edit layout',icon:config.optionIcons.layout,run:()=>onEdit()},
   {label:'Show public profile',icon:config.optionIcons.public,run:()=>{const url=publicUrl();if(!url)throw Error('Publish your profile before opening the public page.');window.open(url,'_blank','noopener');}},
   {label:'Reset layout',icon:config.optionIcons.reset,run:()=>output.update({})},
   {label:'Restore saved profile',icon:config.optionIcons.restore,run:restore}

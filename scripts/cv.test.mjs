@@ -13,6 +13,10 @@ test('Logo search accepts only eligible Commons raster assets',()=>{
  const rows=logoSearchResults({query:{pages:[row(url),row(url,'cc-by'),row('https://example.com/image.png'),row('https://upload.wikimedia.org/wikipedia/commons/a/ab/image.svg')]}});
  assert.equal(rows.length,1);assert.equal(rows[0].url,url.split('?')[0]);assert.equal(rows[0].license,'Public domain');assert.match(rows[0].source,/commons.wikimedia.org/);
 });
+test('Profile layout controls clamp portrait borders and title sizing',()=>{
+ const p=normalizeCvPresentation({headlineScale:200,photoBorderWidth:99,tabsAlignment:'center'});assert.equal(p.headlineScale,150);assert.equal(p.photoBorderWidth,8);assert.equal(p.tabsAlignment,'center');assert.equal(normalizeCvPresentation({photoBorderWidth:-1}).photoBorderWidth,0);
+ const cv=normalizeCv({experience:[{title:'Director',end:'Present'}]});assert.equal(cv.experience[0].end,'Present');assert.match(cvBlocks(cv,[{id:'experience',label:'Experience'}])[1].text,/Present/);
+});
 test('Logo downloads omit credentials and reject unsupported image responses',async()=>{
  const url='https://upload.wikimedia.org/wikipedia/commons/a/ab/Example.png';let options;
  const file=await fetchLogoImage({url},{fetcher:async(_url,init)=>{options=init;return new Response(new Uint8Array([1,2]),{headers:{'Content-Type':'image/png'}});}});
