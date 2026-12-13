@@ -36,16 +36,17 @@ const entryUrls=new WeakMap();
 function toolbar(icon,editable=false){
  return `<div class="agreement-document-toolbar"><label><input type="checkbox" role="switch" data-cv-pdf>View as PDF</label><button type="button" class="ui-icon-button ui-hover-tooltip" aria-label="Download PDF" data-label="Download PDF" data-tooltip-position="top" data-cv-download>${icon(config.icons.download)}</button><button type="button" class="ui-icon-button ui-hover-tooltip" aria-label="Print" data-label="Print" data-tooltip-position="top" data-cv-print>${icon(config.icons.print)}</button>${editable?`<button type="button" class="ui-icon-button ui-hover-tooltip" aria-label="Import profile" data-label="Import profile" data-tooltip-position="top" data-cv-import>${icon(config.icons.import)}</button>`:''}</div><section class="agreement-pdf-preview" aria-label="Profile PDF" data-cv-preview hidden></section>`;
 }
-function bindExports(host,cv,output=async()=>({})){
+function bindExports(host,cv,output=async()=>({}),beforeExport=async()=>{}){
  const preview=host.querySelector('[data-cv-preview]'),content=host.querySelector('[data-cv-content]'),toggle=host.querySelector('[data-cv-pdf]'),status=host.querySelector('[data-cv-status]');let url;
- const pdfUrl=async()=>{if(url)URL.revokeObjectURL(url);url=URL.createObjectURL(await profilePdfBlob(host,cv(),await output()));return url;};
+ const report=message=>{status.textContent='';showSaveConfirmation(message,host.closest('dialog[open]')||document.body);};
+ const pdfUrl=async()=>{await beforeExport();if(url)URL.revokeObjectURL(url);url=URL.createObjectURL(await profilePdfBlob(host,cv(),await output()));return url;};
  toggle.onchange=async()=>{
   if(!toggle.checked){preview.hidden=true;content.hidden=false;return;}
   toggle.disabled=true;content.hidden=true;preview.hidden=false;preview.innerHTML=loading;
-  try{await renderAgreementPdf(preview,await pdfUrl());}catch(error){toggle.checked=false;content.hidden=false;preview.hidden=true;status.textContent=error.message||'The PDF could not be opened. Please try again.';}finally{toggle.disabled=false;}
+  try{await renderAgreementPdf(preview,await pdfUrl());}catch(error){toggle.checked=false;content.hidden=false;preview.hidden=true;report(error.message||'The PDF could not be opened. Please try again.');}finally{toggle.disabled=false;}
  };
- host.querySelector('[data-cv-download]').onclick=async event=>{const button=event.currentTarget;button.disabled=true;try{const a=document.createElement('a');a.href=await pdfUrl();a.download=(cv().display_name||'My')+' Profile.pdf';a.click();}catch(error){status.textContent=error.message||'The PDF could not be created.';}finally{button.disabled=false;}};
- host.querySelector('[data-cv-print]').onclick=()=>printAgreementPdf(pdfUrl,'Profile').catch(error=>{status.textContent=error.message;});
+ host.querySelector('[data-cv-download]').onclick=async event=>{const button=event.currentTarget;button.disabled=true;try{const a=document.createElement('a');a.href=await pdfUrl();a.download=(cv().display_name||'My')+' Profile.pdf';a.click();}catch(error){report(error.message||'The PDF could not be created.');}finally{button.disabled=false;}};
+ host.querySelector('[data-cv-print]').onclick=()=>printAgreementPdf(pdfUrl,'Profile').catch(error=>report(error.message));
  host.querySelector('[data-cv-form]')?.addEventListener('control-center:before-leave',()=>{if(url){URL.revokeObjectURL(url);url=null;}});
  return ()=>{if(url){URL.revokeObjectURL(url);url=null;}};
 }
@@ -157,16 +158,16 @@ export async function mountCv({content,client,user,staff,e,icon,isCurrent}){
 }
 export async function mountPublicCv({root,client,token,e,icon}){
  root.className='control-center-app';root.innerHTML=loading;
- const result=await client.rpc(token.length===16?'control_center_public_profile':'control_center_public_cv',token.length===16?{reference:token}:{token});
+ const requestedToken=token,load=()=>client.rpc(requestedToken.length===16?'control_center_public_profile':'control_center_public_cv',requestedToken.length===16?{reference:requestedToken}:{token:requestedToken}),result=await load();
  if(result.error||!result.data){root.textContent='This profile is not available.';return;}
- token=result.data.public_reference||token;const cv=normalizeCv(result.data);document.title=cv.display_name+' · Profile';
+ token=result.data.public_reference||token;let cv=normalizeCv(result.data);document.title=cv.display_name+' · Profile';
  applyCvProfileTheme(cv.publicPresentation);
  if(cv.publicPresentation?.brandLogos?.favicon){const favicon=document.querySelector('link[rel=icon]')||document.createElement('link');favicon.rel='icon';favicon.type='image/png';favicon.href=cv.publicPresentation.brandLogos.favicon;if(!favicon.isConnected)document.head.append(favicon);}
  root.innerHTML=`<main class="control-center-cv-public">${toolbar(icon)}<div data-cv-content>${cvDocument(cv,e)}</div><p role="status" data-cv-status></p></main>`;
  const body=root.querySelector('[data-cv-content]'),tools=root.querySelector('.agreement-document-toolbar'),preview=root.querySelector('[data-cv-preview]');body.removeAttribute('data-cv-content');
  const profile=mountCvPublicProfile({host:body,cv,e,icon,toolbar:tools,documentUrl:file=>publicDocumentUrl(token,file)});profile.root.querySelector('[data-public-hero]').after(preview);
  const fontReady=applyCvPresentation(profile.root,{...(cv.publicPresentation||cv.presentation),textColor:undefined,backgroundColor:undefined});
- bindExports(root,()=>cv,async()=>{const p=normalizeCvPresentation(cv.presentation);return {...p,ring:percentageRingTokens(root),...(p.qr?await prepareProfileQr(publicProfileLink(token,cv.display_name),p.qrColor,p.qrSize):{})};});
+ bindExports(root,()=>cv,async()=>{const p=normalizeCvPresentation(cv.presentation);return {...p,ring:percentageRingTokens(root),...(p.qr?await prepareProfileQr(publicProfileLink(token,cv.display_name),p.qrColor,p.qrSize):{})};},async()=>{const latest=await load();if(latest.error||!latest.data)throw Error('This profile is no longer available.');cv=normalizeCv(latest.data);});
  const toggle=root.querySelector('[data-cv-pdf]'),change=toggle.onchange;toggle.onchange=async event=>{profile.options.panel.close();const surfaces=[profile.root.querySelector('[data-public-hero]'),profile.root.querySelector('.control-center-cv-public-cover')].filter(Boolean);for(const surface of surfaces)surface.hidden=toggle.checked;await change(event);for(const surface of surfaces)surface.hidden=toggle.checked;};
  for(const button of tools.querySelectorAll('button'))button.addEventListener('click',()=>profile.options.panel.close(),{capture:true});await fontReady;
 }
