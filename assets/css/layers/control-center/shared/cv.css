@@ -50,6 +50,7 @@
 .control-center-skill-tag { display:inline-flex; align-items:center; gap:var(--spacing-sm); font-size:var(--font-size-label-2); color:var(--text-secondary-color); }
 .control-center-certification-skills { display:grid; gap:var(--spacing-md); }
 .control-center-section-order-row { gap:var(--spacing-md); padding-block:var(--spacing-sm); }
+.control-center-section-order-row > span { flex:1; }
 .control-center-cv-entry > [data-entry-more] { grid-column:3; grid-row:1; justify-self:end; align-self:end; box-sizing:border-box; min-inline-size:var(--global-close-button-size); min-block-size:var(--global-close-button-size); inline-size:var(--global-close-button-size); block-size:var(--global-close-button-size); margin:0 0 calc((var(--account-field-height) - var(--global-close-button-size)) / 2); }
 .control-center-cv [data-cv-rows] { display:grid; gap:var(--spacing-lg); }
 .control-center-cv [data-cv-part] { display:grid; gap:var(--spacing-lg); min-inline-size:0; }
