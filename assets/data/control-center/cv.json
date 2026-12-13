@@ -1,7 +1,7 @@
 {
   "maxBytes": 500000,
   "autosaveDelay": 1000,
-  "sectionOrder":{"label":"Section order"},
+  "sectionOrder":{"label":"Section order","icon":"core/actions/drag/drag.svg"},
   "certificationSkills":{"label":"Skills learned","placeholder":"Add a skill and press Enter","showSources":"Show certification sources"},
   "entryActions":{"up":{"label":"Move up","icon":"core/navigation/direction/arrow-up.svg"},"down":{"label":"Move down","icon":"core/navigation/direction/arrow-down.svg"},"visibility":"Show in profile","nameLogo":"Use logo for name","nameRole":"Name logo role","nameTarget":"Name to replace"},
   "sectionSpacingFields":[{"id":"before","label":"Space before section","default":24},{"id":"after","label":"Space after section","default":0},{"id":"entry","label":"Entry spacing","default":16},{"id":"details","label":"Detail spacing","default":6}],

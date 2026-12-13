@@ -105363,11 +105363,20 @@
       "hasArtwork": true,
       "sha256": "b6c19fb392e78d9ba3872426eb14f21974e47c47336a532eab5e9f9b4de11d85",
       "brands": [
+        "control-center",
         "neuroartan",
         "artanrecords",
         "studio"
       ],
       "usage": [
+        {
+          "brand": "control-center",
+          "evidence": [
+            "assets/data/control-center/cv.json",
+            "assets/js/layers/control-center/operations/dist.js",
+            "assets/js/layers/control-center/operations/public-cv.dist.js"
+          ]
+        },
         {
           "brand": "neuroartan",
           "evidence": [
