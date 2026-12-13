@@ -17,8 +17,9 @@ export async function renderAgreementPdf(container,url,{print=false}={}){
   pdf=await task.promise;
   if(pdf.numPages>100)throw Error('This document is too long for the inline viewer. Download the PDF to read it.');
   const document=container.ownerDocument,fragment=document.createDocumentFragment();
+  const pixelBudget=print?Math.min(9000000,80000000/pdf.numPages):2000000;
   for(let index=1;index<=pdf.numPages;index++){
-   const page=await pdf.getPage(index),base=page.getViewport({scale:1}),scale=Math.min(print?300/72:2,Math.sqrt((print?9000000:2000000)/(base.width*base.height))),viewport=page.getViewport({scale}),canvas=document.createElement('canvas');
+   const page=await pdf.getPage(index),base=page.getViewport({scale:1}),scale=Math.min(print?300/72:2,Math.sqrt(pixelBudget/(base.width*base.height))),viewport=page.getViewport({scale}),canvas=document.createElement('canvas');
    canvas.width=Math.ceil(viewport.width);canvas.height=Math.ceil(viewport.height);canvas.setAttribute('role','img');canvas.setAttribute('aria-label','PDF page '+index+' of '+pdf.numPages);
    await page.render({canvasContext:canvas.getContext('2d'),viewport}).promise;
    const text=await page.getTextContent();canvas.textContent=text.items.map(item=>item.str||'').join(' ');fragment.append(canvas);page.cleanup();
