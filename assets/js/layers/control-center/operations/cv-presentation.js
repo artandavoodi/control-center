@@ -2,6 +2,8 @@ import config from '../../../../data/control-center/cv.json' with {type:'json'};
 export const cvPresentationDefaults={photo:true,photoPosition:'left',photoShape:'square',qr:false,qrPlacement:'header',qrPosition:'right',namePosition:'left',biographyPosition:'left',biographyFont:'noto',nameScale:100,bodyScale:100,photoScale:100,separator:true,entrySeparators:true,nameFont:'noto',bodyFont:'noto',...Object.fromEntries([...config.publicLayout.selects,...config.publicLayout.effects,...config.entryLayout.selects,...config.entryLayout.effects].map(field=>[field.id,field.default]))};
 export function normalizeCvPresentation(value={}){
  const result={...cvPresentationDefaults};if(!value||typeof value!=='object')return result;
+ for(const field of config.presentation.textFields)result[field.id]=typeof value[field.id]==='string'?value[field.id].trim().slice(0,field.maxLength):field.default;
+ result.useNameLogo=value.useNameLogo===true;result.nameLogoRole=config.logoRoles.some(role=>role.id===value.nameLogoRole)?value.nameLogoRole:'wordmark';
  for(const field of ['photo','qr','separator','entrySeparators',...config.publicLayout.effects.map(field=>field.id),...config.entryLayout.effects.map(field=>field.id)])if(typeof value[field]==='boolean')result[field]=value[field];
  for(const field of [...config.publicLayout.selects,...config.entryLayout.selects])if(field.options.some(option=>option.id===value[field.id]))result[field.id]=value[field.id];
  if(['header','footer'].includes(value.qrPlacement))result.qrPlacement=value.qrPlacement;

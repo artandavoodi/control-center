@@ -16,6 +16,11 @@
     "height": 841.89,
     "margin": 48,
     "mediaSize": 72,
+    "nameLogoHeight": 32,
+    "qrMinimumSize": 56,
+    "qrPrintDpi": 300,
+    "qrModuleDots": 4,
+    "qrCaptionWidth": 120,
     "iconSize": 12,
     "gap": 12,
     "smallGap": 6,
@@ -103,13 +108,12 @@
     "title": "Logo",
     "searchLabel": "Find a logo",
     "uploadLabel": "Upload image",
-    "searchAction": "Search images",
-    "notice": "Public-domain/CC0 results reported by Wikimedia Commons. Check the source and trademark restrictions."
+    "searchAction": "Search images"
   },
   "logoRoles":[{"id":"icon","label":"Icon"},{"id":"symbol","label":"Symbol"},{"id":"wordmark","label":"Wordmark"},{"id":"favicon","label":"Favicon"}],
-  "layoutGroups":[{"id":"photo","label":"Profile photo","fields":["photo","photoPosition","photoShape","photoScale","photoBorderWidth"]},{"id":"name","label":"Name","fields":["nameFont","namePosition","nameScale","identityGap"]},{"id":"title","label":"Professional title","fields":["headlineScale","headlineGap"]},{"id":"biography","label":"Biography","fields":["biographyFont","biographyPosition","biographyScale"]},{"id":"body","label":"Body text","fields":["bodyFont","bodyScale"]},{"id":"entries","label":"Entries","fields":["entryLogoRole","datePosition","metadataPosition","metadataOpacity","entryGap","languageIcons","entrySeparators","separator"]},{"id":"navigation","label":"Navigation","fields":["tabsPosition","tabsAlignment"]},{"id":"qr","label":"PDF QR code","fields":["qr","qrPlacement","qrPosition","qrSize"]}],
+  "layoutGroups":[{"id":"photo","label":"Profile photo","fields":["photo","photoPosition","photoShape","photoScale","photoBorderWidth"]},{"id":"name","label":"Name","fields":["useNameLogo","nameLogoRole","nameFont","namePosition","nameScale","identityGap"]},{"id":"title","label":"Professional title","fields":["headlineScale","headlineGap"]},{"id":"biography","label":"Biography","fields":["biographyFont","biographyPosition","biographyScale"]},{"id":"body","label":"Body text","fields":["bodyFont","bodyScale"]},{"id":"entries","label":"Entries","fields":["entryLogoRole","datePosition","metadataPosition","metadataOpacity","entryGap","languageIcons","entrySeparators","separator","sectionGap","separatorGap"]},{"id":"links","label":"Links","fields":["linksPlacement","linksPosition","linksStyle"]},{"id":"navigation","label":"Navigation","fields":["tabsPosition","tabsAlignment"]},{"id":"qr","label":"PDF QR code","fields":["qr","qrPlacement","qrPosition","qrSize","qrCaptionVisible","qrCaption","qrCaptionPosition","qrCaptionScale"]}],
   "languageCodes":["ar","az","be","bg","bn","bs","ca","cs","cy","da","de","el","en","eo","es","et","eu","fa","fi","fil","fr","ga","gl","gu","he","hi","hr","hu","hy","id","is","it","ja","ka","kk","km","kn","ko","ku","la","lt","lv","mk","ml","mn","mr","ms","mt","ne","nl","no","pa","pl","ps","pt","ro","ru","si","sk","sl","sq","sr","sv","sw","ta","te","th","tr","uk","ur","uz","vi","zh","zu"],
-  "entryLayout":{"selects":[{"id":"datePosition","label":"Date position","default":"right","options":[{"id":"left","label":"Left"},{"id":"right","label":"Right"}]},{"id":"metadataPosition","label":"Location position","default":"right","options":[{"id":"left","label":"Left"},{"id":"right","label":"Right"}]},{"id":"entryLogoRole","label":"Entry logo style","default":"icon","options":[{"id":"icon","label":"Icon"},{"id":"symbol","label":"Symbol"},{"id":"wordmark","label":"Wordmark"},{"id":"favicon","label":"Favicon"}]}],"effects":[{"id":"languageIcons","label":"Language badges","default":true}]},
+  "entryLayout":{"selects":[{"id":"datePosition","label":"Date position","default":"right","options":[{"id":"left","label":"Left"},{"id":"right","label":"Right"}]},{"id":"metadataPosition","label":"Location position","default":"right","options":[{"id":"left","label":"Left"},{"id":"right","label":"Right"}]},{"id":"entryLogoRole","label":"Entry logo style","default":"icon","options":[{"id":"icon","label":"Icon"},{"id":"symbol","label":"Symbol"},{"id":"wordmark","label":"Wordmark"},{"id":"favicon","label":"Favicon"}]},{"id":"linksPosition","label":"Links alignment","default":"left","options":[{"id":"left","label":"Left"},{"id":"center","label":"Centre"},{"id":"right","label":"Right"}]},{"id":"linksStyle","label":"Links display","default":"icon","options":[{"id":"icon","label":"Icons with link tooltip"},{"id":"icon-label","label":"Icons and labels"},{"id":"label","label":"Labels with link tooltip"},{"id":"external","label":"Open-link icons with tooltip"}]},{"id":"linksPlacement","label":"Links placement","default":"header","channels":["pdf"],"options":[{"id":"header","label":"Header, after contact details"},{"id":"footer","label":"Footer, before QR code"}]},{"id":"qrCaptionPosition","label":"QR caption position","default":"bottom","channels":["pdf"],"options":[{"id":"left","label":"Left"},{"id":"bottom","label":"Below"},{"id":"right","label":"Right"}]}],"effects":[{"id":"languageIcons","label":"Language badges","default":true},{"id":"qrCaptionVisible","label":"QR caption","default":true,"channels":["pdf"]}]},
   "publicLayout": {
     "selects": [
       {
@@ -254,6 +258,7 @@
     }
   },
   "presentation": {
+    "textFields":[{"id":"qrCaption","label":"QR caption text","maxLength":100,"default":"Scan to view profile","channels":["pdf"]}],
     "fonts": [
       {
         "id": "noto",
@@ -395,8 +400,11 @@
       {"id":"identityGap","label":"Photo and name spacing","min":12,"max":48,"step":2,"default":24,"unit":"pt","base":100,"channels":["pdf"]},
       {"id":"headlineGap","label":"Name and title spacing","min":4,"max":24,"step":2,"default":8,"unit":"pt","base":100,"channels":["pdf"]},
       {"id":"biographyScale","label":"Biography font size","unit":"pt","base":10},
-      {"id":"qrSize","label":"QR code size","min":72,"max":144,"step":4,"default":80,"unit":"pt","base":100,"channels":["pdf"]},
+      {"id":"qrSize","label":"QR code size","min":56,"max":144,"step":4,"default":80,"unit":"pt","base":100,"channels":["pdf"]},
+      {"id":"qrCaptionScale","label":"QR caption size","min":75,"max":125,"step":5,"default":90,"unit":"pt","base":9,"channels":["pdf"]},
       {"id":"entryGap","label":"Entry spacing","min":8,"max":48,"step":2,"default":16,"unit":"px","base":100},
+      {"id":"sectionGap","label":"Section spacing","min":12,"max":60,"step":2,"default":24,"unit":"pt","base":100,"channels":["pdf"]},
+      {"id":"separatorGap","label":"Divider spacing","min":6,"max":36,"step":2,"default":12,"unit":"pt","base":100,"channels":["pdf"]},
       {"id":"metadataOpacity","label":"Secondary text opacity","min":35,"max":85,"step":5,"default":62},
       {
         "id": "photoScale",

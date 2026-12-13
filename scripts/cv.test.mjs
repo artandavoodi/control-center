@@ -7,7 +7,7 @@ import {percentageRingPath,percentageValue} from '../assets/js/layers/control-ce
 import {normalizeProfileUrl} from '../assets/js/layers/control-center/operations/shared/url-field.js';
 import {cvLogo} from '../assets/js/layers/control-center/operations/cv-logo.js';
 import {logoSearchResults,fetchLogoImage,searchLogoImages} from '../assets/js/layers/control-center/operations/cv-logo-search.js';
-import {logoAssets,selectedLogo} from '../assets/js/layers/control-center/operations/cv-logo.js';
+import {logoAssets,selectedLogo,profileNameLogo} from '../assets/js/layers/control-center/operations/cv-logo.js';
 import {recognizeLanguage} from '../assets/js/layers/control-center/operations/profile-languages.js';
 import {publicProfileLink} from '../assets/js/layers/control-center/operations/profile-link.js';
 import {publicPersonalDetails,personalValues} from '../assets/js/layers/control-center/operations/profile-personal.js';
@@ -25,7 +25,7 @@ test('Logo roles remain separate, bounded and selectable',()=>{
  const icon='data:image/png;base64,AAAA',wordmark='data:image/png;base64,BBBB';assert.deepEqual(logoAssets({icon,wordmark,unknown:icon}),{icon,wordmark});assert.equal(selectedLogo({logos:{icon,wordmark}},'wordmark'),wordmark);assert.equal(selectedLogo({logo:icon}),icon);
 });
 test('PDF QR settings retain minimum print size and refuse unreadable colours',async()=>{
- const result=await prepareProfileQr('https://example.test/profile/?ref=1234567890abcdef','#123456');assert.ok(result.qrModules.size>0);assert.equal(result.qrModules.data.length,result.qrModules.size**2);await assert.rejects(prepareProfileQr('https://example.test','#ffffff'),/darker/);const p=normalizeCvPresentation({qrSize:1,qrPlacement:'footer',metadataOpacity:0,entryGap:100});assert.equal(p.qrSize,72);assert.equal(p.qrPlacement,'footer');assert.equal(p.metadataOpacity,35);assert.equal(p.entryGap,48);
+ const result=await prepareProfileQr('https://example.test/profile/?ref=1234567890abcdef','#123456');assert.ok(result.qrModules.size>0);assert.equal(result.qrModules.data.length,result.qrModules.size**2);await assert.rejects(prepareProfileQr('https://example.test','#ffffff'),/darker/);const p=normalizeCvPresentation({qrSize:1,qrPlacement:'footer',metadataOpacity:0,entryGap:100});assert.equal(p.qrSize,56);assert.equal(p.qrPlacement,'footer');assert.equal(p.metadataOpacity,35);assert.equal(p.entryGap,48);
 });
 test('Logo search accepts only eligible Commons raster assets',()=>{
  const row=(url,license='pd')=>({title:'File:Example.png',imageinfo:[{thumburl:url,extmetadata:{License:{value:license}}}]});
@@ -80,6 +80,15 @@ test('Custom links retain labels and safe logos while replacing legacy platform 
 test('PDF and public layout normalization preserves distinct saved choices',()=>{
  const cv=normalizeCv({presentation:{nameFont:'liberation',namePosition:'right'},publicPresentation:{nameFont:'noto-serif',namePosition:'center'}});
  assert.equal(cv.presentation.nameFont,'liberation');assert.equal(cv.publicPresentation.nameFont,'noto-serif');assert.equal(cv.publicPresentation.namePosition,'center');
+});
+test('PDF section rhythm and link presentation remain bounded per channel',()=>{
+ const cv=normalizeCv({presentation:{sectionGap:32,separatorGap:18,linksPosition:'center',linksStyle:'icon-label'},publicPresentation:{linksPosition:'right',linksStyle:'external'}});
+ assert.equal(cv.presentation.sectionGap,32);assert.equal(cv.presentation.separatorGap,18);assert.equal(cv.presentation.linksPosition,'center');assert.equal(cv.publicPresentation.linksPosition,'right');assert.equal(cv.publicPresentation.linksStyle,'external');
+ assert.equal(normalizeCvPresentation({sectionGap:1000,separatorGap:-1}).sectionGap,60);assert.equal(normalizeCvPresentation({separatorGap:-1}).separatorGap,6);
+});
+test('Name logos are selected independently without replacing the stored identity',()=>{
+ const image='data:image/png;base64,AAAA',cv=normalizeCv({first_name:'Profile',last_name:'Person',presentation:{useNameLogo:true,nameLogoRole:'wordmark',brandLogos:{wordmark:image}},publicPresentation:{useNameLogo:false}});
+ assert.equal(profileNameLogo(cv.presentation),image);assert.equal(profileNameLogo(cv.publicPresentation),'');assert.equal(cv.display_name,'Profile Person');assert.equal(profileNameLogo(normalizeCvPresentation({useNameLogo:true,nameLogoRole:'favicon'})),'');
 });
 test('Portrait encoding stays within the saved-image limit instead of silently omitting the photo',()=>{
  const large='data:image/jpeg;base64,'+'A'.repeat(50000),small='data:image/jpeg;base64,AAAA',qualities=[];assert.equal(encodeCvPortrait({toDataURL:(_,quality)=>{qualities.push(quality);return quality>0.5?large:small;}}),small);assert.deepEqual(qualities,[0.85,0.7,0.5]);assert.throws(()=>encodeCvPortrait({toDataURL:()=>large}),/profile photo could not be prepared/);

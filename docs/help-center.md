@@ -1,6 +1,6 @@
 # Control Center Help
 
-Version 0.1.0 · Build 9c8e27130eea67c7
+Version 0.1.0 · Build c29829f58d7cf656
 
 Generated from `assets/data/control-center/help.json`. Do not edit this document directly.
 
@@ -104,7 +104,7 @@ Library holds certificates, motivation letters, portfolios, references, academic
 
 Graphics uses a format selector for Public profile or PDF. Edit layout previews the selected version with independent controls and scrolling. Customize the header, logo placement, photo size and border, professional-title size, typography, colours, tab position and alignment. PDF uses a compact document layout with optional QR code.
 
-Edits save privately after a short pause; Save is also available. A failed save keeps the same-tab recovery copy. Publish or Update public profile beside Save, or Publish in the layout editor, explicitly updates the public snapshot, including its header and photo. Later saved edits do not change the public page until published again. Unpublish removes public access.
+Edits save privately after a short pause; Save is also available. A failed save keeps the same-tab recovery copy. Publish or Update public profile explicitly updates the public snapshot. For an already-published profile, Save and update public profile in Edit layout saves and publishes the selected layout after confirmation, without closing the editor. Automatic private saves do not publish changes. Unpublish removes public access.
 
 Share with internal recruiters is separate and off by default. Only recruiters with the profile-review permission in the permitted branch can read an internally shared saved profile; those reviews are audited. Organization offers View profile for staff records. Other staff can read published snapshots only.
 
@@ -114,7 +114,11 @@ Published links use /profile/ with a readable name and a short public reference,
 
 Logo combines search, upload, role assignment and removal. Each asset has a preview, a unique role and a close control. Keep icon, symbol, wordmark and favicon assets together. Recognized language names and codes receive a language badge rather than a national flag; custom languages remain available.
 
-Edit layout groups controls by header, logo, profile photo, name, title, biography, entries, navigation and PDF QR code. Public and PDF settings are independent. PDF text remains selectable, links remain clickable and its QR code is vector-based. QR colour must remain readable against its white quiet zone; print size cannot fall below 72 points.
+Edit layout groups controls by header, logo, profile photo, name, title, biography, entries, links, navigation and PDF QR code. Public and PDF settings are independent. PDF section and divider spacing are adjustable. Links support icons, labels, both or open-link icons, with independent alignment. PDF text remains selectable, links remain clickable and QR modules are vector-based. QR colour must remain readable against its white quiet zone. Compact QR sizes start at 56 points; denser links can require more space. Add an editable QR caption below, to the left or to the right.
+
+PDF links can appear in the header after contact details or in the footer before the QR code. Their left, centre or right alignment is independent of the QR position. Each layout can use a saved branding logo in place of the written name: enable Use logo for name and choose its role. The account name remains unchanged; text is the fallback when the selected asset is unavailable.
+
+Certificates have Issued and Expires dates. No expiry clears a retained end date, including an older date that cannot be displayed in a native date field. Logo search retains each result’s source and licence information; the panel does not repeat the search-provider explanation.
 
 ### Manage account and appearance
 
