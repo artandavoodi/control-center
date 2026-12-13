@@ -1,6 +1,6 @@
 # Control Center Help
 
-Version 0.1.0 · Build ac3ad866b38c3025
+Version 0.1.0 · Build 9c8e27130eea67c7
 
 Generated from `assets/data/control-center/help.json`. Do not edit this document directly.
 
@@ -96,6 +96,8 @@ Career information, internal sharing and optional public publishing.
 
 Open My account, then Professional profile. Names, phone, location, email and photo come from My account. Career information is edited in Professional profile; account identity and staff permissions remain separate.
 
+Additional personal information in My account includes date of birth, nationality and place of birth. Each starts as Only me. Recruiters applies only to authorized internal reviews of an internally shared profile. Choose Public profile and publish to include a field publicly. Switching it back to Only me stops new public reads; it cannot remove downloaded copies.
+
 Add experience, education, skills, certifications, languages, projects and links using the button after each list. Mark an ongoing role, course or project as Ongoing rather than entering an end date. Import supported LinkedIn CSV or ZIP files, profile JSON or Europass XML, then review the selected fields before applying them. Imports stay in your browser.
 
 Library holds certificates, motivation letters, portfolios, references, academic transcripts and other documents. Upload PDF, PNG, JPEG or WebP files up to 10 MB. A centered loader remains until an upload or preview is ready. Use More to preview, rename, describe, change type, download or delete a file. Files are private by default and are not marked verified. To share one, enable Show on public profile, link it to a profile section and publish your profile. Turning the toggle off stops new public access; it cannot remove copies already downloaded. Linked files are not included in the PDF export.
@@ -107,6 +109,12 @@ Edits save privately after a short pause; Save is also available. A failed save 
 Share with internal recruiters is separate and off by default. Only recruiters with the profile-review permission in the permitted branch can read an internally shared saved profile; those reviews are audited. Organization offers View profile for staff records. Other staff can read published snapshots only.
 
 Internal job applications and delegated position changes remain separate workflows.
+
+Published links use /profile/ with a readable name and a short public reference, separate from private account identifiers. Existing CV links still work. Authorized recruiters can find shared profiles by name or public reference within their workspace.
+
+Logo combines search, upload, role assignment and removal. Each asset has a preview, a unique role and a close control. Keep icon, symbol, wordmark and favicon assets together. Recognized language names and codes receive a language badge rather than a national flag; custom languages remain available.
+
+Edit layout groups controls by header, logo, profile photo, name, title, biography, entries, navigation and PDF QR code. Public and PDF settings are independent. PDF text remains selectable, links remain clickable and its QR code is vector-based. QR colour must remain readable against its white quiet zone; print size cannot fall below 72 points.
 
 ### Manage account and appearance
 

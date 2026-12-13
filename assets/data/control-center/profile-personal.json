@@ -1,0 +1,4 @@
+{
+ "fields":[{"id":"date_of_birth","label":"Date of birth","type":"date","icon":"core/identity/profile/profile.svg"},{"id":"nationality","label":"Nationality","type":"country","icon":"core/navigation/global/globe.svg"},{"id":"place_of_birth","label":"Place of birth","type":"text","icon":"core/navigation/location/location.svg"}],
+ "visibility":[{"id":"private","label":"Only me"},{"id":"recruiters","label":"Recruiters"},{"id":"public","label":"Public profile"}]
+}

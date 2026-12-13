@@ -1,6 +1,7 @@
 import config from '../../../../data/control-center/cv.json' with {type:'json'};
 import {assetUrl} from './assets.js';
 import {cvLinks} from './cv-links.js';
+import {personalDetailItems} from './profile-personal.js';
 
 const icons=new Map();
 async function raster(path,color,document){
@@ -9,7 +10,8 @@ async function raster(path,color,document){
 }
 export async function cvPdfIcons(cv,options,document){
  const paths=new Set(Object.entries(config.contactIcons).filter(([field])=>cv[field]).map(([,path])=>path));
+ for(const field of personalDetailItems(cv.personal_details))paths.add(field.icon);
  for(const link of cvLinks(cv))if(!link.logo)paths.add((config.socialLinks.find(field=>field.id===link.platform)||config.socialLinks[0]).icon);
- if(config.sections.some(section=>cv[section.id]?.some(row=>row.url)))paths.add(config.socialLinks[0].icon);
+ if(config.sections.some(section=>cv[section.id]?.some(row=>row.url)))paths.add(config.icons.external);
  const color=options.textColor||'#000000';return Object.fromEntries(await Promise.all([...paths].map(async path=>[path,await raster(path,color,document)])));
 }

@@ -9,6 +9,7 @@ sources['profile-media-editor.css']='docs/assets/css/layers/website/ui/profile-m
 sources['profile-media-action.css']='docs/assets/css/core/03-primitives/profile-media-action.css';
 sources['icons.css']='docs/assets/css/core/03-primitives/icons.css';
 sources['overlays.css']='docs/assets/css/core/03-primitives/overlays.css';
+sources['tooltip.js']='docs/assets/js/core/02-systems/tooltip.js';
 sources['slider.css']='docs/assets/css/core/03-primitives/slider.css';
 sources['buttons.css']='docs/assets/css/core/03-primitives/buttons.css';
 sources['utilities.css']='docs/assets/css/core/02-foundation/utilities.css';

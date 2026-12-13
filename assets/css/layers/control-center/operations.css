@@ -237,6 +237,7 @@ html[data-theme-effective=light] :is(img.control-center-operation-icon,.control-
 .control-center-profile { display:grid; gap:var(--spacing-lg); inline-size:100%; max-inline-size:var(--reading-width-md); margin-inline:auto; }
 .control-center-profile form { inline-size:100%; }
 .control-center-profile details > summary { margin-block-end:var(--spacing-lg); }
+.control-center-profile details > .control-center-field-pair + .control-center-field-pair { margin-block-start:var(--spacing-lg); }
 .control-center-profile details > p { margin-block-start:var(--spacing-md); }
 .control-center-contact-row { display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:end; gap:var(--spacing-md); }
 [data-profile-contacts] { display:grid; gap:var(--spacing-lg); }

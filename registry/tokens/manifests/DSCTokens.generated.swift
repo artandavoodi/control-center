@@ -1067,6 +1067,7 @@ enum DSCTokens {
     "spacing-none": "0",
     "size-full": "100%",
     "grid-column-single": "1fr",
+    "layout-workspace-section-gap": "calc(var(--spacing-lg) * 3)",
     "border-width-hairline": "1px",
     "site-max-width": "1320px",
     "site-header-height": "72px",
@@ -7315,6 +7316,7 @@ enum DSCTokens {
   static let spacing_none = "0"
   static let size_full = "100%"
   static let grid_column_single = "1fr"
+  static let layout_workspace_section_gap = "calc(var(--spacing-lg) * 3)"
   static let border_width_hairline = "1px"
   static let site_max_width = "1320px"
   static let site_header_height = "72px"

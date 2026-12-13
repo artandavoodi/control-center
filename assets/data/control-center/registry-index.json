@@ -9460,6 +9460,7 @@
       ],
       "source": "registry/tokens/manifests/runtime-tokens.json",
       "brands": [
+        "control-center",
         "neuroartan",
         "store",
         "artanrecords",
@@ -16706,6 +16707,21 @@
         "control-center",
         "neuroartan",
         "artanrecords"
+      ]
+    },
+    {
+      "id": "layout-workspace-section-gap",
+      "value": "calc(var(--spacing-lg) * 3)",
+      "category": "other",
+      "tags": [
+        "layout",
+        "workspace",
+        "section",
+        "gap"
+      ],
+      "source": "registry/tokens/manifests/runtime-tokens.json",
+      "brands": [
+        "control-center"
       ]
     },
     {
@@ -107178,9 +107194,9 @@
         {
           "brand": "control-center",
           "evidence": [
+            "assets/data/control-center/cv.json",
             "assets/js/layers/control-center/operations/agreement-editor.js",
-            "assets/js/layers/control-center/operations/agreements.js",
-            "assets/js/layers/control-center/operations/dist.js"
+            "assets/js/layers/control-center/operations/agreements.js"
           ]
         },
         {
@@ -115621,9 +115637,9 @@
         {
           "brand": "control-center",
           "evidence": [
+            "assets/data/control-center/cv.json",
             "assets/data/control-center/operations.json",
-            "assets/data/control-center/registry-categories.json",
-            "assets/data/control-center/update-actions.json"
+            "assets/data/control-center/registry-categories.json"
           ]
         },
         {

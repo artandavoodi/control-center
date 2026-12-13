@@ -1,23 +1,614 @@
 {
- "maxBytes":500000,"autosaveDelay":1000,
- "documents":{"limit":10,"pageSize":50,"endpoint":"https://hahtbepdrjkjluhespbs.supabase.co/functions/v1/profile-file","linkLabel":"Link document","chooseLabel":"Choose documents","emptyLabel":"No documents yet. Add files in Library.","privateLabel":"Private","publicLabel":"Public sharing allowed"},
- "pdfLayout":{"width":595.28,"height":841.89,"margin":48,"mediaSize":72,"iconSize":12,"gap":12,"smallGap":6,"rowGap":14,"lineHeight":1.5,"sectionScale":1.2,"captionScale":0.9,"iconRasterSize":96,"iconCacheLimit":64},
- "branding":[{"id":"headerData","label":"Header image","imageLabel":"Header image","publicOnly":true,"accept":"image/png,image/jpeg,image/webp","notice":"Wide landscape image · PNG, JPEG or WebP · up to 2 MB. A 2400 × 600 px image is recommended.","outputWidths":[1200,960,640],"format":"image/jpeg"},{"id":"logoData","label":"Logo","imageLabel":"Profile logo","accept":"image/png,image/svg+xml,.svg","notice":"Transparent PNG or self-contained SVG · up to 2 MB. For a horizontal wordmark, Studio recommends 2048 × 256 px.","outputWidths":[512,256,128],"format":"image/png"}],
- "tabs":[{"id":"account","label":"My account","icon":"core/identity/profile/profile.svg"},{"id":"security","label":"Security","icon":"core/identity/password/password.svg"},{"id":"cv","label":"Professional profile","icon":"core/files/document/document.svg"}],
- "accountFields":["first_name","last_name","phone","location","email"],
- "contactIcons":{"location":"core/navigation/location/location.svg","email":"system/social/email.svg","phone":"layers/website/auth/signin/signin-phone.svg"},
- "logoSource":{"provider":"Wikimedia Commons","endpoint":"https://commons.wikimedia.org/w/api.php","siteOrigin":"https://commons.wikimedia.org","assetOrigins":["https://upload.wikimedia.org","https://thumb.wikimedia.org"],"licenses":["pd","cc0"],"resultLimit":12,"thumbnailWidth":256,"queryLimit":100,"searchIcon":"core/actions/search/search.svg","title":"Choose logo","searchLabel":"Find a logo","uploadLabel":"Upload image","searchAction":"Search images","notice":"Public-domain/CC0 results reported by Wikimedia Commons. Check the source and trademark restrictions."},
- "publicLayout":{"selects":[{"id":"logoPosition","default":"center","label":"Logo position","options":[{"id":"left","label":"Top left"},{"id":"center","label":"Top center"},{"id":"right","label":"Top right"},{"id":"header-left","label":"Header left"},{"id":"header-center","label":"Header center"},{"id":"header-right","label":"Header right"}]},{"id":"tabsPosition","default":"top","label":"Tabs position","options":[{"id":"top","label":"Top"},{"id":"bottom","label":"Bottom"}]},{"id":"tabsAlignment","default":"left","label":"Tabs alignment","options":[{"id":"left","label":"Left"},{"id":"center","label":"Center"},{"id":"right","label":"Right"}]}],"effects":[{"id":"headerInset","default":false,"label":"Inset header"},{"id":"headerFade","default":false,"label":"Header fade"},{"id":"headerBlur","default":false,"label":"Header blur"}]},
- "personalLabel":"Personal information","sharingLabel":"Sharing","linksLabel":"Links","sectionsLabel":"Profile sections",
- "library":{"label":"Library","icon":"core/navigation/library/library.svg","refreshIcon":"core/actions/refresh/refresh.svg","categories":[{"id":"certificate","label":"Certificate"},{"id":"motivation","label":"Motivation letter"},{"id":"portfolio","label":"Portfolio"},{"id":"reference","label":"Reference letter"},{"id":"transcript","label":"Academic transcript"},{"id":"document","label":"Document"}]},
- "layoutTabs":[{"id":"public","label":"Public profile","icon":"core/identity/public/public.svg"},{"id":"pdf","label":"PDF","icon":"core/files/pdf/pdf.svg"}],
- "palette":{"maxColors":12,"labels":{"group":"CV colour","choose":"Choose colour","hex":"Hex colour code","assignment":"Assign colour","remove":"Remove colour"}},"presentation":{"fonts":[{"id":"noto","label":"Noto Sans"},{"id":"liberation","label":"Liberation Sans"},{"id":"noto-serif","label":"Noto Serif"},{"id":"liberation-bold","label":"Liberation Sans Bold"},{"id":"liberation-italic","label":"Liberation Sans Italic"},{"id":"noto-mono","label":"Noto Sans Mono"},{"id":"noto-display","label":"Noto Sans Display"},{"id":"noto-serif-display","label":"Noto Serif Display"}],"colors":[{"id":"accentColor","source":"accent","token":"--color-primary1","publicToken":"--color-primary1","label":"Accent","css":"--cv-accent","default":true},{"id":"backgroundColor","source":"background","token":"--color-white","publicToken":"--bg-color","label":"Background","css":"--cv-background","default":true},{"id":"textColor","source":"text","token":"--color-black","publicToken":"--text-color","label":"Text","css":"--cv-text","default":true},{"id":"nameColor","label":"Name","css":"--cv-name-color","token":"--color-black","publicToken":"--text-color"},{"id":"headingsColor","label":"Headings","css":"--cv-headings-color","token":"--color-black","publicToken":"--text-color"},{"id":"separatorsColor","label":"Separators","css":"--cv-separators-color","token":"--color-black","publicToken":"--text-color"},{"id":"biographyColor","label":"Biography","css":"--cv-biography-color","token":"--color-black","publicToken":"--text-color","channels":["public"]},{"id":"iconsColor","label":"Content icons","css":"--cv-icons-color","token":"--color-black","publicToken":"--text-color","channels":["public"]},{"id":"tabsColor","label":"Tabs","css":"--cv-tabs-color","token":"--color-black","publicToken":"--text-color","channels":["public"]},{"id":"logoColor","label":"Logo","css":"--cv-logo-color","token":"--color-black","publicToken":"--text-color","channels":["public"]},{"id":"headerColor","label":"Header","css":"--cv-header-color","token":"--color-black","publicToken":"--text-color","channels":["public"]}],"scales":[{"id":"photoScale","label":"Photo size"},{"id":"nameScale","label":"Name size"},{"id":"bodyScale","label":"Body font size","unit":"pt","base":10},{"id":"headlineScale","label":"Professional title size"},{"id":"photoBorderWidth","label":"Photo border thickness","min":0,"max":8,"step":1,"default":0,"unit":"px","base":100}],"alignments":[{"id":"namePosition","label":"Name alignment"},{"id":"photoPosition","label":"Photo position"},{"id":"qrPosition","label":"PDF QR position"}]},
- "sectionIcons":{"graphics":"layers/icos/features/appearance.svg","personal":"core/identity/profile/profile.svg","experience":"system/cv/experience.svg","education":"system/cv/education.svg","skills":"system/cv/skills.svg","certifications":"system/cv/certifications.svg","languages":"system/cv/languages.svg","projects":"system/cv/projects.svg","links":"system/cv/links.svg","sharing":"core/actions/share/share.svg"},
- "languageScale":[{"value":0,"label":"Not set"},{"value":25,"label":"Basic"},{"value":50,"label":"Fluent"},{"value":75,"label":"Advanced"},{"value":100,"label":"Native"}],
- "optionIcons":{"layout":"core/actions/edit/edit.svg","public":"core/actions/preview/preview.svg","reset":"core/actions/reset/reset.svg","restore":"core/actions/restore/restore.svg"},
- "socialLinks":[{"id":"website","label":"Website","icon":"core/navigation/global/globe.svg"},{"id":"linkedin_url","label":"LinkedIn profile","icon":"system/social/linkedin.svg","base":"https://www.linkedin.com/","handlePrefix":"in/"},{"id":"behance_url","label":"Behance profile","icon":"system/social/behance.svg","base":"https://www.behance.net/"},{"id":"instagram_url","label":"Instagram profile","icon":"system/social/instagram.svg","base":"https://www.instagram.com/"},{"id":"spotify_url","label":"Spotify profile","icon":"layers/website/social/platforms/spotify.svg","base":"https://open.spotify.com/","allowHandle":false}],
- "fields":[{"id":"first_name","label":"First name","required":true,"autocomplete":"given-name","maxlength":100},{"id":"last_name","label":"Last name","required":true,"autocomplete":"family-name","maxlength":100},{"id":"headline","label":"Professional title"},{"id":"location","label":"Location","autocomplete":"address-level2"},{"id":"email","label":"Contact email","type":"email"},{"id":"phone","label":"Phone number","type":"tel","autocomplete":"tel"}],
- "sections":[{"id":"experience","label":"Experience","addLabel":"Add experience","titleLabel":"Position","organizationLabel":"Organization"},{"id":"education","label":"Education","addLabel":"Add education","titleLabel":"Qualification","organizationLabel":"Institution"},{"id":"skills","label":"Skills","addLabel":"Add skill","titleLabel":"Skill","organizationLabel":"Proficiency","compact":true},{"id":"certifications","label":"Certifications","addLabel":"Add certificate","titleLabel":"Certificate","organizationLabel":"Issuer"},{"id":"languages","label":"Languages","addLabel":"Add language","titleLabel":"Language","organizationLabel":"Proficiency","compact":true},{"id":"projects","label":"Portfolio","addLabel":"Add project","titleLabel":"Project","organizationLabel":"Client or organization"}],
- "icons":{"import":"core/actions/transfer/upload.svg","document":"core/files/document/document.svg","download":"core/actions/download/download.svg","print":"core/actions/print/print.svg","share":"core/actions/link/link.svg","save":"core/actions/save/save.svg","add":"core/actions/create/plus.svg","remove":"core/actions/delete/delete.svg"},
- "publicOrigin":"https://control.artan.live"
+  "maxBytes": 500000,
+  "autosaveDelay": 1000,
+  "documents": {
+    "limit": 10,
+    "pageSize": 50,
+    "endpoint": "https://hahtbepdrjkjluhespbs.supabase.co/functions/v1/profile-file",
+    "linkLabel": "Link document",
+    "chooseLabel": "Choose documents",
+    "emptyLabel": "No documents yet. Add files in Library.",
+    "privateLabel": "Private",
+    "publicLabel": "Public sharing allowed"
+  },
+  "pdfLayout": {
+    "width": 595.28,
+    "height": 841.89,
+    "margin": 48,
+    "mediaSize": 72,
+    "iconSize": 12,
+    "gap": 12,
+    "smallGap": 6,
+    "rowGap": 14,
+    "lineHeight": 1.5,
+    "sectionScale": 1.2,
+    "captionScale": 0.9,
+    "iconRasterSize": 96,
+    "iconCacheLimit": 64
+  },
+  "branding": [
+    {
+      "id": "headerData",
+      "label": "Header image",
+      "imageLabel": "Header image",
+      "publicOnly": true,
+      "accept": "image/png,image/jpeg,image/webp",
+      "notice": "Wide landscape image · PNG, JPEG or WebP · up to 2 MB. A 2400 × 600 px image is recommended.",
+      "outputWidths": [
+        1200,
+        960,
+        640
+      ],
+      "format": "image/jpeg"
+    },
+    {
+      "id": "logoData",
+      "label": "Logo",
+      "imageLabel": "Profile logo",
+      "accept": "image/png,image/svg+xml,.svg",
+      "notice": "Transparent PNG or self-contained SVG · up to 2 MB. For a horizontal wordmark, Studio recommends 2048 × 256 px.",
+      "outputWidths": [
+        512,
+        256,
+        128
+      ],
+      "format": "image/png"
+    }
+  ],
+  "tabs": [
+    {
+      "id": "account",
+      "label": "My account",
+      "icon": "core/identity/profile/profile.svg"
+    },
+    {
+      "id": "security",
+      "label": "Security",
+      "icon": "core/identity/password/password.svg"
+    },
+    {
+      "id": "cv",
+      "label": "Professional profile",
+      "icon": "core/files/document/document.svg"
+    }
+  ],
+  "accountFields": [
+    "first_name",
+    "last_name",
+    "phone",
+    "location",
+    "email"
+  ],
+  "contactIcons": {
+    "location": "core/navigation/location/location.svg",
+    "email": "system/social/email.svg",
+    "phone": "layers/website/auth/signin/signin-phone.svg"
+  },
+  "logoSource": {
+    "provider": "Wikimedia Commons",
+    "endpoint": "https://commons.wikimedia.org/w/api.php",
+    "siteOrigin": "https://commons.wikimedia.org",
+    "assetOrigins": [
+      "https://upload.wikimedia.org",
+      "https://thumb.wikimedia.org"
+    ],
+    "licenses": [
+      "pd",
+      "cc0"
+    ],
+    "resultLimit": 12,
+    "thumbnailWidth": 256,
+    "queryLimit": 100,
+    "searchIcon": "core/actions/search/search.svg",
+    "title": "Logo",
+    "searchLabel": "Find a logo",
+    "uploadLabel": "Upload image",
+    "searchAction": "Search images",
+    "notice": "Public-domain/CC0 results reported by Wikimedia Commons. Check the source and trademark restrictions."
+  },
+  "logoRoles":[{"id":"icon","label":"Icon"},{"id":"symbol","label":"Symbol"},{"id":"wordmark","label":"Wordmark"},{"id":"favicon","label":"Favicon"}],
+  "layoutGroups":[{"id":"photo","label":"Profile photo","fields":["photo","photoPosition","photoShape","photoScale","photoBorderWidth"]},{"id":"name","label":"Name","fields":["nameFont","namePosition","nameScale","identityGap"]},{"id":"title","label":"Professional title","fields":["headlineScale","headlineGap"]},{"id":"biography","label":"Biography","fields":["biographyFont","biographyPosition","biographyScale"]},{"id":"body","label":"Body text","fields":["bodyFont","bodyScale"]},{"id":"entries","label":"Entries","fields":["entryLogoRole","datePosition","metadataPosition","metadataOpacity","entryGap","languageIcons","entrySeparators","separator"]},{"id":"navigation","label":"Navigation","fields":["tabsPosition","tabsAlignment"]},{"id":"qr","label":"PDF QR code","fields":["qr","qrPlacement","qrPosition","qrSize"]}],
+  "languageCodes":["ar","az","be","bg","bn","bs","ca","cs","cy","da","de","el","en","eo","es","et","eu","fa","fi","fil","fr","ga","gl","gu","he","hi","hr","hu","hy","id","is","it","ja","ka","kk","km","kn","ko","ku","la","lt","lv","mk","ml","mn","mr","ms","mt","ne","nl","no","pa","pl","ps","pt","ro","ru","si","sk","sl","sq","sr","sv","sw","ta","te","th","tr","uk","ur","uz","vi","zh","zu"],
+  "entryLayout":{"selects":[{"id":"datePosition","label":"Date position","default":"right","options":[{"id":"left","label":"Left"},{"id":"right","label":"Right"}]},{"id":"metadataPosition","label":"Location position","default":"right","options":[{"id":"left","label":"Left"},{"id":"right","label":"Right"}]},{"id":"entryLogoRole","label":"Entry logo style","default":"icon","options":[{"id":"icon","label":"Icon"},{"id":"symbol","label":"Symbol"},{"id":"wordmark","label":"Wordmark"},{"id":"favicon","label":"Favicon"}]}],"effects":[{"id":"languageIcons","label":"Language badges","default":true}]},
+  "publicLayout": {
+    "selects": [
+      {
+        "id": "logoPosition",
+        "default": "center",
+        "label": "Logo position",
+        "options": [
+          {
+            "id": "left",
+            "label": "Top left"
+          },
+          {
+            "id": "center",
+            "label": "Top center"
+          },
+          {
+            "id": "right",
+            "label": "Top right"
+          },
+          {
+            "id": "header-left",
+            "label": "Header left"
+          },
+          {
+            "id": "header-center",
+            "label": "Header center"
+          },
+          {
+            "id": "header-right",
+            "label": "Header right"
+          }
+        ]
+      },
+      {
+        "id": "tabsPosition",
+        "default": "top",
+        "label": "Tabs position",
+        "options": [
+          {
+            "id": "top",
+            "label": "Top"
+          },
+          {
+            "id": "bottom",
+            "label": "Bottom"
+          }
+        ]
+      },
+      {
+        "id": "tabsAlignment",
+        "default": "left",
+        "label": "Tabs alignment",
+        "options": [
+          {
+            "id": "left",
+            "label": "Left"
+          },
+          {
+            "id": "center",
+            "label": "Center"
+          },
+          {
+            "id": "right",
+            "label": "Right"
+          }
+        ]
+      }
+    ],
+    "effects": [
+      {
+        "id": "headerInset",
+        "default": false,
+        "label": "Inset header"
+      },
+      {
+        "id": "headerFade",
+        "default": false,
+        "label": "Header fade"
+      },
+      {
+        "id": "headerBlur",
+        "default": false,
+        "label": "Header blur"
+      }
+    ]
+  },
+  "personalLabel": "Personal information",
+  "sharingLabel": "Sharing",
+  "linksLabel": "Links",
+  "sectionsLabel": "Profile sections",
+  "library": {
+    "label": "Library",
+    "icon": "core/navigation/library/library.svg",
+    "refreshIcon": "core/actions/refresh/refresh.svg",
+    "categories": [
+      {
+        "id": "certificate",
+        "label": "Certificate"
+      },
+      {
+        "id": "motivation",
+        "label": "Motivation letter"
+      },
+      {
+        "id": "portfolio",
+        "label": "Portfolio"
+      },
+      {
+        "id": "reference",
+        "label": "Reference letter"
+      },
+      {
+        "id": "transcript",
+        "label": "Academic transcript"
+      },
+      {
+        "id": "document",
+        "label": "Document"
+      }
+    ]
+  },
+  "layoutTabs": [
+    {
+      "id": "public",
+      "label": "Public profile",
+      "icon": "core/identity/public/public.svg"
+    },
+    {
+      "id": "pdf",
+      "label": "PDF",
+      "icon": "core/files/pdf/pdf.svg"
+    }
+  ],
+  "palette": {
+    "maxColors": 12,
+    "labels": {
+      "group": "CV colour",
+      "choose": "Choose colour",
+      "hex": "Hex colour code",
+      "assignment": "Assign colour",
+      "remove": "Remove colour"
+    }
+  },
+  "presentation": {
+    "fonts": [
+      {
+        "id": "noto",
+        "label": "Noto Sans"
+      },
+      {
+        "id": "liberation",
+        "label": "Liberation Sans"
+      },
+      {
+        "id": "noto-serif",
+        "label": "Noto Serif"
+      },
+      {
+        "id": "liberation-bold",
+        "label": "Liberation Sans Bold"
+      },
+      {
+        "id": "liberation-italic",
+        "label": "Liberation Sans Italic"
+      },
+      {
+        "id": "noto-mono",
+        "label": "Noto Sans Mono"
+      },
+      {
+        "id": "noto-display",
+        "label": "Noto Sans Display"
+      },
+      {
+        "id": "noto-serif-display",
+        "label": "Noto Serif Display"
+      }
+    ],
+    "colors": [
+      {
+        "id": "accentColor",
+        "source": "accent",
+        "token": "--color-primary1",
+        "publicToken": "--color-primary1",
+        "label": "Accent",
+        "css": "--cv-accent",
+        "default": true
+      },
+      {
+        "id": "backgroundColor",
+        "source": "background",
+        "token": "--color-white",
+        "publicToken": "--bg-color",
+        "label": "Background",
+        "css": "--cv-background",
+        "default": true
+      },
+      {
+        "id": "textColor",
+        "source": "text",
+        "token": "--color-black",
+        "publicToken": "--text-color",
+        "label": "Text",
+        "css": "--cv-text",
+        "default": true
+      },
+      {
+        "id": "nameColor",
+        "label": "Name",
+        "css": "--cv-name-color",
+        "token": "--color-black",
+        "publicToken": "--text-color"
+      },
+      {
+        "id": "headingsColor",
+        "label": "Headings",
+        "css": "--cv-headings-color",
+        "token": "--color-black",
+        "publicToken": "--text-color"
+      },
+      {
+        "id": "separatorsColor",
+        "label": "Separators",
+        "css": "--cv-separators-color",
+        "token": "--color-black",
+        "publicToken": "--text-color"
+      },
+      {
+        "id": "biographyColor",
+        "label": "Biography",
+        "css": "--cv-biography-color",
+        "token": "--color-black",
+        "publicToken": "--text-color",
+        "channels": [
+          "public", "pdf"
+        ]
+      },
+      {
+        "id": "iconsColor",
+        "label": "Content icons",
+        "css": "--cv-icons-color",
+        "token": "--color-black",
+        "publicToken": "--text-color",
+        "channels": [
+          "public"
+        ]
+      },
+      {
+        "id": "tabsColor",
+        "label": "Tabs",
+        "css": "--cv-tabs-color",
+        "token": "--color-black",
+        "publicToken": "--text-color",
+        "channels": [
+          "public"
+        ]
+      },
+      {
+        "id": "logoColor",
+        "label": "Logo",
+        "css": "--cv-logo-color",
+        "token": "--color-black",
+        "publicToken": "--text-color",
+        "channels": [
+          "public"
+        ]
+      },
+      {
+        "id":"qrColor","label":"PDF QR code","css":"--cv-qr-color","token":"--color-black","channels":["pdf"]
+      },
+      {
+        "id": "headerColor",
+        "label": "Header",
+        "css": "--cv-header-color",
+        "token": "--color-black",
+        "publicToken": "--text-color",
+        "channels": [
+          "public"
+        ]
+      }
+    ],
+    "scales": [
+      {"id":"identityGap","label":"Photo and name spacing","min":12,"max":48,"step":2,"default":24,"unit":"pt","base":100,"channels":["pdf"]},
+      {"id":"headlineGap","label":"Name and title spacing","min":4,"max":24,"step":2,"default":8,"unit":"pt","base":100,"channels":["pdf"]},
+      {"id":"biographyScale","label":"Biography font size","unit":"pt","base":10},
+      {"id":"qrSize","label":"QR code size","min":72,"max":144,"step":4,"default":80,"unit":"pt","base":100,"channels":["pdf"]},
+      {"id":"entryGap","label":"Entry spacing","min":8,"max":48,"step":2,"default":16,"unit":"px","base":100},
+      {"id":"metadataOpacity","label":"Secondary text opacity","min":35,"max":85,"step":5,"default":62},
+      {
+        "id": "photoScale",
+        "label": "Photo size"
+      },
+      {
+        "id": "nameScale",
+        "label": "Name size"
+      },
+      {
+        "id": "bodyScale",
+        "label": "Body font size",
+        "unit": "pt",
+        "base": 10
+      },
+      {
+        "id": "headlineScale",
+        "label": "Professional title size"
+      },
+      {
+        "id": "photoBorderWidth",
+        "label": "Photo border thickness",
+        "min": 0,
+        "max": 8,
+        "step": 1,
+        "default": 0,
+        "unit": "px",
+        "base": 100
+      }
+    ],
+    "alignments": [
+      {"id":"biographyPosition","label":"Biography alignment"},
+      {
+        "id": "namePosition",
+        "label": "Name alignment"
+      },
+      {
+        "id": "photoPosition",
+        "label": "Photo position"
+      },
+      {
+        "id": "qrPosition",
+        "label": "PDF QR position"
+      }
+    ]
+  },
+  "sectionIcons": {
+    "graphics": "layers/icos/features/appearance.svg",
+    "personal": "core/identity/profile/profile.svg",
+    "experience": "system/cv/experience.svg",
+    "education": "system/cv/education.svg",
+    "skills": "system/cv/skills.svg",
+    "certifications": "system/cv/certifications.svg",
+    "languages": "system/cv/languages.svg",
+    "projects": "system/cv/projects.svg",
+    "links": "system/cv/links.svg",
+    "sharing": "core/actions/share/share.svg"
+  },
+  "languageScale": [
+    {
+      "value": 0,
+      "label": "Not set"
+    },
+    {
+      "value": 25,
+      "label": "Basic"
+    },
+    {
+      "value": 50,
+      "label": "Fluent"
+    },
+    {
+      "value": 75,
+      "label": "Advanced"
+    },
+    {
+      "value": 100,
+      "label": "Native"
+    }
+  ],
+  "optionIcons": {
+    "layout": "core/actions/edit/edit.svg",
+    "public": "core/actions/preview/preview.svg",
+    "reset": "core/actions/reset/reset.svg",
+    "restore": "core/actions/restore/restore.svg"
+  },
+  "socialLinks": [
+    {
+      "id": "website",
+      "label": "Website",
+      "icon": "core/navigation/global/globe.svg"
+    },
+    {
+      "id": "linkedin_url",
+      "label": "LinkedIn profile",
+      "icon": "system/social/linkedin.svg",
+      "base": "https://www.linkedin.com/",
+      "handlePrefix": "in/"
+    },
+    {
+      "id": "behance_url",
+      "label": "Behance profile",
+      "icon": "system/social/behance.svg",
+      "base": "https://www.behance.net/"
+    },
+    {
+      "id": "instagram_url",
+      "label": "Instagram profile",
+      "icon": "system/social/instagram.svg",
+      "base": "https://www.instagram.com/"
+    },
+    {
+      "id": "spotify_url",
+      "label": "Spotify profile",
+      "icon": "layers/website/social/platforms/spotify.svg",
+      "base": "https://open.spotify.com/",
+      "allowHandle": false
+    }
+  ],
+  "fields": [
+    {
+      "id": "first_name",
+      "label": "First name",
+      "required": true,
+      "autocomplete": "given-name",
+      "maxlength": 100
+    },
+    {
+      "id": "last_name",
+      "label": "Last name",
+      "required": true,
+      "autocomplete": "family-name",
+      "maxlength": 100
+    },
+    {
+      "id": "headline",
+      "label": "Professional title"
+    },
+    {
+      "id": "location",
+      "label": "Location",
+      "autocomplete": "address-level2"
+    },
+    {
+      "id": "email",
+      "label": "Contact email",
+      "type": "email"
+    },
+    {
+      "id": "phone",
+      "label": "Phone number",
+      "type": "tel",
+      "autocomplete": "tel"
+    }
+  ],
+  "sections": [
+    {
+      "id": "experience",
+      "label": "Experience",
+      "addLabel": "Add experience",
+      "titleLabel": "Position",
+      "organizationLabel": "Organization"
+    },
+    {
+      "id": "education",
+      "label": "Education",
+      "addLabel": "Add education",
+      "titleLabel": "Qualification",
+      "organizationLabel": "Institution"
+    },
+    {
+      "id": "skills",
+      "label": "Skills",
+      "addLabel": "Add skill",
+      "titleLabel": "Skill",
+      "organizationLabel": "Proficiency",
+      "compact": true
+    },
+    {
+      "id": "certifications",
+      "label": "Certifications",
+      "addLabel": "Add certificate",
+      "titleLabel": "Certificate",
+      "organizationLabel": "Issuer"
+    },
+    {
+      "id": "languages",
+      "label": "Languages",
+      "addLabel": "Add language",
+      "titleLabel": "Language",
+      "organizationLabel": "Proficiency",
+      "compact": true
+    },
+    {
+      "id": "projects",
+      "label": "Portfolio",
+      "addLabel": "Add project",
+      "titleLabel": "Project",
+      "organizationLabel": "Client or organization"
+    }
+  ],
+  "icons": {
+    "logo":"core/media/image/image.svg",
+    "external":"core/actions/open/open.svg",
+    "import": "core/actions/transfer/upload.svg",
+    "document": "core/files/document/document.svg",
+    "download": "core/actions/download/download.svg",
+    "print": "core/actions/print/print.svg",
+    "share": "core/actions/link/link.svg",
+    "save": "core/actions/save/save.svg",
+    "add": "core/actions/create/plus.svg",
+    "remove": "core/actions/delete/delete.svg"
+  },
+  "publicOrigin": "https://control.artan.live"
 }

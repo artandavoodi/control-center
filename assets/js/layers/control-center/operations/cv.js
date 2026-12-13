@@ -1,7 +1,6 @@
 import {'color-primary1' as brandPrimary} from '../../../../../registry/tokens/manifests/core-tokens.generated.json';
 import config from '../../../../data/control-center/cv.json';
 import {normalizeCv,cvBlocks} from './cv-model.js';
-import {cvPdf} from './cv-pdf.js';
 import {printAgreementPdf,renderAgreementPdf} from './shared/agreement-pdf-view.js';
 import {bindCvImport} from './cv-import-view.js';
 import QRCode from 'qrcode';
@@ -12,7 +11,8 @@ import {monochromeIcon} from './assets.js';
 import {bindCvOutput} from './cv-output.js';
 import {percentageRing,percentageValue,percentageRingTokens} from './shared/percentage-ring.js';
 import {bindUrlField} from './shared/url-field.js';
-import {bindCvLogo} from './cv-logo.js';
+import {bindCvLogo,entryLogos} from './cv-logo.js';
+import {bindLanguageField} from './profile-languages.js';
 import {applyCvPresentation,renderCvLayoutControls,bindCvLayoutEditor} from './cv-layout.js';
 import {normalizeCvPresentation} from './cv-presentation.js';
 import {cvDocument} from './cv-document.js';
@@ -22,10 +22,13 @@ import {bindCvLibrary} from './cv-library.js';
 import {bindCvLinks} from './cv-links.js';
 import {showSaveConfirmation} from './shared/toast.js';
 import {profileAddAction} from './cv-actions.js';
-import {cvPdfIcons} from './cv-pdf-assets.js';
 import {bindProfileDocuments,publicDocumentUrl} from './cv-document-links.js';
 import {createSwitchControl} from './shared/switch-control.js';
 import {bindWebsiteIcon} from './cv-website.js';
+import {publicProfileLink} from './profile-link.js';
+import {prepareProfileQr} from './profile-qr.js';
+import {publicPersonalDetails,personalDetailItems} from './profile-personal.js';
+import {profilePdfBlob} from './cv-pdf-output.js';
 export {cvDocument} from './cv-document.js';
 
 const loading='<div class="control-center-artist-loading" role="status" aria-label="Loading profile"><span class="ui-loader-circle" aria-hidden="true"></span></div>';
@@ -35,7 +38,7 @@ function toolbar(icon,editable=false){
 }
 function bindExports(host,cv,output=async()=>({})){
  const preview=host.querySelector('[data-cv-preview]'),content=host.querySelector('[data-cv-content]'),toggle=host.querySelector('[data-cv-pdf]'),status=host.querySelector('[data-cv-status]');let url;
- const pdfUrl=async()=>{if(url)URL.revokeObjectURL(url);const value=cv(),options=await output();for(const field of config.presentation.colors.filter(field=>field.default))if(!options[field.id])options[field.id]=getComputedStyle(host).getPropertyValue(field.token).trim();if(options.separator&&!options.separatorStyle){const style=getComputedStyle(host);options.separatorStyle={width:parseFloat(style.getPropertyValue('--border-width-hairline')),opacity:Number(style.getPropertyValue('--overlay-opacity-subtle'))};}if(cvBlocks(value,config.sections).some(block=>block.proficiency!==undefined))options.ring=percentageRingTokens(host);options.iconImages=await cvPdfIcons(value,options,host.ownerDocument);url=URL.createObjectURL(new Blob([await cvPdf(value,config.sections,options)],{type:'application/pdf'}));return url;};
+ const pdfUrl=async()=>{if(url)URL.revokeObjectURL(url);url=URL.createObjectURL(await profilePdfBlob(host,cv(),await output()));return url;};
  toggle.onchange=async()=>{
   if(!toggle.checked){preview.hidden=true;content.hidden=false;return;}
   toggle.disabled=true;content.hidden=true;preview.hidden=false;preview.innerHTML=loading;
@@ -47,7 +50,7 @@ function bindExports(host,cv,output=async()=>({})){
  return ()=>{if(url){URL.revokeObjectURL(url);url=null;}};
 }
 export async function mountCv({content,client,user,staff,e,icon,isCurrent}){
- const [saved,identity]=await Promise.all([client.from('control_center_cvs').select('content,revision,share_token,published_at,internal_visible').eq('account_id',user.id).maybeSingle(),client.from('control_center_profiles').select('first_name,last_name,phone,location').eq('account_id',user.id).maybeSingle()]);
+ const [saved,identity]=await Promise.all([client.from('control_center_cvs').select('content,revision,share_token,published_at,internal_visible').eq('account_id',user.id).maybeSingle(),client.from('control_center_profiles').select('first_name,last_name,phone,location,date_of_birth,nationality,place_of_birth,personal_visibility').eq('account_id',user.id).maybeSingle()]);
  if(!isCurrent())return;
  if(saved.error||identity.error){content.innerHTML='<p role="status">Your profile could not be loaded. Please try again.</p>';return;}
  const profile=identity.data||{},cv=normalizeCv({...saved.data?.content,...Object.fromEntries(['first_name','last_name','phone','location'].filter(field=>typeof profile[field]==='string').map(field=>[field,profile[field]]))});
@@ -64,6 +67,7 @@ export async function mountCv({content,client,user,staff,e,icon,isCurrent}){
  <section data-cv-part="sharing" class="control-center-cv-section"><label class="control-center-operation-check"><input type="checkbox" data-profile-internal>Share with internal recruiters</label><p class="control-center-field-note">Only authorized recruiters in your branch can read your saved profile. Public publishing is separate.</p><div class="control-center-action-row"><button type="button" class="ui-button" data-cv-revoke hidden>Unpublish</button></div><div data-cv-sharing></div></section>
  <div class="control-center-action-row control-center-cv-save"><button class="ui-button" type="submit" data-cv-save>${monochromeIcon(config.icons.save)}<span>Save</span></button><button type="button" class="ui-button" data-cv-share>${monochromeIcon(config.icons.share)}<span>Publish profile</span></button></div><p role="status" data-cv-status></p></form></div></section>`;
  const host=content.firstElementChild;host.style.setProperty('--studio-brand-primary1',brandPrimary);const form=host.querySelector('form'),status=host.querySelector('[data-cv-status]');let refreshGraphics=()=>{},refreshLibrary=()=>{};
+ const personal=form.querySelector('[data-cv-part=personal] > .control-center-field-pair');for(const field of personalDetailItems(profile)){const row=document.createElement('div'),label=document.createElement('span'),value=document.createElement('p');row.className='control-center-cv-identity';label.textContent=field.label;value.textContent=field.value;row.append(label,value);personal.append(row);}
  form.noValidate=true;
  const parts=[...form.querySelectorAll('[data-cv-part]')],items=[{id:'personal',label:config.personalLabel},...config.sections.map(({id,label})=>({id,label})),{id:'links',label:config.linksLabel},{id:'library',label:config.library.label},{id:'graphics',label:'Graphics'},{id:'sharing',label:config.sharingLabel}].map(item=>({...item,icon:item.id==='library'?config.library.icon:config.sectionIcons[item.id]}));
  const sections=mountWorkspaceTabs({host:form.querySelector('[data-cv-section-nav]'),id:'cv-section',label:config.sectionsLabel,items,selected:readView('cv-section','personal'),e,icon,onSelect:id=>{writeView('cv-section',id);if(id==='graphics')refreshGraphics();if(id==='library')refreshLibrary();}});
@@ -72,7 +76,7 @@ export async function mountCv({content,client,user,staff,e,icon,isCurrent}){
  const linksEditor=bindCvLinks({host:form.querySelector('[data-cv-links]'),cv,e,icon,changed,status});
  const documents=bindProfileDocuments({host,client,user,initial:cv,changed,e,icon,isCurrent});
  const photoReady=bindProfilePhoto({content:host,client,user,isCurrent,status,readOnly:true});
- function snapshot(){const value=Object.fromEntries(new FormData(form));value.links=linksEditor.read();value.documents=documents.read(form.querySelector('[data-cv-part=personal]'));for(const field of config.socialLinks)value[field.id]=value.links.find(link=>link.platform===field.id)?.url||'';for(const field of config.accountFields)value[field]=field==='email'?user.email:profile[field]||'';for(const section of config.sections)value[section.id]=[...form.querySelectorAll(`[data-cv-rows="${section.id}"] [data-cv-row]`)].map(row=>({...Object.fromEntries([...row.querySelectorAll('[data-cv-field]')].map(field=>[field.dataset.cvField,entryUrls.has(field)?entryUrls.get(field).read():field.type==='range'?(Object.hasOwn(field.dataset,'originalProficiency')?field.dataset.originalProficiency:field.value+'%'):field.dataset.cvField==='end'&&row.querySelector('[data-current-role]')?.getAttribute('aria-checked')==='true'?'Present':field.value||field.dataset.originalDate||''])),documents:documents.read(row),...(row.dataset.cvWebsiteLogo?{link_logo:row.dataset.cvWebsiteLogo}:{}),...(row.dataset.cvLogo?{logo:row.dataset.cvLogo}:{})}));return normalizeCv(value);}
+ function snapshot(){const value=Object.fromEntries(new FormData(form));value.links=linksEditor.read();value.documents=documents.read(form.querySelector('[data-cv-part=personal]'));for(const field of config.socialLinks)value[field.id]=value.links.find(link=>link.platform===field.id)?.url||'';for(const field of config.accountFields)value[field]=field==='email'?user.email:profile[field]||'';for(const section of config.sections)value[section.id]=[...form.querySelectorAll(`[data-cv-rows="${section.id}"] [data-cv-row]`)].map(row=>({...Object.fromEntries([...row.querySelectorAll('[data-cv-field]')].map(field=>[field.dataset.cvField,entryUrls.has(field)?entryUrls.get(field).read():field.type==='range'?(Object.hasOwn(field.dataset,'originalProficiency')?field.dataset.originalProficiency:field.value+'%'):field.dataset.cvField==='end'&&row.querySelector('[data-current-role]')?.getAttribute('aria-checked')==='true'?'Present':field.value||field.dataset.originalDate||''])),documents:documents.read(row),logos:entryLogos(row),...(row.dataset.cvWebsiteLogo?{link_logo:row.dataset.cvWebsiteLogo}:{}),...(row.dataset.cvLogo?{logo:row.dataset.cvLogo}:{})}));return normalizeCv(value);}
  const saveButton=form.querySelector('button[type=submit]');saveButton.querySelector('span:last-child').textContent='Save';saveButton.setAttribute('aria-label','Save');
  const saveAnnouncement=document.createElement('span');saveAnnouncement.className='sr-only';saveAnnouncement.setAttribute('aria-live','polite');saveButton.after(saveAnnouncement);
  function saveState(state){for(const button of host.querySelectorAll('[data-cv-save]'))button.dataset.saveState=state;saveAnnouncement.textContent={unchanged:'No unsaved changes.',unsaved:'Unsaved changes.',saving:'Saving changes.',saved:'Changes saved.'}[state];}
@@ -94,11 +98,12 @@ export async function mountCv({content,client,user,staff,e,icon,isCurrent}){
    const range=label.querySelector('input');range.oninput=()=>{const level=config.languageScale.find(level=>level.value===Number(range.value));range.dataset.originalProficiency=level.value?level.label:'';label.querySelector('output').textContent=level.label;range.setAttribute('aria-valuetext',level.label);};range.setAttribute('aria-valuetext',row.organization||'Not set');item.querySelector('.control-center-field-pair').append(label);
   }
   for(const field of item.querySelectorAll('input[type=date]')){
-   const original=row[field.dataset.cvField];if(original&&original!=='Present'&&!field.value){field.dataset.originalDate=original;const note=document.createElement('span');note.className='control-center-field-note';note.textContent='Saved date: '+original;field.after(note);field.addEventListener('input',()=>{delete field.dataset.originalDate;note.remove();},{once:true});}
+   const original=row[field.dataset.cvField];if(original&&original!=='Present'&&!field.value){field.dataset.originalDate=original;const note=document.createElement('span');note.className='control-center-field-note';note.dataset.cvDateNote='';note.textContent=field.getAttribute('aria-label')+': '+original;item.append(note);field.addEventListener('input',()=>{delete field.dataset.originalDate;note.remove();},{once:true});}
   }
   if(['experience','education','projects'].includes(section.id)){const end=item.querySelector('[data-cv-field=end]'),toggle=createSwitchControl({document:item.ownerDocument,label:'Ongoing',checked:row.end==='Present',onChange:checked=>{end.disabled=checked;changed();}});toggle.button.dataset.currentRole='';end.disabled=row.end==='Present';item.append(toggle.row);}
   const rows=form.querySelector(`[data-cv-rows="${section.id}"]`),syncLabels=()=>{form.querySelector(`[data-cv-head="${section.id}"]`).hidden=!section.compact||!rows.children.length;for(const entry of rows.children)for(const label of entry.querySelectorAll('[data-cv-label]'))label.classList.toggle('sr-only',Boolean(section.compact));};
-  item.querySelector('button').onclick=()=>{item.remove();syncLabels();changed();};rows.append(item);window.NeuroartanCloseButtons?.initCloseButtonPrimitive(item);bindCvLogo({entry:item,value:row.logo,icon,changed,status});if(url)bindWebsiteIcon({entry:item,input:url,read:()=>entryUrls.get(url).read(),initial:row.link_logo,client,changed,isCurrent});documents.bind(item,row.documents);syncLabels();
+  item.querySelector('button').onclick=()=>{item.remove();syncLabels();changed();};rows.append(item);window.NeuroartanCloseButtons?.initCloseButtonPrimitive(item);bindCvLogo({entry:item,value:row.logo,logos:row.logos,icon,changed,status});if(section.id==='languages')bindLanguageField(item.querySelector('[data-cv-field=title]'),item);if(url)bindWebsiteIcon({entry:item,input:url,read:()=>entryUrls.get(url).read(),initial:row.link_logo,client,changed,isCurrent});documents.bind(item,row.documents);syncLabels();
+  const notes=[...item.querySelectorAll('[data-cv-date-note]')];if(notes.length){const dates=document.createElement('span');dates.className='control-center-cv-saved-dates';dates.append(...notes);item.querySelector('.control-center-cv-logo').append(dates);}
  }
  function fill(value){
   documents.bind(form.querySelector('[data-cv-part=personal]'),value.documents);
@@ -126,20 +131,21 @@ export async function mountCv({content,client,user,staff,e,icon,isCurrent}){
  form.addEventListener('control-center:before-leave',event=>event.detail.waitUntil(dirty?save():Promise.resolve(true)));
  addEventListener('beforeunload',event=>{if(isCurrent()&&dirty){event.preventDefault();event.returnValue='';}});
  bindCvImport({host,current:snapshot,apply:value=>{fill(normalizeCv(value));changed();},e,icon});
- let publicLink=saved.data?.share_token?new URL('/cv/?ref='+saved.data.share_token,config.publicOrigin).href:null;
+ let publicLink=publicProfileLink(saved.data?.share_token,cv.display_name);
  let openLayout;const output=bindCvOutput({host,icon,e,accountId:user.id,photoReady,initial:cv.presentation,initialPublic:cv.publicPresentation,publicUrl:()=>publicLink,onChange:()=>{changed();refreshGraphics();},onEdit:()=>openLayout(),restore:()=>{if(confirm('Discard unsaved profile changes?')){fill(cv);output.update(cv.presentation||{},'pdf');output.update(cv.publicPresentation||cv.presentation||{},'public');baseline=fingerprint();dirty=false;saveState('unchanged');status.textContent='';}}});
- openLayout=bindCvLayoutEditor({host,output,render:p=>cvDocument({...snapshot(),presentation:p},e),renderPublic:(target,p)=>mountCvPublicProfile({host:target,cv:{...documents.project(snapshot()),publicPresentation:p},e,icon,documents:false,previewActions:[{label:'View as PDF',icon:config.icons.document,run:()=>host.querySelector('[data-layout-channels] [data-workspace-tab=pdf]').click()},{label:'Download PDF',icon:config.icons.download,run:()=>host.querySelector('[data-cv-download]').click()},{label:'Print',icon:config.icons.print,run:()=>host.querySelector('[data-cv-print]').click()}]}),icon,e,onSave:save,onPublish:publish});
+ const viewSnapshot=()=>({...snapshot(),personal_details:publicPersonalDetails(profile)});
+ openLayout=bindCvLayoutEditor({host,output,pdfDocument:viewSnapshot,render:p=>cvDocument({...viewSnapshot(),presentation:p},e),renderPublic:(target,p)=>mountCvPublicProfile({host:target,cv:{...documents.project(viewSnapshot()),publicPresentation:p},e,icon,documents:false,previewActions:[{label:'View as PDF',icon:config.icons.document,run:()=>host.querySelector('[data-layout-channels] [data-workspace-tab=pdf]').click()},{label:'Download PDF',icon:config.icons.download,run:()=>host.querySelector('[data-cv-download]').click()},{label:'Print',icon:config.icons.print,run:()=>host.querySelector('[data-cv-print]').click()}]}),icon,e,onSave:save,onPublish:publish});
  const editLayout=document.createElement('button');editLayout.type='button';editLayout.className='ui-icon-button ui-hover-tooltip';editLayout.setAttribute('aria-label','Edit layout');editLayout.dataset.label='Edit layout';editLayout.dataset.tooltipPosition='top';editLayout.innerHTML=icon(config.optionIcons.layout);editLayout.onclick=()=>openLayout();host.querySelector('.agreement-document-toolbar [data-document-options]').before(editLayout);
  const graphics=host.querySelector('[data-cv-graphics]');
  graphics.innerHTML=`<label><span class="sr-only">Graphics format</span><select data-graphics-format aria-label="Graphics format">${config.layoutTabs.map(item=>`<option value="${item.id}">${e(item.label)}</option>`).join('')}</select></label><div data-graphics-controls></div>`;const graphicFormat=graphics.querySelector('[data-graphics-format]');graphicFormat.value=output.channel();const showGraphics=()=>{const id=graphicFormat.value;output.selectChannel(id);refreshGraphics=renderCvLayoutControls(graphics.querySelector('[data-graphics-controls]'),{read:()=>output.preferences(id),update:value=>output.update(value,id),e,icon,channel:()=>id});};graphicFormat.onchange=showGraphics;showGraphics();
- bindExports(host,snapshot,()=>output({channel:'pdf'}));try{baseline=fingerprint();}catch{}
+ bindExports(host,viewSnapshot,()=>output({channel:'pdf'}));try{baseline=fingerprint();}catch{}
  try{const draft=JSON.parse(sessionStorage.getItem(draftKey));if(draft?.revision===revision&&Date.now()-draft.at<86400000&&draft.content){fill(normalizeCv(draft.content));output.update(draft.content.presentation||{},'pdf');output.update(draft.content.publicPresentation||{},'public');changed();showSaveConfirmation('Unsaved changes restored.');}}catch{}
  async function sharing(token){
-  publicLink=token?new URL('/cv/?ref='+token,config.publicOrigin).href:null;
+  publicLink=publicProfileLink(token,snapshot().display_name);
   const target=host.querySelector('[data-cv-sharing]');target.replaceChildren();host.querySelector('[data-cv-revoke]').hidden=!token;
   host.querySelector('[data-cv-share] > span:last-child').textContent=token?'Update public profile':'Publish profile';
   if(!token)return;
-  const url=new URL('/cv/',config.publicOrigin);url.searchParams.set('ref',token);
+  const url=new URL(publicLink);
   const link=document.createElement('a');link.href=url.href;link.textContent='Open public profile';link.target='_blank';link.rel='noopener';const image=document.createElement('img');image.alt='QR code for public profile';image.width=image.height=160;image.src=await QRCode.toDataURL(url.href,{margin:2});target.append(link,image);
  }
  async function publish(){const button=host.querySelector('[data-cv-share]');status.textContent='';if(!confirm('Publish this profile, including its contact information, header and selected photo, to anyone with the link?'))return false;button.disabled=true;try{if(!await save({notify:false}))return false;await checkOwner();const result=await client.rpc('control_center_publish_cv',{expected_revision:revision,publish:true});if(result.error)throw Error();await sharing(result.data);status.textContent='';button.dataset.publishState='published';showSaveConfirmation('Public profile updated.',host.querySelector('dialog[open]')||document.body);return true;}catch{status.textContent='Your profile link could not be published.';return false;}finally{button.disabled=false;}}
@@ -150,10 +156,17 @@ export async function mountCv({content,client,user,staff,e,icon,isCurrent}){
 }
 export async function mountPublicCv({root,client,token,e,icon}){
  root.className='control-center-app';root.innerHTML=loading;
- const result=await client.rpc('control_center_public_cv',{token});
+ const result=await client.rpc(token.length===16?'control_center_public_profile':'control_center_public_cv',token.length===16?{reference:token}:{token});
  if(result.error||!result.data){root.textContent='This profile is not available.';return;}
- const cv=normalizeCv(result.data);document.title=cv.display_name+' · Profile';
+ token=result.data.public_reference||token;const cv=normalizeCv(result.data);document.title=cv.display_name+' · Profile';
  applyCvProfileTheme(cv.publicPresentation);
- root.innerHTML=`<main class="control-center-cv-public">${toolbar(icon)}<div data-cv-content>${cvDocument(cv,e)}</div><p role="status" data-cv-status></p></main>`;const body=root.querySelector('[data-cv-content]'),tools=root.querySelector('.agreement-document-toolbar'),preview=root.querySelector('[data-cv-preview]');body.removeAttribute('data-cv-content');const profile=mountCvPublicProfile({host:body,cv,e,icon,toolbar:tools,documentUrl:file=>publicDocumentUrl(token,file)});profile.root.querySelector('[data-public-hero]').after(preview);const fontReady=applyCvPresentation(profile.root,{...(cv.publicPresentation||cv.presentation),textColor:undefined,backgroundColor:undefined});bindExports(root,()=>cv,async()=>{const p=normalizeCvPresentation(cv.presentation);return {...p,ring:percentageRingTokens(root),...(p.qr?{qrData:await QRCode.toDataURL(new URL('/cv/?ref='+encodeURIComponent(token),config.publicOrigin).href,{margin:2})}:{})};});const toggle=root.querySelector('[data-cv-pdf]'),change=toggle.onchange;toggle.onchange=async event=>{profile.options.panel.close();const surfaces=[profile.root.querySelector('[data-public-hero]'),profile.root.querySelector('.control-center-cv-public-cover')].filter(Boolean);for(const surface of surfaces)surface.hidden=toggle.checked;await change(event);for(const surface of surfaces)surface.hidden=toggle.checked;};for(const button of tools.querySelectorAll('button'))button.addEventListener('click',()=>profile.options.panel.close(),{capture:true});await fontReady;
+ if(cv.publicPresentation?.brandLogos?.favicon){const favicon=document.querySelector('link[rel=icon]')||document.createElement('link');favicon.rel='icon';favicon.type='image/png';favicon.href=cv.publicPresentation.brandLogos.favicon;if(!favicon.isConnected)document.head.append(favicon);}
+ root.innerHTML=`<main class="control-center-cv-public">${toolbar(icon)}<div data-cv-content>${cvDocument(cv,e)}</div><p role="status" data-cv-status></p></main>`;
+ const body=root.querySelector('[data-cv-content]'),tools=root.querySelector('.agreement-document-toolbar'),preview=root.querySelector('[data-cv-preview]');body.removeAttribute('data-cv-content');
+ const profile=mountCvPublicProfile({host:body,cv,e,icon,toolbar:tools,documentUrl:file=>publicDocumentUrl(token,file)});profile.root.querySelector('[data-public-hero]').after(preview);
+ const fontReady=applyCvPresentation(profile.root,{...(cv.publicPresentation||cv.presentation),textColor:undefined,backgroundColor:undefined});
+ bindExports(root,()=>cv,async()=>{const p=normalizeCvPresentation(cv.presentation);return {...p,ring:percentageRingTokens(root),...(p.qr?await prepareProfileQr(publicProfileLink(token,cv.display_name),p.qrColor):{})};});
+ const toggle=root.querySelector('[data-cv-pdf]'),change=toggle.onchange;toggle.onchange=async event=>{profile.options.panel.close();const surfaces=[profile.root.querySelector('[data-public-hero]'),profile.root.querySelector('.control-center-cv-public-cover')].filter(Boolean);for(const surface of surfaces)surface.hidden=toggle.checked;await change(event);for(const surface of surfaces)surface.hidden=toggle.checked;};
+ for(const button of tools.querySelectorAll('button'))button.addEventListener('click',()=>profile.options.panel.close(),{capture:true});await fontReady;
 }
 export {toolbar as profileToolbar,bindExports as bindProfileExports};

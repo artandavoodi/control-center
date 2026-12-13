@@ -7,6 +7,26 @@ import {percentageRingPath,percentageValue} from '../assets/js/layers/control-ce
 import {normalizeProfileUrl} from '../assets/js/layers/control-center/operations/shared/url-field.js';
 import {cvLogo} from '../assets/js/layers/control-center/operations/cv-logo.js';
 import {logoSearchResults,fetchLogoImage,searchLogoImages} from '../assets/js/layers/control-center/operations/cv-logo-search.js';
+import {logoAssets,selectedLogo} from '../assets/js/layers/control-center/operations/cv-logo.js';
+import {recognizeLanguage} from '../assets/js/layers/control-center/operations/profile-languages.js';
+import {publicProfileLink} from '../assets/js/layers/control-center/operations/profile-link.js';
+import {publicPersonalDetails,personalValues} from '../assets/js/layers/control-center/operations/profile-personal.js';
+import {prepareProfileQr} from '../assets/js/layers/control-center/operations/profile-qr.js';
+test('Personal details default to private and public links expose no account identifier',()=>{
+ assert.deepEqual(publicPersonalDetails({nationality:'HR',place_of_birth:'Zagreb'}),{});
+ assert.deepEqual(publicPersonalDetails({nationality:'HR',place_of_birth:'Zagreb',personal_visibility:{nationality:'public',place_of_birth:'recruiters'}}),{nationality:'HR'});
+ assert.equal(personalValues({nationality:'HR',visibility_nationality:'public'}).personal_visibility.nationality,'public');
+ const link=new URL(publicProfileLink('98000000-0000-0000-0000-000000000099','Alex Example'));assert.equal(link.pathname,'/profile/');assert.equal(link.searchParams.get('name'),'alex-example');assert.equal(link.searchParams.get('ref'),'9800000000000000');assert.equal(publicProfileLink('invalid'),null);
+});
+test('Language recognition accepts names and codes without assigning a national flag',()=>{
+ assert.equal(recognizeLanguage('English'),'en');assert.equal(recognizeLanguage('فارسی'),'fa');assert.equal(recognizeLanguage('hr'),'hr');assert.equal(recognizeLanguage('Custom language'),'');
+});
+test('Logo roles remain separate, bounded and selectable',()=>{
+ const icon='data:image/png;base64,AAAA',wordmark='data:image/png;base64,BBBB';assert.deepEqual(logoAssets({icon,wordmark,unknown:icon}),{icon,wordmark});assert.equal(selectedLogo({logos:{icon,wordmark}},'wordmark'),wordmark);assert.equal(selectedLogo({logo:icon}),icon);
+});
+test('PDF QR settings retain minimum print size and refuse unreadable colours',async()=>{
+ const result=await prepareProfileQr('https://example.test/profile/?ref=1234567890abcdef','#123456');assert.ok(result.qrModules.size>0);assert.equal(result.qrModules.data.length,result.qrModules.size**2);await assert.rejects(prepareProfileQr('https://example.test','#ffffff'),/darker/);const p=normalizeCvPresentation({qrSize:1,qrPlacement:'footer',metadataOpacity:0,entryGap:100});assert.equal(p.qrSize,72);assert.equal(p.qrPlacement,'footer');assert.equal(p.metadataOpacity,35);assert.equal(p.entryGap,48);
+});
 test('Logo search accepts only eligible Commons raster assets',()=>{
  const row=(url,license='pd')=>({title:'File:Example.png',imageinfo:[{thumburl:url,extmetadata:{License:{value:license}}}]});
  const url='https://thumb.wikimedia.org/wikipedia/commons/thumb/a/ab/Example.png?tracking=removed';

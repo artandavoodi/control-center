@@ -82,6 +82,9 @@ const publicEntry='assets/js/layers/control-center/operations/public-cv.dist.js'
 const publicHash=createHash('sha256').update(await readFile(publicEntry)).digest('hex').slice(0,16);
 const publicShell=(source,entry,themeEntry='assets/js/layers/control-center/operations/public-theme-init.js')=>source.replace(/src="[^"]*\/operations\/theme-init[^"/]*\.js"/,`src="/${themeEntry}"`).replace(/src="[^"]*\/operations\/dist[^"/]*\.js"/,`src="/${entry}"`).replaceAll('"./assets/','"/assets/').replace('<title>Control Center</title>','<title>Profile</title>').replace('Enable JavaScript to sign in to Control Center.','Enable JavaScript to view this CV.');
 await mkdir('cv',{recursive:true});
+await mkdir('profile',{recursive:true});
+await writeIfChanged('profile/index.html',Buffer.from(publicShell(await readFile('index.html','utf8'),publicEntry)));
+await output.write('profile/index.html',publicShell(shell,publicEntry.replace(/\.js$/,`-${publicHash}.js`),'assets/js/layers/control-center/operations/public-theme-init-'+createHash('sha256').update(await readFile('assets/js/layers/control-center/operations/public-theme-init.js')).digest('hex').slice(0,16)+'.js'));
 await writeIfChanged('cv/index.html',Buffer.from(publicShell(await readFile('index.html','utf8'),publicEntry)));
 await output.write('cv/index.html',publicShell(shell,publicEntry.replace(/\.js$/,`-${publicHash}.js`),'assets/js/layers/control-center/operations/public-theme-init-'+createHash('sha256').update(await readFile('assets/js/layers/control-center/operations/public-theme-init.js')).digest('hex').slice(0,16)+'.js'));
 await output.prune();
