@@ -1,6 +1,6 @@
 # Control Center Help
 
-Version 0.1.0 · Build 12e4ba266afd6a25
+Version 0.1.0 · Build b8dbf6672e09e969
 
 Generated from `assets/data/control-center/help.json`. Do not edit this document directly.
 
@@ -112,13 +112,13 @@ Internal job applications and delegated position changes remain separate workflo
 
 Published links use /profile/ with a readable name and a short public reference, separate from private account identifiers. Existing CV links still work. Authorized recruiters can find shared profiles by name or public reference within their workspace.
 
-Logo combines search, upload, role assignment and removal. Each asset has a preview, a unique role and a close control. Keep icon, symbol, wordmark and favicon assets together. Recognized language names and codes receive a language badge rather than a national flag; custom languages remain available.
+Logo combines search, upload, role assignment and removal. Each asset has a preview, a unique role and a close control. Use an entry’s More menu to move it up or down, show or hide it from published output, or use an uploaded logo in place of its company, institution or title. Hidden entries remain editable privately; files linked only to a hidden entry are not publicly accessible. Entries without logos do not reserve an empty logo column. Keep icon, symbol, wordmark and favicon assets together. Links use the same ordering and visibility menu as career entries. Recognized language names and codes receive a language badge rather than a national flag; custom languages remain available.
 
-Edit layout groups controls by header, logo, profile photo, name, title, biography, entries, links, navigation and PDF QR code. Public and PDF settings are independent. PDF section and divider spacing are adjustable. Links support icons, labels, both or open-link icons, with independent alignment. PDF text remains selectable, links remain clickable and QR modules are vector-based. QR colour must remain readable against its white quiet zone. Compact QR sizes start at 56 points; denser links can require more space. Add an editable QR caption below, to the left or to the right.
+Edit layout groups controls by header, logo, profile photo, name, title, biography, entries, links, navigation and PDF QR code. Public and PDF settings are independent. Section order changes the remaining public tabs or PDF sections without moving the fixed profile information; the two orders save independently. Spacing is grouped by section, with controls for before, after, between entries and within details. PDF section and divider defaults remain adjustable. Links support icons, labels, both or open-link icons with labels, independent alignment and horizontal or vertical direction. PDF text remains selectable, links remain clickable and QR modules are vector-based. QR colour must remain readable against its white quiet zone. Compact QR sizes start at 56 points; denser links can require more space. Add an editable QR caption below, to the left or to the right.
 
 PDF links can appear in the header after contact details or in the footer before the QR code. Their left, centre or right alignment is independent of the QR position. Each layout can use a saved branding logo in place of the written name: enable Use logo for name and choose its role. The account name remains unchanged; text is the fallback when the selected asset is unavailable.
 
-Certificates have Issued and Expires dates. No expiry clears a retained end date, including an older date that cannot be displayed in a native date field. Logo search retains each result’s source and licence information; the panel does not repeat the search-provider explanation.
+Certificates have Issued and Expires dates. Skills learned accepts removable tags and suggests existing skills. Tags reuse or create a Skills entry without duplicating an existing assessment. Skill options can show or hide certification sources. Removing a tag removes that association, not the skill record. No expiry clears a retained end date, including an older date that cannot be displayed in a native date field. Logo search retains each result’s source and licence information; the panel does not repeat the search-provider explanation.
 
 ### Manage account and appearance
 

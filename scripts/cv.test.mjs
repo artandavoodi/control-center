@@ -1,6 +1,6 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {normalizeCv,cvBlocks} from '../assets/js/layers/control-center/operations/cv-model.js';
+import {normalizeCv,cvBlocks,visibleCv} from '../assets/js/layers/control-center/operations/cv-model.js';
 import {csvRows,readCvExport,mergeCvImport} from '../assets/js/layers/control-center/operations/cv-import.js';
 import {zipSync,strToU8} from 'fflate';
 import {percentageRingPath,percentageValue} from '../assets/js/layers/control-center/operations/shared/percentage-ring.js';
@@ -89,6 +89,17 @@ test('PDF section rhythm and link presentation remain bounded per channel',()=>{
 test('Name logos are selected independently without replacing the stored identity',()=>{
  const image='data:image/png;base64,AAAA',cv=normalizeCv({first_name:'Profile',last_name:'Person',presentation:{useNameLogo:true,nameLogoRole:'wordmark',brandLogos:{wordmark:image}},publicPresentation:{useNameLogo:false}});
  assert.equal(profileNameLogo(cv.presentation),image);assert.equal(profileNameLogo(cv.publicPresentation),'');assert.equal(cv.display_name,'Profile Person');assert.equal(profileNameLogo(normalizeCvPresentation({useNameLogo:true,nameLogoRole:'favicon'})),'');
+});
+test('Entry visibility preserves private rows and visible order in output',()=>{
+ const cv=normalizeCv({experience:[{title:'First'},{title:'Private',visible:false},{title:'Last',name_as_logo:true,name_logo_target:'title',name_logo_role:'symbol'}]});
+ assert.equal(cv.experience.length,3);assert.deepEqual(visibleCv(cv).experience.map(row=>row.title),['First','Last']);assert.equal(visibleCv(cv).experience[1].name_logo_target,'title');assert(!JSON.stringify(cvBlocks(cv,[{id:'experience',label:'Experience'}])).includes('Private'));
+ const p=normalizeCvPresentation({linksStyle:'external-label',linksDirection:'vertical',sectionSpacing:{experience:{before:40,entry:999,details:8}}});assert.equal(p.linksStyle,'external-label');assert.equal(p.linksDirection,'vertical');assert.deepEqual(p.sectionSpacing.experience,{before:40,entry:64,details:8});
+});
+test('Certification tags reuse skills and retain sources without duplicating assessments',()=>{
+ const id='96000000-0000-0000-0000-000000000096',cv=normalizeCv({skills:[{title:'Project management',organization:'80%'}],certifications:[{id,title:'Qualification',learned_skills:['Project management','Design','design']}]});assert.equal(cv.skills.length,2);assert.equal(cv.skills[0].organization,'80%');assert.deepEqual(cv.skills[0].certification_sources,[id]);assert.deepEqual(cv.certifications[0].learned_skills,['Project management','design']);
+ const hidden=visibleCv({...cv,certifications:cv.certifications.map(row=>({...row,visible:false}))});assert(!JSON.stringify(cvBlocks(hidden,[{id:'skills',label:'Skills'}])).includes('Qualification'));
+ const p=normalizeCvPresentation({sectionOrder:['skills','skills','unknown','experience']});assert.deepEqual(p.sectionOrder.slice(0,2),['skills','experience']);assert(!p.sectionOrder.includes('links'));assert(normalizeCvPresentation({}, {channel:'public'}).sectionOrder.includes('links'));
+ const links=normalizeCv({website:'https://example.test/',links:[{platform:'website',label:'Hidden',url:'https://example.test/',visible:false}]});assert.equal(cvLinks(visibleCv(links)).length,0);
 });
 test('Portrait encoding stays within the saved-image limit instead of silently omitting the photo',()=>{
  const large='data:image/jpeg;base64,'+'A'.repeat(50000),small='data:image/jpeg;base64,AAAA',qualities=[];assert.equal(encodeCvPortrait({toDataURL:(_,quality)=>{qualities.push(quality);return quality>0.5?large:small;}}),small);assert.deepEqual(qualities,[0.85,0.7,0.5]);assert.throws(()=>encodeCvPortrait({toDataURL:()=>large}),/profile photo could not be prepared/);

@@ -1,0 +1,18 @@
+import config from '../../../../data/control-center/cv.json' with {type:'json'};
+
+export function certificationSkillNames(values){return [...new Map((Array.isArray(values)?values:[]).filter(value=>typeof value==='string').map(value=>value.trim().slice(0,100)).filter(Boolean).map(value=>[value.toLocaleLowerCase(),value])).values()].slice(0,50);}
+export function synchronizeCertificationSkills(value){
+ const certificates=Array.isArray(value.certifications)?value.certifications:[],skills=(Array.isArray(value.skills)?value.skills:typeof value.skills==='string'?value.skills.split(/[\n,]+/).filter(item=>item.trim()).map(title=>({title})):[]).map(row=>({...row,certification_sources:[]}));
+ for(const certificate of certificates){if(!certificate?.id)continue;for(const title of certificationSkillNames(certificate.learned_skills)){let skill=skills.find(row=>String(row.title||'').trim().toLocaleLowerCase()===title.toLocaleLowerCase());if(!skill){if(skills.length>=100)continue;skill={title,certification_sources:[]};skills.push(skill);}skill.certification_sources.push(certificate.id);}}
+ return {...value,skills};
+}
+export function certificationSources(cv,row){return row.show_sources===false?[]:(cv.certifications||[]).filter(certificate=>certificate.visible!==false&&(row.certification_sources||[]).includes(certificate.id)).map(certificate=>certificate.title||certificate.organization).filter(Boolean);}
+export function bindCertificationSkills({entry,value,changed,ensureSkill}){
+ const document=entry.ownerDocument,field=document.createElement('label'),caption=document.createElement('span'),tags=document.createElement('div'),input=document.createElement('input'),suggestions=document.createElement('datalist');
+ caption.dataset.cvLabel='';caption.textContent=config.certificationSkills.label;field.className='control-center-certification-skills';tags.className='control-center-action-row';input.type='text';input.maxLength=100;input.setAttribute('aria-label',config.certificationSkills.label);input.placeholder=config.certificationSkills.placeholder;suggestions.id='skill-suggestions-'+crypto.randomUUID();input.setAttribute('list',suggestions.id);field.append(caption,tags,input,suggestions);entry.querySelector('textarea').closest('label').after(field);
+ let values=certificationSkillNames(value.learned_skills);entry.readLearnedSkills=()=>values.slice();
+ const render=()=>{tags.replaceChildren();for(const name of values){const tag=document.createElement('span'),text=document.createElement('span'),remove=document.createElement('button');tag.className='control-center-skill-tag';text.textContent=name;remove.type='button';remove.className='global-close-button';remove.setAttribute('aria-label','Remove '+name);remove.onclick=()=>{values=values.filter(value=>value!==name);render();changed();};tag.append(text,remove);tags.append(tag);}window.NeuroartanCloseButtons?.initCloseButtonPrimitive(tags);};
+ const commit=()=>{const name=input.value.trim();if(!name)return;values=certificationSkillNames([...values,name]);input.value='';ensureSkill(name);render();changed();};
+ entry.replaceLearnedSkill=(previous,next)=>{values=certificationSkillNames(values.flatMap(name=>name.toLowerCase()===previous.toLowerCase()?(next?[next]:[]):[name]));render();};
+ input.addEventListener('keydown',event=>{if(event.key==='Enter'||event.key===','){event.preventDefault();commit();}});input.addEventListener('blur',commit);input.addEventListener('focus',()=>{suggestions.replaceChildren();for(const row of entry.closest('form').querySelectorAll('[data-cv-rows=skills] [data-cv-field=title]')){const option=document.createElement('option');option.value=row.value;if(option.value)suggestions.append(option);}});render();
+}

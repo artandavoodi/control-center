@@ -290,8 +290,8 @@ html[data-theme-effective=light] :is(img.control-center-operation-icon,.control-
 .control-center-unit-directory details + details { border-block-start:var(--border-width-hairline) solid var(--control-center-border); }
 .control-center-unit-directory summary { cursor:pointer; }
 .control-center-app select:not(.ui-dropdown) { appearance:none; block-size:var(--control-height-md); padding-inline-end:calc(var(--spacing-md) * 2 + var(--icon-size-sm)); }
-.control-center-app label:has(> select) { position:relative; }
-.control-center-app label:has(> select)::after { content:''; position:absolute; pointer-events:none; inset-inline-end:var(--spacing-md); inset-block-end:calc((var(--control-height-md) - var(--icon-size-sm)) / 2); inline-size:var(--icon-size-sm); block-size:var(--icon-size-sm); background:var(--text-color); mask:url('/registry/icons/public/assets/core/navigation/chevron/chevron-down.svg') center/contain no-repeat; }
+.control-center-app :is(label,.control-center-select-field):has(> select) { position:relative; }
+.control-center-app :is(label,.control-center-select-field):has(> select)::after { content:''; position:absolute; pointer-events:none; inset-inline-end:var(--spacing-md); inset-block-end:calc((var(--control-height-md) - var(--icon-size-sm)) / 2); inline-size:var(--icon-size-sm); block-size:var(--icon-size-sm); background:var(--text-color); mask:url('/registry/icons/public/assets/core/navigation/chevron/chevron-down.svg') center/contain no-repeat; }
 .control-center-app summary { list-style:none; display:flex; align-items:center; gap:var(--spacing-md); }
 .control-center-app summary::-webkit-details-marker { display:none; }
 .control-center-app summary:not(:has(> .agreement-disclosure-icon))::after { content:''; flex:none; inline-size:var(--icon-size-sm); block-size:var(--icon-size-sm); margin-inline-start:auto; background:var(--text-color); mask:url('/registry/icons/public/assets/core/navigation/chevron/chevron-down.svg') center/contain no-repeat; }

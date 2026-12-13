@@ -117178,9 +117178,18 @@
       "hasArtwork": true,
       "sha256": "5fff4a06f55a6fcce569751c3d63c348ba70fe9adefd57e7f518e0c0f83ca70a",
       "brands": [
+        "control-center",
         "neuroartan"
       ],
       "usage": [
+        {
+          "brand": "control-center",
+          "evidence": [
+            "assets/data/control-center/cv.json",
+            "assets/js/layers/control-center/operations/dist.js",
+            "assets/js/layers/control-center/operations/public-cv.dist.js"
+          ]
+        },
         {
           "brand": "neuroartan",
           "evidence": [
@@ -117263,9 +117272,18 @@
       "hasArtwork": true,
       "sha256": "00b82a883a3108dcd7ae7916bbc9a0d96fb04f364db4c8461c0ad54626becf31",
       "brands": [
+        "control-center",
         "neuroartan"
       ],
       "usage": [
+        {
+          "brand": "control-center",
+          "evidence": [
+            "assets/data/control-center/cv.json",
+            "assets/js/layers/control-center/operations/dist.js",
+            "assets/js/layers/control-center/operations/public-cv.dist.js"
+          ]
+        },
         {
           "brand": "neuroartan",
           "evidence": [

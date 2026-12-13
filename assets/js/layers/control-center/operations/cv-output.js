@@ -11,7 +11,7 @@ export function encodeCvPortrait(canvas){
 export function bindCvOutput({host,icon,e,accountId,publicUrl,photoReady,restore,initial,initialPublic,onChange,onEdit}){
  const key='control-center:cv-output:v2:'+accountId;let stored;
  try{stored=JSON.parse(localStorage.getItem(key));}catch{}
- let channel='public',preferences={pdf:normalizeCvPresentation(initial||stored?.pdf||stored),public:normalizeCvPresentation(initialPublic||stored?.public||{...initial,textColor:undefined,backgroundColor:undefined})};
+ let channel='public',preferences={pdf:normalizeCvPresentation(initial||stored?.pdf||stored),public:normalizeCvPresentation(initialPublic||stored?.public||{...initial,textColor:undefined,backgroundColor:undefined},{channel:'public'})};
  const anchor=document.createElement('span');host.querySelector('.agreement-document-toolbar').append(anchor);
  const options=bindRecordOptions({host,before:anchor,icon,title:'Profile options',triggerLabel:'More',actions:()=>[
   {label:'Show public profile',icon:config.optionIcons.public,run:()=>{const url=publicUrl();if(!url)throw Error('Publish your profile before opening the public page.');window.open(url,'_blank','noopener');}},
@@ -28,6 +28,7 @@ export function bindCvOutput({host,icon,e,accountId,publicUrl,photoReady,restore
   return result;
  };
  output.preferences=(target=channel)=>({...preferences[target]});output.channel=()=>channel;output.selectChannel=value=>{if(['public','pdf'].includes(value))channel=value;};output.allPreferences=()=>({pdf:{...preferences.pdf},public:{...preferences.public}});
- output.update=(value,target=channel)=>{preferences[target]=normalizeCvPresentation(value);const local=output.allPreferences();for(const item of Object.values(local))delete item.photoData;try{localStorage.setItem(key,JSON.stringify(local));}catch{}onChange?.();};
+ output.nameLogoAssets=()=>({...preferences.public.brandLogos,...preferences.pdf.brandLogos,...preferences[channel].brandLogos});
+ output.update=(value,target=channel)=>{preferences[target]=normalizeCvPresentation(value,{channel:target});const local=output.allPreferences();for(const item of Object.values(local))delete item.photoData;try{localStorage.setItem(key,JSON.stringify(local));}catch{}onChange?.();};
  return output;
 }

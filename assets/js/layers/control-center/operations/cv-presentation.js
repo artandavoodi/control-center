@@ -1,8 +1,12 @@
 import config from '../../../../data/control-center/cv.json' with {type:'json'};
+import {profileSectionOrder} from './cv-section-order.js';
 export const cvPresentationDefaults={photo:true,photoPosition:'left',photoShape:'square',qr:false,qrPlacement:'header',qrPosition:'right',namePosition:'left',biographyPosition:'left',biographyFont:'noto',nameScale:100,bodyScale:100,photoScale:100,separator:true,entrySeparators:true,nameFont:'noto',bodyFont:'noto',...Object.fromEntries([...config.publicLayout.selects,...config.publicLayout.effects,...config.entryLayout.selects,...config.entryLayout.effects].map(field=>[field.id,field.default]))};
-export function normalizeCvPresentation(value={}){
+export function normalizeCvPresentation(value={}, {channel='pdf'}={}){
  const result={...cvPresentationDefaults};if(!value||typeof value!=='object')return result;
+ result.sectionOrder=profileSectionOrder(value.sectionOrder,channel);
  for(const field of config.presentation.textFields)result[field.id]=typeof value[field.id]==='string'?value[field.id].trim().slice(0,field.maxLength):field.default;
+ if(channel==='public')for(const field of config.entryLayout.selects)if(field.publicDefault&&!field.options.some(option=>option.id===value[field.id]))result[field.id]=field.publicDefault;
+ if(value.sectionSpacing&&typeof value.sectionSpacing==='object'){result.sectionSpacing={};for(const section of config.sections){const settings=value.sectionSpacing[section.id];if(!settings||typeof settings!=='object')continue;result.sectionSpacing[section.id]=Object.fromEntries(config.sectionSpacingFields.filter(field=>Number.isFinite(settings[field.id])).map(field=>[field.id,Math.max(0,Math.min(config.sectionSpacingLimit,settings[field.id]))]));}}
  result.useNameLogo=value.useNameLogo===true;result.nameLogoRole=config.logoRoles.some(role=>role.id===value.nameLogoRole)?value.nameLogoRole:'wordmark';
  for(const field of ['photo','qr','separator','entrySeparators',...config.publicLayout.effects.map(field=>field.id),...config.entryLayout.effects.map(field=>field.id)])if(typeof value[field]==='boolean')result[field]=value[field];
  for(const field of [...config.publicLayout.selects,...config.entryLayout.selects])if(field.options.some(option=>option.id===value[field.id]))result[field.id]=value[field.id];
