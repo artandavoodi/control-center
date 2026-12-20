@@ -27,3 +27,23 @@ export async function sourceLogoData(file){
  if(!readLogoData(data))throw Error('This logo exceeds the profile size limit. Its original remains in your library.');
  return data;
 }
+export async function tintPngLogo(data,color,document=globalThis.document){
+ if(!/^#[0-9a-f]{6}$/i.test(color||''))return data;
+ const image=new document.defaultView.Image();image.src=data;await image.decode();
+ if(!image.naturalWidth||!image.naturalHeight||Math.max(image.naturalWidth,image.naturalHeight)>sources.logo.maxDimension)throw Error('The logo dimensions are not supported.');
+ const canvas=document.createElement('canvas');canvas.width=image.naturalWidth;canvas.height=image.naturalHeight;
+ const context=canvas.getContext('2d');context.drawImage(image,0,0);context.globalCompositeOperation='source-in';context.fillStyle=color;context.fillRect(0,0,canvas.width,canvas.height);
+ return canvas.toDataURL('image/png');
+}
+export async function paintedLogoSvg(source,color,document=globalThis.document){
+ const text=await logoSvg(source).text(),view=document.defaultView,svg=new view.DOMParser().parseFromString(text,'image/svg+xml').documentElement;
+ if(/^#[0-9a-f]{6}$/i.test(color||'')){
+  if(!svg.hasAttribute('fill'))svg.setAttribute('fill',color);svg.setAttribute('color',color);
+  for(const node of [svg,...svg.querySelectorAll('*')])for(const paint of ['fill','stroke','stop-color'])if(node.hasAttribute(paint)&&node.getAttribute(paint).toLowerCase()!=='none')node.setAttribute(paint,color);
+ }
+ return new view.XMLSerializer().serializeToString(svg);
+}
+export async function tintLogoData(data,color,document=globalThis.document){
+ if(!/^#[0-9a-f]{6}$/i.test(color||''))return data;
+ return data.startsWith('data:image/svg+xml;')?blobData(new Blob([await paintedLogoSvg(svgText(data),color,document)],{type:'image/svg+xml'})):tintPngLogo(data,color,document);
+}

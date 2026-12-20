@@ -15,12 +15,12 @@ Implemented and covered by focused browser/database checks:
 - Icon-role assets use square 24-72 px boxes with independent symbol, wordmark and favicon controls.
 - Entries independently retain full-date or month/year display. Public and PDF birth-detail projections preserve their own explicitly published privacy settings.
 - Intentional public links support tooltip or opacity-only interaction; side margins and footer spacing remain adjustable.
-- Supabase migrations 202612130013, 014, 020, 021 and 022 were applied atomically and their live validators checked. All 131 source checks and 65 database isolation suites passed before the final browser run.
+- Supabase migrations 202612130013, 014, 020, 021 and 022 were applied atomically and their live validators checked. All 134 source checks and 65 database isolation suites passed.
+- The clean integrated browser run passed 779 cases with five intentional platform-specific skips. After the branding-colour correction, 17 focused browser cases passed with three native-print inspection skips. SVG branding colours stay vector-based, PNG recolouring preserves dimensions and transparency, and public name artwork restores its original when the assigned colour is cleared.
 - The deployed public profile route returned HTTP 200 in an anonymous browser with no page errors; the workspace root still required sign-in and exposed no Operations navigation.
 
 Still awaiting final verification:
-- Full integrated browser validation, including Safari upload fixtures and PDF rendering cancellation.
-- Deployment of the latest asset-library and layout batch after integrated validation. The preceding print-font correction is already deployed.
+- Remote release validation and deployment of the latest asset-library, layout and colour-parity batch. The preceding print-font correction is already deployed; local integrated and focused checks are complete.
 
 These outstanding items must not be described as production-ready or complete.
 

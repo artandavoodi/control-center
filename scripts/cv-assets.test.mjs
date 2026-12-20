@@ -41,6 +41,20 @@ test('full profile PDF renders SVG name and entry logos without rasterization',a
  assert.equal(download.suggestedFilename(),'Vector-profile.pdf');
  const pdf=await PDFDocument.load(Buffer.concat(chunks));let forms=0,images=0;for(const [,object]of pdf.context.enumerateIndirectObjects())if(object instanceof PDFRawStream){if(object.dict.get(PDFName.of('Subtype'))===PDFName.of('Image'))images++;if(object.dict.get(PDFName.of('Subtype'))===PDFName.of('Form'))forms++;}assert.ok(forms>0);assert.equal(images,0);
 });
+test('assigned branding colour preserves vector paths and leaves reused entry artwork unchanged',async()=>{
+ const bytes=await page.evaluate(async svg=>{const a=window.assets,data=await a.sourceLogoData(new File([svg],'logo.svg',{type:'image/svg+xml'}));return Array.from(await a.cvPdf({display_name:'Tint test',presentation:{logoData:data,brandLogos:{wordmark:data},useNameLogo:true,nameLogoRole:'wordmark',logoColor:'#123456'},experience:[{title:'Designer',organization:'Company',logos:{icon:data}}]},[{id:'experience',label:'Experience'}]));},svg);
+ const pdf=await PDFDocument.load(Uint8Array.from(bytes));let images=0,streams='';for(const [,object]of pdf.context.enumerateIndirectObjects())if(object instanceof PDFRawStream){if(object.dict.get(PDFName.of('Subtype'))===PDFName.of('Image'))images++;streams+=new TextDecoder().decode(decodePDFRawStream(object).decode());}
+ assert.equal(images,0);assert.match(streams,/0\.070588\d* 0\.203921\d* 0\.337254\d* (?:scn|rg)/);assert.match(streams,/\/Sh\d+ scn/);
+});
+test('vector branding tint retains explicit no-fill artwork',async()=>{
+ const bytes=await page.evaluate(async()=>{const a=window.assets,source='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="#ff0000"><path d="M2 2L22 2L22 22Z"/></svg>',pdf=await a.PDFDocument.create(),data=await a.sourceLogoData(new File([source],'outline.svg',{type:'image/svg+xml'})),vector=await a.embedVectorLogo(pdf,data,'#123456');pdf.addPage([24,24]).drawPage(vector);return Array.from(await pdf.save());});
+ const pdf=await PDFDocument.load(Uint8Array.from(bytes));let forms='';for(const [,object]of pdf.context.enumerateIndirectObjects())if(object instanceof PDFRawStream&&object.dict.get(PDFName.of('Subtype'))===PDFName.of('Form'))forms+=new TextDecoder().decode(decodePDFRawStream(object).decode());
+ assert.match(forms,/\bS\b/);assert.doesNotMatch(forms,/\bf\*?\b/);
+});
+test('PNG tint keeps original dimensions and transparency without modifying its source',async()=>{
+ const result=await page.evaluate(async()=>{const canvas=document.createElement('canvas');canvas.width=48;canvas.height=16;canvas.getContext('2d').fillRect(4,4,8,8);const source=canvas.toDataURL(),tinted=await window.assets.tintPngLogo(source,'#123456'),image=new Image();image.src=tinted;await image.decode();canvas.getContext('2d').clearRect(0,0,48,16);canvas.getContext('2d').drawImage(image,0,0);return {width:image.naturalWidth,height:image.naturalHeight,paint:Array.from(canvas.getContext('2d').getImageData(5,5,1,1).data),transparent:canvas.getContext('2d').getImageData(0,0,1,1).data[3],sourceUnchanged:source!==tinted};});
+ assert.deepEqual(result,{width:48,height:16,paint:[18,52,86,255],transparent:0,sourceUnchanged:true});
+});
 test('private originals are retained once and reused without a second insert; foreign assets fail',async()=>{
  const result=await page.evaluate(async svg=>{
   const a=window.assets,rows=[],objects=new Map(),user={id:'96000000-0000-0000-0000-000000000091'},client={auth:{getUser:async()=>({data:{user}})},storage:{from:()=>({upload:async(path,file)=>{objects.set(path,file);return {};},download:async path=>({data:objects.get(path)})})}},context={client,user,isCurrent:()=>true,host:document.querySelector('.control-center-cv')};

@@ -15,6 +15,8 @@ import {profileNameLogo} from './cv-logo.js';
 import {bindSectionOrder} from './cv-section-order.js';
 import {dobDisplayField} from './cv-presentation-dates.js';
 import {applyProfileLayoutVariables} from './cv-presentation-layout.js';
+import {tintLogoData} from './cv-asset-codec.js';
+const logoPaints=new WeakMap();
 
 export function applyCvPresentation(node,value){
  applyProfileLayoutVariables(node,normalizeCvPresentation(value,{channel:'public'}));
@@ -23,7 +25,9 @@ export function applyCvPresentation(node,value){
  const preferences=normalizeCvPresentation(value);node.dataset.datePosition=preferences.datePosition;node.dataset.metadataPosition=preferences.metadataPosition;node.dataset.languageIcons=String(preferences.languageIcons);node.dataset.entrySeparators=String(preferences.entrySeparators);node.style.setProperty('--cv-entry-gap',preferences.entryGap+'px');node.style.setProperty('--cv-metadata-opacity',preferences.metadataOpacity/100);node.style.setProperty('--cv-qr-size',preferences.qrSize+'pt');node.style.setProperty('--cv-biography-alignment',preferences.biographyPosition);node.style.setProperty('--cv-biography-scale',preferences.biographyScale/100);node.style.setProperty('--cv-biography-font',cvFonts[preferences.biographyFont].family);node.dataset.qrPosition=preferences.qrPosition;
  const p=normalizeCvPresentation(value);node.style.setProperty('--cv-photo-scale',p.photoScale/100);node.style.setProperty('--cv-headline-scale',p.headlineScale/100);node.style.setProperty('--cv-photo-border-width',p.photoBorderWidth+'px');node.dataset.tabsAlignment=p.tabsAlignment;node.dataset.logoPosition=p.logoPosition||'center';node.dataset.tabsPosition=p.tabsPosition||'top';for(const field of config.publicLayout.effects)node.dataset[field.id]=String(p[field.id]);node.dataset.photoShape=p.photoShape;node.dataset.photoPosition=p.photoPosition;node.style.setProperty('--cv-name-alignment',p.namePosition);node.style.setProperty('--cv-name-scale',p.nameScale/100);node.style.setProperty('--cv-body-scale',p.bodyScale/100);node.style.setProperty('--cv-name-font',cvFonts[p.nameFont].family);node.style.setProperty('--cv-body-font',cvFonts[p.bodyFont].family);
  for(const {id:field,css:token}of config.presentation.colors)if(p[field])node.style.setProperty(token,p[field]);else node.style.removeProperty(token);
- node.dataset.cvSeparator=String(p.separator);return loadCvFonts([p.nameFont,p.bodyFont,p.biographyFont],node.ownerDocument);
+ const nameLogo=node.querySelector('.control-center-cv-public-name h1 > img'),source=profileNameLogo(p),paint={};
+ const painting=nameLogo&&source?(async()=>{logoPaints.set(nameLogo,paint);const data=await tintLogoData(source,p.logoColor,node.ownerDocument);if(nameLogo.isConnected&&logoPaints.get(nameLogo)===paint)nameLogo.src=data;})():Promise.resolve();
+ node.dataset.cvSeparator=String(p.separator);return Promise.all([loadCvFonts([p.nameFont,p.bodyFont,p.biographyFont],node.ownerDocument),painting]);
 }
 export function renderCvLayoutControls(host,{read,update,e,icon,channel=()=> 'pdf',nameLogoAssets=()=>({})}){
  const selects=[...config.presentation.alignments.map(field=>({...field,options:['left','center','right'].map(id=>({id,label:id[0].toUpperCase()+id.slice(1)})),...(field.id==='qrPosition'?{channels:['pdf']}:{})})),...config.publicLayout.selects.map(field=>({...field,channels:['public']})),...config.entryLayout.selects,

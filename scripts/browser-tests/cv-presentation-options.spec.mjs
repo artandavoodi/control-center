@@ -106,3 +106,10 @@ test('Icon role uses square 24px to 72px boxes for name, branding and employer i
   await publicFixture(page,{iconFixtures:true,iconLogoScale,useNameLogo:false,brandLogoRole:'icon'});const brand=page.locator('.control-center-cv-public-logo');await expect(brand).toHaveCSS('width',size+'px');await expect(brand).toHaveCSS('height',size+'px');
  }
 });
+test('Public name artwork follows the assigned logo colour and restores the original when cleared',async({page})=>{
+ const original='data:image/svg+xml;base64,'+Buffer.from('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path fill="#ff0000" d="M2 2H22V22H2Z"/></svg>').toString('base64');
+ let color='#123456';await page.route('https://hahtbepdrjkjluhespbs.supabase.co/**',route=>route.fulfill({json:{first_name:'Colour',last_name:'Profile',publicPresentation:{useNameLogo:true,nameLogoRole:'wordmark',brandLogos:{wordmark:original},...(color?{logoColor:color}:{})}}}));
+ await page.goto('/profile/?name=colour-profile&ref=9800000000000000');const logo=page.locator('.control-center-cv-public-name h1 > img');
+ await expect(logo).toBeVisible();await expect.poll(async()=>Buffer.from((await logo.getAttribute('src')).split(',')[1],'base64').toString('utf8')).toContain('#123456');
+ color='';await page.reload();await expect(logo).toHaveAttribute('src',original);
+});

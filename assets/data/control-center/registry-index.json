@@ -112852,7 +112852,8 @@
           "brand": "control-center",
           "evidence": [
             "assets/data/control-center/cv-preview.json",
-            "assets/js/layers/control-center/operations/dist.js"
+            "assets/js/layers/control-center/operations/dist.js",
+            "assets/js/layers/control-center/operations/public-cv.dist.js"
           ]
         },
         {
@@ -112920,7 +112921,8 @@
           "brand": "control-center",
           "evidence": [
             "assets/data/control-center/cv-preview.json",
-            "assets/js/layers/control-center/operations/dist.js"
+            "assets/js/layers/control-center/operations/dist.js",
+            "assets/js/layers/control-center/operations/public-cv.dist.js"
           ]
         },
         {
@@ -112954,7 +112956,8 @@
           "brand": "control-center",
           "evidence": [
             "assets/data/control-center/cv-preview.json",
-            "assets/js/layers/control-center/operations/dist.js"
+            "assets/js/layers/control-center/operations/dist.js",
+            "assets/js/layers/control-center/operations/public-cv.dist.js"
           ]
         },
         {
@@ -119060,7 +119063,8 @@
           "brand": "control-center",
           "evidence": [
             "assets/data/control-center/cv-preview.json",
-            "assets/js/layers/control-center/operations/dist.js"
+            "assets/js/layers/control-center/operations/dist.js",
+            "assets/js/layers/control-center/operations/public-cv.dist.js"
           ]
         },
         {

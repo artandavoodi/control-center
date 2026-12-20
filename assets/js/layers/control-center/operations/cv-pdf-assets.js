@@ -13,5 +13,5 @@ export async function cvPdfIcons(cv,options,document){
  for(const field of personalDetailItems(cv.pdf_personal_details??cv.personal_details,options))paths.add(field.icon);
  for(const link of cvLinks(cv))if(!link.logo)paths.add((config.socialLinks.find(field=>field.id===link.platform)||config.socialLinks[0]).icon);
  if(config.sections.some(section=>cv[section.id]?.some(row=>row.url)))paths.add(config.icons.external);
- const color=options.textColor||'#000000';return Object.fromEntries(await Promise.all([...paths].map(async path=>[path,await raster(path,color,document)])));
+ const color=options.iconsColor||options.textColor||'#000000';return Object.fromEntries(await Promise.all([...paths].map(async path=>[path,await raster(path,color,document)])));
 }

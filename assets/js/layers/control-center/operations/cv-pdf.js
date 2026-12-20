@@ -14,6 +14,7 @@ import {personalDetailItems} from './profile-personal.js';
 import {orderedProfileSections} from './cv-section-order.js';
 
 import {embedVectorLogo} from './cv-pdf-vector.js';
+import {tintPngLogo} from './cv-asset-codec.js';
 
 export async function cvPdf(cv,sections,output={}){
  cv=visibleCv(cv);
@@ -27,7 +28,7 @@ export async function cvPdf(cv,sections,output={}){
  const next=()=>{page=pdf.addPage([layout.width,layout.height]);if(p.backgroundColor)page.drawRectangle({x:0,y:0,width:layout.width,height:layout.height,color:color(p.backgroundColor)});y=layout.height-layout.margin;};
  const ensure=height=>{if(y-height<bottom)next();};
  next();
- const embedded=new Map(),image=async data=>{if(!data)return null;if(!embedded.has(data))embedded.set(data,data.startsWith('data:image/svg+xml;')?await embedVectorLogo(pdf,data):await pdf.embedPng(data));return embedded.get(data);};
+ const embedded=new Map(),image=async(data,tint)=>{if(!data)return null;const key=(tint||'')+data;if(!embedded.has(key))embedded.set(key,data.startsWith('data:image/svg+xml;')?await embedVectorLogo(pdf,data,tint):await pdf.embedPng(tint?await tintPngLogo(data,tint):data));return embedded.get(key);};
  const drawAsset=(asset,options)=>asset instanceof PDFEmbeddedPage?page.drawPage(asset,options):page.drawImage(asset,options);
  const logoHeight=(role,base)=>(role==='icon'?layout.iconLogoSize:base)*profileLogoScale(p,role);
  const logoDimensions=(asset,role,base=layout.iconSize*2,maximum=width/3)=>{const height=logoHeight(role,base),scale=Math.min(maximum/asset.width,height/asset.height,role==='icon'?height/asset.width:Infinity);return {width:asset.width*scale,height:asset.height*scale};};
@@ -62,11 +63,11 @@ export async function cvPdf(cv,sections,output={}){
  const qrWidth=qrLines.length?(qrBelow?Math.max(p.qrSize,qrTextWidth):p.qrSize+small+qrTextWidth):p.qrSize,qrHeight=qrLines.length?(qrBelow?p.qrSize+small+qrTextHeight:Math.max(p.qrSize,qrTextHeight)):p.qrSize;
  function drawQrGroup(x,top){const qrX=qrBelow?(qrWidth-p.qrSize)/2:p.qrCaptionPosition==='left'&&qrLines.length?qrTextWidth+small:0,qrY=qrBelow?0:(qrHeight-p.qrSize)/2;drawQr(x+qrX,top-qrY,p.qrSize);const labelX=qrBelow?(qrWidth-qrTextWidth)/2:p.qrCaptionPosition==='right'?p.qrSize+small:0,labelTop=qrBelow?p.qrSize+small:(qrHeight-qrTextHeight)/2;qrLines.forEach((line,index)=>draw(line,x+labelX,top-labelTop-font.heightAtSize(qrTypeSize,{descender:false})-index*qrTypeSize*layout.lineHeight,{size:qrTypeSize,opacity:quiet}));}
  if(output.photoData)media.push({image:await pdf.embedJpg(output.photoData),position:p.photoPosition,size:layout.mediaSize*p.photoScale/100,portrait:true});
- if(output.logoData&&output.logoData!==nameLogo)media.push({image:await image(output.logoData),position:'center',size:logoHeight(p.brandLogoRole,layout.mediaSize),brand:true});
+ if(output.logoData&&output.logoData!==nameLogo)media.push({image:await image(output.logoData,p.logoColor),position:'center',size:logoHeight(p.brandLogoRole,layout.mediaSize),brand:true});
  if(output.qrData&&p.qrPlacement!=='footer')media.push({...(output.qrModules?{qr:true}:{image:await image(output.qrData)}),position:p.qrPosition,size:qrHeight,width:qrWidth});
  for(const [index,item]of media.entries()){const size=item.size||layout.mediaSize,w=item.width||size,x=item.position==='right'?right-w:item.position==='center'?(layout.width-w)/2:left;if(index&&item.position===media[0].position)y-=Math.max(...media.map(item=>item.size||layout.mediaSize))+gap;if(item.qr){drawQrGroup(x,y);continue;}const scale=Math.min(size/item.image.width,size/item.image.height);if(item.portrait&&p.photoShape==='circle')page.pushOperators(pushGraphicsState(),...drawEllipsePath({x:x+size/2,y:y-size/2,xScale:size/2,yScale:size/2}).slice(1,-1),clip(),endPath());drawAsset(item.image,{x,y:y-size,width:item.image.width*scale,height:item.image.height*scale});if(item.portrait&&p.photoShape==='circle')page.pushOperators(popGraphicsState());if(item.portrait&&p.photoBorderWidth){const border={borderColor:p.separatorsColor?color(p.separatorsColor):textColor,borderWidth:p.photoBorderWidth*0.75};if(p.photoShape==='circle')page.drawCircle({x:x+size/2,y:y-size/2,size:size/2,...border});else page.drawRectangle({x,y:y-size,width:size,height:size,...border});}}
  if(media.length)y-=Math.max(...media.map(item=>item.size||layout.mediaSize))+ (media.some(item=>item.brand)?p.logoNameGap??p.identityGap:p.identityGap)+(nameLogo?0:nameFont.heightAtSize(20*p.nameScale/100,{descender:false}));
- if(nameLogo){const asset=await image(nameLogo),box=logoDimensions(asset,p.nameLogoRole,layout.nameLogoHeight*(p.nameLogoRole==='icon'?1:p.nameScale/100),width),w=box.width,h=box.height,x=p.namePosition==='right'?right-w:p.namePosition==='center'?(layout.width-w)/2:left;ensure(h+p.headlineGap+bodySize);drawAsset(asset,{x,y:y-h,width:w,height:h});y-=h+p.headlineGap+font.heightAtSize(bodySize*p.headlineScale/100,{descender:false});}
+ if(nameLogo){const asset=await image(nameLogo,p.logoColor),box=logoDimensions(asset,p.nameLogoRole,layout.nameLogoHeight*(p.nameLogoRole==='icon'?1:p.nameScale/100),width),w=box.width,h=box.height,x=p.namePosition==='right'?right-w:p.namePosition==='center'?(layout.width-w)/2:left;ensure(h+p.headlineGap+bodySize);drawAsset(asset,{x,y:y-h,width:w,height:h});y-=h+p.headlineGap+font.heightAtSize(bodySize*p.headlineScale/100,{descender:false});}
  else{paragraph(cv.display_name,{size:20*p.nameScale/100,type:nameFont,paint:p.nameColor?color(p.nameColor):textColor,align:p.namePosition});y+=20*p.nameScale/100*(layout.lineHeight-1)-p.headlineGap;}
  if(cv.headline)paragraph(cv.headline,{size:bodySize*p.headlineScale/100,align:p.namePosition});
  y-=small;
