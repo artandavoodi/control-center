@@ -10,7 +10,9 @@ const token=[{alg:'HS256'},{sub:id,role:'authenticated',exp:Math.floor(Date.now(
 const records='98000000-0000-0000-0001-000000000001',neuro='98000000-0000-0000-0001-000000000002';
 const department='98000000-0000-0000-0002-000000000001',office='98000000-0000-0000-0003-000000000001';
 async function backend(page,permissions,{owner=false,macOrigin=''}={}){
- const documents=[],vacancies=[],signatureAssets=[];let acknowledgments=false,cv=null,personal={};
+ const documents=[],vacancies=[],signatureAssets=[],cvFiles=[],cvObjects=new Map();let acknowledgments=false,cv=null,personal={};
+ // WebKit's intercepted request omits multipart bytes; retain a clone before transport.
+ await page.addInitScript(()=>{const original=window.fetch;window.__assetUploadBodies={};window.fetch=async function(input,options){const url=new URL(input instanceof Request?input.url:input,location.href),method=options?.method||(input instanceof Request?input.method:'GET');if(method.toUpperCase()==='POST'&&url.pathname.includes('/storage/v1/object/control-center-cv-files/')){const request=new Request(input,options);window.__assetUploadBodies[request.url]=Array.from(new Uint8Array(await request.clone().arrayBuffer()));return original.call(this,request);}return original.call(this,input,options);};});
  await page.route('**/assets/data/control-center/registry-index.json*',route=>route.fulfill({status:200,contentType:'application/json',body:JSON.stringify({brands:[{id:'store',label:'Artan Store'},{id:'studio',label:'Artanrecords Studio'}],tokens:[{id:'spacing-md',value:'1rem',source:'registry/tokens/manifests/runtime-tokens.json'}],icons:[{id:'core/actions/create/plus',path:'core/actions/create/plus.svg',source:'registry/icons/source/core/actions/create/plus.svg',hasArtwork:true,brands:['store'],usage:[{brand:'store',evidence:['web/catalog.json']}]}]})}));
  await page.route('https://hahtbepdrjkjluhespbs.supabase.co/**',async route=>{
   const path=new URL(route.request().url()).pathname;let body;
@@ -24,6 +26,21 @@ async function backend(page,permissions,{owner=false,macOrigin=''}={}){
   else if(path.endsWith('/control_center_workspaces'))body=[{id:records,name:'Artanrecords',workspace_key:'artanrecords'},...(owner?[{id:neuro,name:'Neuroartan',workspace_key:'neuroartan'}]:[])];
   else if(path.endsWith('/control_center_profiles')){if(route.request().method()==='GET')body=Object.keys(personal).length||macOrigin?[{...personal,private_mac_origin:macOrigin}]:[];else{const value=route.request().postDataJSON();macOrigin=value.private_mac_origin||macOrigin;personal={...personal,...value};if(cv&&('first_name'in value||'last_name'in value)){cv.content={...cv.content,...personal,display_name:[personal.first_name,personal.last_name].filter(Boolean).join(' ')};cv.revision++;}body={};}}
   else if(path.endsWith('/control_center_cvs'))body=cv?[cv]:[];
+  else if(path.endsWith('/control_center_cv_files')){
+   const request=route.request(),url=new URL(request.url()),method=request.method();
+   if(method==='POST'){const value=request.postDataJSON();expect(value.account_id||id).toBe(id);const row={...value,id:crypto.randomUUID(),account_id:id,description:'',revision:1,public_visible:false,created_at:new Date().toISOString()};cvFiles.push(row);body=request.headers().accept?.includes('vnd.pgrst.object')?row:[row];}
+   else if(method==='DELETE'){const target=url.searchParams.get('id')?.replace(/^eq\./,'');expect(url.searchParams.get('account_id')).toBe('eq.'+id);const index=cvFiles.findIndex(row=>row.id===target);if(index>=0)cvFiles.splice(index,1);body=[];}
+   else {expect(url.searchParams.get('account_id')).toBe('eq.'+id);const kind=url.searchParams.get('asset_kind');body=cvFiles.filter(row=>!kind||kind.startsWith('eq.')&&row.asset_kind===kind.slice(3)||kind==='in.(logos,icons)'&&['logos','icons'].includes(row.asset_kind));}
+  }
+  else if(path.includes('/storage/v1/object/control-center-cv-files')){
+   const request=route.request(),prefix='/storage/v1/object/control-center-cv-files',key=decodeURIComponent(path.slice(prefix.length+1));
+   if(request.method()==='POST'){
+    expect(key.startsWith(id+'/')).toBe(true);const row=cvFiles.find(row=>key===id+'/'+row.id);expect(row).toBeTruthy();const captured=await page.evaluate(url=>window.__assetUploadBodies[url]||[],request.url());let bytes=captured.length?Buffer.from(captured):request.postDataBuffer();const boundary=request.headers()['content-type']?.match(/boundary=(?:"([^"]+)"|([^;]+))/);
+    if(boundary){const part=bytes.toString('latin1').split('--'+(boundary[1]||boundary[2])).find(part=>part.includes('filename='));expect(part).toBeTruthy();bytes=Buffer.from(part.slice(part.indexOf('\r\n\r\n')+4,part.lastIndexOf('\r\n')),'latin1');}
+    expect(bytes.length).toBe(row.byte_size);cvObjects.set(key,{bytes,mime:row.mime_type});body={Key:'control-center-cv-files/'+key};
+   }else if(request.method()==='GET'){expect(key.startsWith(id+'/')).toBe(true);const object=cvObjects.get(key);expect(object).toBeTruthy();await route.fulfill({contentType:object.mime,body:object.bytes});return;}
+   else {for(const key of request.postDataJSON().prefixes||[]){expect(key.startsWith(id+'/')).toBe(true);cvObjects.delete(key);}body=[];}
+  }
   else if(path.endsWith('/profile-icon'))body=null;
   else if(path.endsWith('/control_center_save_cv')){const args=route.request().postDataJSON();personal={...personal,...Object.fromEntries(['first_name','last_name','phone','location'].map(field=>[field,args.value[field]||'']))};cv={content:args.value,revision:(cv?.revision||0)+1,share_token:cv?.share_token||null,internal_visible:cv?.internal_visible||false};body=cv.revision;}
   else if(path.endsWith('/control_center_set_profile_visibility')){cv.internal_visible=route.request().postDataJSON().visible;body=null;}
@@ -321,7 +338,7 @@ test('Readable public profile routes resolve anonymously with a short public ref
 });
 test('Logo roles keep two distinct assets and language fields recognize their code',async({page})=>{
  await openTestProfile(page);let saved;page.on('request',request=>{if(request.url().includes('/control_center_save_cv'))saved=request.postDataJSON().value;});
- const data=await page.evaluate(()=>{const canvas=document.createElement('canvas');canvas.width=canvas.height=32;const context=canvas.getContext('2d');context.fillStyle='#336699';context.fillRect(0,0,32,32);const icon=canvas.toDataURL().split(',')[1];context.fillStyle='#cc3300';context.fillRect(0,0,32,32);return {icon,wordmark:canvas.toDataURL().split(',')[1]};});
+ const data=await page.evaluate(()=>{const canvas=document.createElement('canvas');canvas.width=canvas.height=32;const context=canvas.getContext('2d');context.fillStyle='#336699';context.fillRect(4,4,24,24);const icon=canvas.toDataURL().split(',')[1];context.fillStyle='#cc3300';context.fillRect(4,4,24,24);return {icon,wordmark:canvas.toDataURL().split(',')[1]};});
  await page.getByRole('tab',{name:'Languages',exact:true}).click();await page.getByRole('button',{name:'Add language',exact:true}).click();await page.getByLabel('Language',{exact:true}).fill('English');await expect(page.locator('[data-cv-row]')).toHaveAttribute('data-cv-language','en');
  await page.getByRole('button',{name:'Logo',exact:true}).click();const panel=page.getByRole('dialog',{name:'Logo',exact:true});await expect(page.getByRole('button',{name:'Logo roles',exact:true})).toHaveCount(0);await expect(panel.getByRole('button',{name:'Add logo',exact:true})).toBeHidden();
  const opening=page.waitForEvent('filechooser');await panel.getByRole('button',{name:'Upload icon',exact:true}).click();await(await opening).setFiles({name:'icon.png',mimeType:'image/png',buffer:Buffer.from(data.icon,'base64')});await expect(panel.getByAltText('Icon',{exact:true})).toBeVisible();

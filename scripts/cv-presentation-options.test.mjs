@@ -1,0 +1,105 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {calendarAge,formatProfileDate,profileDateMarkup,projectBirthDetails,normalizeDatePrecision,normalizeDobDisplay} from '../assets/js/layers/control-center/operations/cv-presentation-dates.js';
+import {publicPersonalDetails,personalDetailItems,personalDetailsMarkup} from '../assets/js/layers/control-center/operations/profile-personal.js';
+import {normalizeCvPresentation} from '../assets/js/layers/control-center/operations/cv-presentation.js';
+import {profileLinkAttributes,profileLinkTooltipClass,profileLogoScale} from '../assets/js/layers/control-center/operations/cv-presentation-layout.js';
+import {entryOptions} from '../assets/js/layers/control-center/operations/cv-entry-options.js';
+import config from '../assets/data/control-center/cv.json' with {type:'json'};
+const e=value=>String(value).replaceAll('&','&amp;').replaceAll('"','&quot;').replaceAll('<','&lt;');
+
+test('Calendar age changes before/on/after birthday, including leap day',()=>{
+ for(const [today,expected]of [['2026-06-14',25],['2026-06-15',26],['2026-06-16',26]])assert.equal(calendarAge('2000-06-15',today),expected);
+ for(const [today,expected]of [['2024-02-28',23],['2024-02-29',24],['2024-03-01',24],['2025-02-28',24],['2025-03-01',25]])assert.equal(calendarAge('2000-02-29',today),expected);
+ assert.equal(calendarAge('2000-12-31','2026-01-01'),25);
+});
+test('Invalid and future birth dates fail closed',()=>{
+ for(const birth of ['2025-02-29','2000-02-30','2026-13-01','2026-12-14','1899-12-31','2000-1-01','invalid',null]){
+  assert.equal(calendarAge(birth,'2026-12-13'),null);assert.deepEqual(projectBirthDetails({date_of_birth:birth},'age','2026-12-13'),{});
+ }
+ assert.equal(calendarAge('2000-01-01',new Date('invalid')),null);
+});
+test('Birth projection removes raw DOB at each reduced precision',()=>{
+ const details={date_of_birth:'2000-06-15',nationality:'HR',private:'secret'};
+ for(const [mode,key,expected]of [['full-date','date_of_birth','2000-06-15'],['month-year','birth_month','2000-06'],['birth-year','birth_year','2000'],['age','birth_age',26]]){
+  const result=projectBirthDetails(details,mode,'2026-12-13');assert.deepEqual(result,{nationality:'HR',[key]:expected});
+ }
+ assert.deepEqual(projectBirthDetails({birth_age:26},'full-date'),{birth_age:26});
+ assert.deepEqual(projectBirthDetails({birth_year:'2000'},'full-date'),{birth_year:'2000'});
+ assert.deepEqual(projectBirthDetails({birth_month:'2000-06'},'birth-year'),{birth_year:'2000'});
+ assert.deepEqual(projectBirthDetails({birth_month:'2000-06'},'age'),{});
+ assert.deepEqual(projectBirthDetails({birth_year:'2000'},'age'),{});
+});
+test('Both age layouts omit all birth date precision in independently minimized DTOs',()=>{
+ const publicPresentation=normalizeCvPresentation({dobDisplay:'age'},{channel:'public'}),presentation=normalizeCvPresentation({dobDisplay:'age'});
+ const dto=publicPersonalDetails({date_of_birth:'2000-06-15',personal_visibility:{date_of_birth:'public'}},publicPresentation,'2026-12-13');
+ for(const preferences of [publicPresentation,presentation,normalizeCvPresentation({dobDisplay:'full-date'})]){
+  const projection=projectBirthDetails(dto,preferences.dobDisplay,'2026-12-13'),items=personalDetailItems(dto,preferences,'2026-12-13');
+  assert.deepEqual(projection,{birth_age:26});assert.equal(items[0].label,'Age');assert.equal(items[0].value,'26');assert.equal(items[0].artworkStatus,'pending');
+  const serialized=JSON.stringify({projection,items});assert.ok(!serialized.includes('2000'));assert.ok(!serialized.includes('2000-06'));assert.ok(!('date_of_birth' in projection));assert.ok(!('birth_month' in projection));assert.ok(!('birth_year' in projection));
+ }
+});
+test('Independent public and PDF DTOs preserve each explicitly consented format',()=>{
+ const profile={date_of_birth:'2000-06-15',personal_visibility:{date_of_birth:'public'}};
+ for(const [publicMode,pdfMode]of [['age','full-date'],['full-date','age']]){
+  const dto={personal_details:publicPersonalDetails(profile,{dobDisplay:publicMode},'2026-12-13'),pdf_personal_details:publicPersonalDetails(profile,{dobDisplay:pdfMode},'2026-12-13')};
+  for(const [key,mode]of [['personal_details',publicMode],['pdf_personal_details',pdfMode]])assert.deepEqual(dto[key],mode==='age'?{birth_age:26}:{date_of_birth:'2000-06-15'});
+ }
+ for(const personal_visibility of [{},{date_of_birth:'private'},{date_of_birth:'recruiters'}])for(const mode of ['age','full-date'])assert.deepEqual(publicPersonalDetails({...profile,personal_visibility},{dobDisplay:mode},'2026-12-13'),{});
+});
+test('Privacy defaults remain private; display modes do not grant consent',()=>{
+ for(const dobDisplay of ['full-date','month-year','birth-year','age']){
+  assert.deepEqual(publicPersonalDetails({date_of_birth:'2000-01-01'},{dobDisplay}),{});
+  assert.deepEqual(publicPersonalDetails({date_of_birth:'2000-01-01',personal_visibility:{date_of_birth:'recruiters'}},{dobDisplay}),{});
+ }
+ assert.deepEqual(publicPersonalDetails({date_of_birth:'2000-01-01',personal_visibility:{date_of_birth:'public'}},{dobDisplay:'age'},'2026-12-13'),{birth_age:26});
+});
+test('Entry dates preserve Present/year strings and month precision omits the day from markup',()=>{
+ assert.equal(formatProfileDate('2026-06-15','full-date'),'15 Jun 2026');
+ assert.equal(formatProfileDate('2026-06-15','month-year'),'Jun 2026');
+ assert.equal(formatProfileDate('2026-06','month-year'),'Jun 2026');
+ assert.equal(formatProfileDate('Present','month-year'),'Present');assert.equal(formatProfileDate('2026','month-year'),'2026');
+ assert.equal(profileDateMarkup('2026-06-15','month-year',e),'<time datetime="2026-06">Jun 2026</time>');
+ assert.equal(normalizeDatePrecision('age'),'full-date');assert.equal(normalizeDobDisplay('unknown'),'full-date');
+ assert.equal(entryOptions({dataset:{cvDatePrecision:'month-year'}}).date_precision,'month-year');
+});
+test('Personal details support minimized DTOs, with pending birthday artwork',()=>{
+ assert.equal(personalDetailItems({birth_age:26})[0].value,'26');
+ assert.equal(personalDetailItems({birth_year:'2000'})[0].value,'2000');
+ assert.equal(personalDetailItems({birth_month:'2000-06'})[0].value,'Jun 2000');
+ const html=personalDetailsMarkup({date_of_birth:'2000-06-15'},e,()=>{throw Error('Unrelated icon fallback');},{dobDisplay:'age'},'2026-12-13');
+ assert.match(html,/data-artwork-status="pending"/);assert.match(html,/aria-label="Age"/);assert.ok(!html.includes('2000-06-15'));
+});
+test('Link mode helper opts in explicitly without tooltip attributes in opacity mode',()=>{
+ assert.equal(profileLinkTooltipClass({}),'ui-hover-tooltip');
+ assert.equal(profileLinkTooltipClass({linkInteraction:'opacity'}),'');
+ assert.equal(profileLinkAttributes({linkInteraction:'opacity'},'secret tooltip',e),' data-profile-link-interaction="opacity"');
+ assert.match(profileLinkAttributes({},'<link>',e),/data-label="&lt;link>"/);
+ assert.equal(profileLogoScale({},'unregistered'),1);
+});
+test('Layout date schema normalizes all four modes and rejects invalid values',()=>{
+ for(const dobDisplay of ['full-date','month-year','birth-year','age'])assert.equal(normalizeCvPresentation({dobDisplay}).dobDisplay,dobDisplay);
+ assert.equal(normalizeCvPresentation({dobDisplay:'invalid'}).dobDisplay,'full-date');
+});
+test('Production icon scale permits 24px through 72px without widening other role bounds',()=>{
+ assert.equal(normalizeCvPresentation({iconLogoScale:50}).iconLogoScale,100);
+ assert.equal(normalizeCvPresentation({iconLogoScale:300}).iconLogoScale,300);
+ assert.equal(normalizeCvPresentation({iconLogoScale:301}).iconLogoScale,300);
+ assert.equal(profileLogoScale({iconLogoScale:300},'icon'),3);
+ for(const role of ['symbol','wordmark','favicon'])assert.equal(normalizeCvPresentation({[role+'LogoScale']:300})[role+'LogoScale'],200);
+});
+test('Config-owned scale bounds, token defaults and channel values remain independent',()=>{
+ const originalScales=config.presentation.scales,originalSelects=config.presentation.selects;
+ try{
+  config.presentation.scales=[...originalScales,...['icon','symbol','wordmark','favicon'].map(role=>({id:role+'LogoScale',min:50,max:200,default:100})),{id:'logoCompanyGap',min:0,max:64,default:16,defaultToken:'--spacing-md'}];
+  config.presentation.selects=[{id:'linkInteraction',default:'tooltip',options:[{id:'tooltip'},{id:'opacity'}]}];
+  for(const role of ['icon','symbol','wordmark','favicon']){
+   const key=role+'LogoScale';assert.equal(normalizeCvPresentation({[key]:0})[key],50);assert.equal(normalizeCvPresentation({[key]:999})[key],200);assert.equal(normalizeCvPresentation({[key]:NaN})[key],100);
+   assert.equal(profileLogoScale({[key]:150},role),1.5);
+  }
+  assert.ok(!('logoCompanyGap' in normalizeCvPresentation({})));
+  assert.equal(normalizeCvPresentation({logoCompanyGap:-1}).logoCompanyGap,0);assert.equal(normalizeCvPresentation({logoCompanyGap:65}).logoCompanyGap,64);
+  const pdf=normalizeCvPresentation({iconLogoScale:80,linkInteraction:'opacity'}),publicValue=normalizeCvPresentation({iconLogoScale:150},{channel:'public'});
+  assert.equal(pdf.iconLogoScale,80);assert.equal(publicValue.iconLogoScale,150);assert.equal(publicValue.linkInteraction,'tooltip');
+ }finally{config.presentation.scales=originalScales;if(originalSelects===undefined)delete config.presentation.selects;else config.presentation.selects=originalSelects;}
+});

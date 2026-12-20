@@ -1,6 +1,6 @@
 # Implementation Status
 
-## Professional Profile Delivery - 13 December 2026
+## Professional Profile Delivery - 20 December 2026
 
 Implemented and covered by focused browser/database checks:
 - Private save and explicit publication preserve independent public/PDF layouts.
@@ -8,16 +8,19 @@ Implemented and covered by focused browser/database checks:
 - Certification skill tags reuse Skills records with stable certification-source references.
 - Section order uses the canonical shared drag, touch and keyboard control; Profile remains first.
 - Logo rows share one role heading; additional rows are removable and Add logo waits for the first asset.
-- Printing renders the generated PDF before opening the print dialog. An actual four-page profile produced four populated print pages.
+- Printing renders the generated PDF before opening the print dialog. Fonts belong to the print document; a four-page profile was visually checked after correcting square-glyph output.
 - Tooltip edge alignment is separate from entrance motion.
+- SVG originals remain in the private asset library and embed as vector paths in downloaded PDFs. Existing PNG previews cannot reconstruct a lost SVG original. The browser print surface is rendered from the PDF, not a vector PDF export.
+- Library separates documents, photos, icons and logos. The shared chooser reuses retained originals and excludes empty registered artwork.
+- Icon-role assets use square 24-72 px boxes with independent symbol, wordmark and favicon controls.
+- Entries independently retain full-date or month/year display. Public and PDF birth-detail projections preserve their own explicitly published privacy settings.
+- Intentional public links support tooltip or opacity-only interaction; side margins and footer spacing remain adjustable.
+- Supabase migrations 202612130013, 014, 020, 021 and 022 were applied atomically and their live validators checked. All 131 source checks and 65 database isolation suites passed before the final browser run.
+- The deployed public profile route returned HTTP 200 in an anonymous browser with no page errors; the workspace root still required sign-in and exposed no Operations navigation.
 
-Not yet implemented or verified:
-- Preserve original SVG sources and embed vector artwork in PDF. Current profile logo persistence is PNG-based; existing vector originals cannot be reconstructed from these previews.
-- Private reusable asset library for documents, photos, icons and logos, with available registered-brand artwork and an Add from library action.
-- Independent icon/symbol/wordmark sizing controls.
-- Per-entry month/year date display and privacy-preserving birth-date/age presentation choices.
-- Optional opacity-only public link interactions, adjustable side margins and footer spacing.
-- Successful deployment and anonymous HTTP verification of the public profile route. The route exists in the publication artifact, but the live route returned 404 while browser validation blocked deployment.
+Still awaiting final verification:
+- Full integrated browser validation, including Safari upload fixtures and PDF rendering cancellation.
+- Deployment of the latest asset-library and layout batch after integrated validation. The preceding print-font correction is already deployed.
 
 These outstanding items must not be described as production-ready or complete.
 

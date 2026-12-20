@@ -114028,10 +114028,19 @@
       "hasArtwork": true,
       "sha256": "b6a608491b615022cd43b876800c94228b3d99342250e2e379ec7c1bad845a8b",
       "brands": [
+        "control-center",
         "neuroartan",
         "artan-live"
       ],
       "usage": [
+        {
+          "brand": "control-center",
+          "evidence": [
+            "assets/data/control-center/cv.json",
+            "assets/js/layers/control-center/operations/dist.js",
+            "assets/js/layers/control-center/operations/public-cv.dist.js"
+          ]
+        },
         {
           "brand": "neuroartan",
           "evidence": [
@@ -114072,9 +114081,9 @@
         {
           "brand": "control-center",
           "evidence": [
+            "assets/data/control-center/cv.json",
             "assets/data/control-center/operations.json",
-            "assets/js/layers/control-center/operations/dist.js",
-            "assets/js/layers/control-center/operations/public-cv.dist.js"
+            "assets/js/layers/control-center/operations/dist.js"
           ]
         },
         {
@@ -114245,7 +114254,7 @@
           "evidence": [
             "assets/data/control-center/cv.json",
             "assets/data/control-center/operations.json",
-            "assets/data/control-center/profile-personal.json"
+            "assets/js/layers/control-center/operations/account-menu.js"
           ]
         },
         {
@@ -126766,8 +126775,19 @@
       "category": "layers/website",
       "hasArtwork": false,
       "sha256": "5c9755e15b116cb92d3b00fdf231b6b5cd33cd320fe4576f7c1321c41545d0b1",
-      "brands": [],
-      "usage": []
+      "brands": [
+        "control-center"
+      ],
+      "usage": [
+        {
+          "brand": "control-center",
+          "evidence": [
+            "assets/data/control-center/profile-personal.json",
+            "assets/js/layers/control-center/operations/dist.js",
+            "assets/js/layers/control-center/operations/public-cv.dist.js"
+          ]
+        }
+      ]
     },
     {
       "id": "layers/website/model/overview/created",
@@ -134060,8 +134080,19 @@
       "category": "system/brand",
       "hasArtwork": false,
       "sha256": "e12059ce8e2de342f5d92213581641c5021c69effc241edc3eae4e30bf835c57",
-      "brands": [],
-      "usage": []
+      "brands": [
+        "control-center"
+      ],
+      "usage": [
+        {
+          "brand": "control-center",
+          "evidence": [
+            "assets/data/control-center/cv.json",
+            "assets/js/layers/control-center/operations/dist.js",
+            "assets/js/layers/control-center/operations/public-cv.dist.js"
+          ]
+        }
+      ]
     },
     {
       "id": "system/cv/certifications",
@@ -134662,10 +134693,19 @@
       "hasArtwork": true,
       "sha256": "0d16775379af33f8c9452d745f2ef79ad5c2ee7e1738a0334f68d78bc90a922f",
       "brands": [
+        "control-center",
         "neuroartan",
         "artan-live"
       ],
       "usage": [
+        {
+          "brand": "control-center",
+          "evidence": [
+            "assets/data/control-center/cv.json",
+            "assets/js/layers/control-center/operations/dist.js",
+            "assets/js/layers/control-center/operations/public-cv.dist.js"
+          ]
+        },
         {
           "brand": "neuroartan",
           "evidence": [

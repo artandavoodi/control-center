@@ -108,8 +108,8 @@ test('CV presentation permits only bounded document choices and embedded portrai
  const p=normalizeCvPresentation({nameFont:'url(https://example.com/font)',nameScale:999,bodyScale:0,backgroundColor:'red;display:none',photoData:'https://example.com/private-photo',permissions:['staff.manage']});assert.equal(p.nameFont,'noto');assert.equal(p.nameScale,150);assert.equal(p.bodyScale,75);assert(!('backgroundColor'in p));assert(!('photoData'in p));assert(!('permissions'in p));
  assert.equal(normalizeCv({presentation:{nameFont:'liberation',accentColor:'#008080'}}).presentation.accentColor,'#008080');
 });
-test('CV logos reject external tracking, SVG markup and unbounded image data',()=>{
- assert.equal(cvLogo('https://example.com/tracking.png'),'');assert.equal(cvLogo('data:image/svg+xml;base64,PHN2Zz4='),'');assert.equal(cvLogo('data:image/png;base64,'+'A'.repeat(12000)),'');
+test('CV logos reject external tracking, malformed SVG and data beyond the source codec limit',()=>{
+ assert.equal(cvLogo('https://example.com/tracking.png'),'');assert.equal(cvLogo('data:image/svg+xml;base64,PHN2Zz4='),'');assert.equal(cvLogo('data:image/png;base64,'+'A'.repeat(131072)),'');
  const image='data:image/png;base64,iVBORw0KGgo=';assert.equal(normalizeCv({skills:[{title:'Design',logo:image}]}).skills[0].logo,image);assert.equal(cvBlocks(normalizeCv({skills:[{title:'Design',organization:'50%',logo:image}]}),[{id:'skills',label:'Skills'}])[1].logo,image);
 });
 test('Percentage rings retain exact assessed values without inventing legacy grades',()=>{

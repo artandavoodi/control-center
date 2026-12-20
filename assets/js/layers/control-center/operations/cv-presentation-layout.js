@@ -1,0 +1,24 @@
+import config from '../../../../data/control-center/cv.json' with {type:'json'};
+
+export function profileLogoScale(presentation,role){
+ if(!config.logoRoles.some(item=>item.id===role))return 1;
+ const field=config.presentation.scales.find(item=>item.id===role+'LogoScale');
+ if(!field)return 1;
+ const value=Number.isFinite(presentation?.[field.id])?presentation[field.id]:field.default;
+ return Math.min(field.max,Math.max(field.min,value))/100;
+}
+export function applyProfileLayoutVariables(node,presentation){
+ for(const field of config.presentation.scales){
+  if(!field.css)continue;
+  if(!Number.isFinite(presentation[field.id])){node.style.removeProperty(field.css);continue;}
+  node.style.setProperty(field.css,field.measurement==='distance'?presentation[field.id]+'px':presentation[field.id]/100);
+ }
+ node.dataset.linkInteraction=presentation.linkInteraction||'tooltip';
+}
+
+// Renderers call this only for intentional profile, document, and career anchors.
+// Generic buttons and unrelated links must not participate in this preference.
+export function profileLinkAttributes(presentation,tooltip,e){
+ return presentation?.linkInteraction==='opacity'?' data-profile-link-interaction="opacity"':` data-profile-link-interaction="tooltip" data-label="${e(tooltip)}" data-tooltip-position="top"`;
+}
+export function profileLinkTooltipClass(presentation){return presentation?.linkInteraction==='opacity'?'':'ui-hover-tooltip';}

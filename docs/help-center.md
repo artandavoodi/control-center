@@ -1,6 +1,6 @@
 # Control Center Help
 
-Version 0.1.0 · Build c7c8b868e597ad21
+Version 0.1.0 · Build 9e7c83cdf1b303a6
 
 Generated from `assets/data/control-center/help.json`. Do not edit this document directly.
 
@@ -119,6 +119,18 @@ Edit layout groups controls by header, logo, profile photo, name, title, biograp
 PDF links can appear in the header after contact details or in the footer before the QR code. Their left, centre or right alignment is independent of the QR position. Each layout can use a saved branding logo in place of the written name: enable Use logo for name and choose its role. The account name remains unchanged; text is the fallback when the selected asset is unavailable.
 
 Certificates have Issued and Expires dates. Skills learned accepts removable tags and suggests existing skills. Tags reuse or create a Skills entry without duplicating an existing assessment. Skill options can show or hide certification sources. Removing a tag removes that association, not the skill record. No expiry clears a retained end date, including an older date that cannot be displayed in a native date field. Logo search retains each result’s source and licence information; the panel does not repeat the search-provider explanation.
+
+### Reuse profile artwork and library files
+
+Keep original artwork privately and reuse it across your profile.
+
+Library separates Documents, Photos, Icons and Logos. Logo uploads retain their original file privately. Choose Add from library in Logo to reuse artwork without uploading it again. Available registered artwork comes from the shared icon system; empty artwork slots are not offered.
+
+Transparent SVG and PNG artwork can be assigned to icon, symbol, wordmark or favicon roles. Downloaded PDFs preserve supported SVG paths as vectors; PNG remains a raster image. An older PNG preview cannot recreate its original SVG. Icons start at 24 pixels and can scale to 72 pixels independently of other logo roles.
+
+Print opens the generated PDF through the shared print renderer after all pages are ready. Download PDF retains selectable text, clickable links and embedded SVG vectors; browser printing renders those PDF pages.
+
+Date precision is chosen per experience, education or certificate entry. Personal details remain private unless their My account visibility permits sharing. Public profile and PDF birth-date display choices are independent: choosing Age for the public page does not hide a more precise date explicitly selected for the public PDF. Publishing applies those choices to the shared snapshot.
 
 ### Manage account and appearance
 

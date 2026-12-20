@@ -27,6 +27,7 @@
     "qrModuleDots": 4,
     "qrCaptionWidth": 120,
     "iconSize": 12,
+    "iconLogoSize": 18,
     "gap": 12,
     "smallGap": 6,
     "rowGap": 14,
@@ -118,7 +119,7 @@
     "searchAction": "Search images"
   },
   "logoRoles":[{"id":"icon","label":"Icon"},{"id":"symbol","label":"Symbol"},{"id":"wordmark","label":"Wordmark"},{"id":"favicon","label":"Favicon"}],
-  "layoutGroups":[{"id":"photo","label":"Profile photo","fields":["photo","photoPosition","photoShape","photoScale","photoBorderWidth"]},{"id":"name","label":"Name","fields":["useNameLogo","nameLogoRole","nameFont","namePosition","nameScale","identityGap"]},{"id":"title","label":"Professional title","fields":["headlineScale","headlineGap"]},{"id":"biography","label":"Biography","fields":["biographyFont","biographyPosition","biographyScale"]},{"id":"body","label":"Body text","fields":["bodyFont","bodyScale"]},{"id":"entries","label":"Entries","fields":["entryLogoRole","datePosition","metadataPosition","metadataOpacity","entryGap","languageIcons","entrySeparators","separator","sectionGap","separatorGap"]},{"id":"links","label":"Links","fields":["linksPlacement","linksPosition","linksStyle","linksDirection"]},{"id":"navigation","label":"Navigation","fields":["tabsPosition","tabsAlignment"]},{"id":"qr","label":"PDF QR code","fields":["qr","qrPlacement","qrPosition","qrSize","qrCaptionVisible","qrCaption","qrCaptionPosition","qrCaptionScale"]}],
+  "layoutGroups":[{"id":"personal","label":"Personal details","fields":["dobDisplay"]},{"id":"logoSizes","label":"Logo sizes","fields":["iconLogoScale","symbolLogoScale","wordmarkLogoScale","faviconLogoScale"]},{"id":"pageSpacing","label":"Page spacing","fields":["publicSideMargin","footerGap","bottomSpacing"]},{"id":"photo","label":"Profile photo","fields":["photo","photoPosition","photoShape","photoScale","photoBorderWidth"]},{"id":"name","label":"Name","fields":["useNameLogo","nameLogoRole","nameFont","namePosition","nameScale","identityGap","logoNameGap"]},{"id":"title","label":"Professional title","fields":["headlineScale","headlineGap"]},{"id":"biography","label":"Biography","fields":["biographyFont","biographyPosition","biographyScale"]},{"id":"body","label":"Body text","fields":["bodyFont","bodyScale"]},{"id":"entries","label":"Entries","fields":["entryLogoRole","logoCompanyGap","datePosition","metadataPosition","metadataOpacity","entryGap","languageIcons","entrySeparators","separator","sectionGap","separatorGap"]},{"id":"links","label":"Links","fields":["linksPlacement","linksPosition","linksStyle","linksDirection","linkInteraction"]},{"id":"navigation","label":"Navigation","fields":["tabsPosition","tabsAlignment"]},{"id":"qr","label":"PDF QR code","fields":["qr","qrPlacement","qrPosition","qrSize","qrCaptionVisible","qrCaption","qrCaptionPosition","qrCaptionScale"]}],
   "languageCodes":["ar","az","be","bg","bn","bs","ca","cs","cy","da","de","el","en","eo","es","et","eu","fa","fi","fil","fr","ga","gl","gu","he","hi","hr","hu","hy","id","is","it","ja","ka","kk","km","kn","ko","ku","la","lt","lv","mk","ml","mn","mr","ms","mt","ne","nl","no","pa","pl","ps","pt","ro","ru","si","sk","sl","sq","sr","sv","sw","ta","te","th","tr","uk","ur","uz","vi","zh","zu"],
   "entryLayout":{"selects":[{"id":"datePosition","label":"Date position","default":"right","options":[{"id":"left","label":"Left"},{"id":"right","label":"Right"}]},{"id":"metadataPosition","label":"Location position","default":"right","options":[{"id":"left","label":"Left"},{"id":"right","label":"Right"}]},{"id":"entryLogoRole","label":"Entry logo style","default":"icon","options":[{"id":"icon","label":"Icon"},{"id":"symbol","label":"Symbol"},{"id":"wordmark","label":"Wordmark"},{"id":"favicon","label":"Favicon"}]},{"id":"linksPosition","label":"Links alignment","default":"left","options":[{"id":"left","label":"Left"},{"id":"center","label":"Centre"},{"id":"right","label":"Right"}]},{"id":"linksStyle","label":"Links display","default":"icon","options":[{"id":"icon","label":"Icons with link tooltip"},{"id":"icon-label","label":"Icons and labels"},{"id":"label","label":"Labels with link tooltip"},{"id":"external","label":"Open-link icons with tooltip"},{"id":"external-label","label":"Open-link icon and label"}]},{"id":"linksPlacement","label":"Links placement","default":"header","channels":["pdf"],"options":[{"id":"header","label":"Header, after contact details"},{"id":"footer","label":"Footer, before QR code"}]},{"id":"qrCaptionPosition","label":"QR caption position","default":"bottom","channels":["pdf"],"options":[{"id":"left","label":"Left"},{"id":"bottom","label":"Below"},{"id":"right","label":"Right"}]},{"id":"linksDirection","label":"Links direction","default":"horizontal","publicDefault":"vertical","options":[{"id":"horizontal","label":"Horizontal"},{"id":"vertical","label":"Vertical"}]}],"effects":[{"id":"languageIcons","label":"Language badges","default":true},{"id":"qrCaptionVisible","label":"QR caption","default":true,"channels":["pdf"]}]},
   "publicLayout": {
@@ -212,6 +213,8 @@
   "linksLabel": "Links",
   "sectionsLabel": "Profile sections",
   "library": {
+    "brandAssets":[{"id":"neuroartan-symbol","label":"Neuroartan symbol","path":"core/identity/brand/neuroartan/logo-plain.svg","available":true},{"id":"neuroartan-wordmark","label":"Neuroartan wordmark","path":"core/identity/brand/neuroartan/logo-typo.svg","available":true},{"id":"linkedin","label":"LinkedIn","path":"system/social/linkedin.svg","available":true},{"id":"github","label":"GitHub","path":"system/social/github.svg","available":true},{"id":"brand-wordmark-pending","label":"Brand wordmark (awaiting artwork)","path":"system/brand/wordmark.svg","available":false}],
+    "assetSections":[{"id":"documents","label":"Documents"},{"id":"photos","label":"Photos"},{"id":"icons","label":"Icons"},{"id":"logos","label":"Logos"}],
     "label": "Library",
     "icon": "core/navigation/library/library.svg",
     "refreshIcon": "core/actions/refresh/refresh.svg",
@@ -265,6 +268,7 @@
     }
   },
   "presentation": {
+    "selects":[{"id":"linkInteraction","label":"Link interaction","default":"tooltip","channels":["public"],"options":[{"id":"tooltip","label":"Tooltip"},{"id":"opacity","label":"Muted, full opacity on hover"}]}],
     "textFields":[{"id":"qrCaption","label":"QR caption text","maxLength":100,"default":"Scan to view profile","channels":["pdf"]}],
     "fonts": [
       {
@@ -404,6 +408,15 @@
       }
     ],
     "scales": [
+      {"id":"iconLogoScale","label":"Icon size","min":100,"max":300,"step":5,"default":100,"css":"--cv-icon-logo-scale"},
+      {"id":"symbolLogoScale","label":"Symbol size","min":50,"max":200,"step":5,"default":100,"css":"--cv-symbol-logo-scale"},
+      {"id":"wordmarkLogoScale","label":"Wordmark size","min":50,"max":200,"step":5,"default":100,"css":"--cv-wordmark-logo-scale"},
+      {"id":"faviconLogoScale","label":"Favicon size","min":50,"max":200,"step":5,"default":100,"css":"--cv-favicon-logo-scale"},
+      {"id":"logoNameGap","label":"Logo and name spacing","min":0,"max":64,"step":2,"default":0,"defaultToken":"--spacing-lg","measurement":"distance","unit":"pt","css":"--cv-logo-name-gap"},
+      {"id":"logoCompanyGap","label":"Logo and company spacing","min":0,"max":64,"step":2,"default":0,"defaultToken":"--spacing-md","measurement":"distance","unit":"pt","css":"--cv-logo-company-gap"},
+      {"id":"publicSideMargin","label":"Side margins","min":0,"max":32,"step":2,"default":0,"defaultToken":"--spacing-xl","measurement":"distance","unit":"px","channels":["public"],"css":"--cv-public-side-margin"},
+      {"id":"footerGap","label":"Footer spacing","min":0,"max":64,"step":2,"default":0,"defaultToken":"--spacing-lg","measurement":"distance","unit":"pt","css":"--cv-footer-gap"},
+      {"id":"bottomSpacing","label":"Bottom spacing","min":0,"max":160,"step":2,"default":0,"defaultToken":"--spacing-xl","measurement":"distance","unit":"pt","css":"--cv-bottom-spacing"},
       {"id":"identityGap","label":"Photo and name spacing","min":12,"max":48,"step":2,"default":24,"unit":"pt","base":100,"channels":["pdf"]},
       {"id":"headlineGap","label":"Name and title spacing","min":4,"max":24,"step":2,"default":8,"unit":"pt","base":100,"channels":["pdf"]},
       {"id":"biographyScale","label":"Biography font size","unit":"pt","base":10},

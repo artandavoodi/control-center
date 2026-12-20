@@ -3,6 +3,7 @@ import sources from '../../../../data/control-center/cv-preview.json' with {type
 import {exportLogo} from './shared/logo-asset.js';
 import {openProfileMediaEditor,registerProfileMediaEditorTarget} from './shared/profile-media-editor.js';
 import {bindCvLogoSource} from './cv-logo.js';
+import {sourceLogoData} from './cv-asset-codec.js';
 
 export function bindCvBranding(host,{read,update,icon,channel,e}){
  const logoChoosers=new WeakMap();
@@ -28,14 +29,15 @@ export function bindCvBranding(host,{read,update,icon,channel,e}){
  async function processImage(file,target){const logoRole=section.dataset.logoEditingRole||read(target).brandLogoRole||'wordmark';section.dataset.cvLogoPending='true';button.disabled=true;logoChoosers.get(section)?.setBusy(true);status.textContent='';let url;
   try{
    if(file.size>sources.logo.maxBytes)throw Error('Choose a file up to 2 MB.');let blob=file;
-   if(id==='logoData')blob=(await exportLogo(file,sources.logo)).display;else if(!['image/png','image/jpeg','image/webp'].includes(file.type))throw Error('Choose a PNG, JPEG or WebP image.');
+   if(id==='logoData')blob=(await exportLogo(file,sources.logo)).source;else if(!['image/png','image/jpeg','image/webp'].includes(file.type))throw Error('Choose a PNG, JPEG or WebP image.');
    url=URL.createObjectURL(blob);const image=new Image();image.src=url;await image.decode();
    if(Math.max(image.naturalWidth,image.naturalHeight)>sources.logo.maxDimension)throw Error('Use an image no larger than 8192 pixels per side.');let data='';
-   for(const width of config.branding.find(field=>field.id===id).outputWidths){const scale=Math.min(1,width/image.naturalWidth),canvas=document.createElement('canvas');canvas.width=Math.max(1,Math.round(image.naturalWidth*scale));canvas.height=Math.max(1,Math.round(image.naturalHeight*scale));canvas.getContext('2d').drawImage(image,0,0,canvas.width,canvas.height);data=canvas.toDataURL(config.branding.find(field=>field.id===id).format,0.8);if(data.length<=50000)break;}
-   if(data.length>50000)throw Error('This image is too detailed. Choose a simpler image.');const value={...read(target),[id]:data};
+   if(id==='logoData')data=await sourceLogoData(file);
+   else for(const width of config.branding.find(field=>field.id===id).outputWidths){const scale=Math.min(1,width/image.naturalWidth),canvas=document.createElement('canvas');canvas.width=Math.max(1,Math.round(image.naturalWidth*scale));canvas.height=Math.max(1,Math.round(image.naturalHeight*scale));canvas.getContext('2d').drawImage(image,0,0,canvas.width,canvas.height);data=canvas.toDataURL(config.branding.find(field=>field.id===id).format,0.8);if(data.length<=50000)break;}
+   if(id!=='logoData'&&data.length>50000)throw Error('This image is too detailed. Choose a simpler image.');const value={...read(target),[id]:data};
    if(id==='logoData'){const previousRole=read(target).brandLogoRole||'wordmark';value.brandLogos={...(!value.brandLogos&&read(target).logoData?{[previousRole]:read(target).logoData}:{}),...value.brandLogos,[logoRole]:data};value.brandLogoRole=read(target).logoData?previousRole:logoRole;}
    update(value,target);fill();
   }catch(error){status.textContent=error.message;logoChoosers.get(section)?.setError(error.message);throw error;}finally{if(url)URL.revokeObjectURL(url);button.disabled=false;delete section.dataset.cvLogoPending;input.value='';logoChoosers.get(section)?.setBusy(false);}}
- input.onchange=async()=>{const file=input.files?.[0];if(file)try{await processImage(file,channel());}catch{}};}
+ if(id!=='logoData')input.onchange=async()=>{const file=input.files?.[0];if(file)try{await processImage(file,channel());}catch{}};}
  fill();return fill;
 }

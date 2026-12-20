@@ -1,12 +1,13 @@
 import config from '../../../../data/control-center/cv.json' with {type:'json'};
 import {showSaveConfirmation} from './shared/toast.js';
 import {monochromeIcon} from './assets.js';
+import {profileLinkAttributes,profileLinkTooltipClass} from './cv-presentation-layout.js';
 
 const uuid=/^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i;
 export function profileDocuments(value){return (Array.isArray(value)?value:[]).slice(0,config.documents.limit).flatMap(item=>{const id=typeof item==='string'?item:item?.id;return uuid.test(id||'')?[{id,name:typeof item?.name==='string'?item.name.slice(0,200):''}]:[];}).filter((item,index,all)=>all.findIndex(row=>row.id===item.id)===index);}
 export function profileDocumentIds(value){return profileDocuments(value).map(item=>item.id);}
 export function publicDocumentUrl(reference,file){if(!uuid.test(reference||'')||!uuid.test(file?.id||''))return '';const url=new URL(config.documents.endpoint);url.searchParams.set('ref',reference);url.searchParams.set('file',file.id);return url.href;}
-export function documentLinksMarkup(files,e,icon,url){const links=profileDocuments(files).filter(file=>file.name).map(file=>{const href=url?.(file);return `<${href?'a':'span'} class="control-center-profile-document-link ui-icon-button ui-hover-tooltip" aria-label="${e(file.name)}" data-label="${e(file.name)}" data-tooltip-position="top" data-tooltip-align="end"${href?` href="${e(href)}" target="_blank" rel="noopener noreferrer"`:' tabindex="0"'}>${icon(config.icons.document)}</${href?'a':'span'}>`;}).join('');return links?'<div class="control-center-profile-documents">'+links+'</div>':'';}
+export function documentLinksMarkup(files,e,icon,url,presentation){const links=profileDocuments(files).filter(file=>file.name).map(file=>{const href=url?.(file),preferences=href?presentation:undefined;return `<${href?'a':'span'} class="control-center-profile-document-link ui-icon-button ${profileLinkTooltipClass(preferences)}" aria-label="${e(file.name)}"${profileLinkAttributes(preferences,file.name,e)} data-tooltip-align="end"${href?` href="${e(href)}" target="_blank" rel="noopener noreferrer"`:' tabindex="0"'}>${icon(config.icons.document)}</${href?'a':'span'}>`;}).join('');return links?'<div class="control-center-profile-documents">'+links+'</div>':'';}
 
 export function bindProfileDocuments({host,client,user,initial,changed,e,icon,isCurrent}){
  const cache=new Map(),bindings=new Map();let loading;

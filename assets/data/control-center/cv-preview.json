@@ -1,6 +1,6 @@
 {
   "source": "artandavoodi/artanrecords-studio",
-  "revision": "dc7cef77e5370a00acb91652324ea551065dfdd1",
+  "revision": "b2b7ee5393177a51345d305d6a971235ed6bcbdf",
   "views": [
     {
       "id": "desktop",
@@ -58,7 +58,7 @@
     },
     "assets/js/layers/control-center/operations/shared/logo-asset.js": {
       "source": "app/logo-asset.js",
-      "sha256": "8296f88758b52159af51f8634c7d70faf3d6d476273d374b8a14ac595f0f16b9"
+      "sha256": "cc5601dd31bbfbedde7542a01ac04f724f7f4d43561a59c0689b502e3596019a"
     }
   },
   "sha256": "e4f4e4471a5a488cf4b98a49dc156351faa2bfb52234f0d45a1f1f4ef2490749"
