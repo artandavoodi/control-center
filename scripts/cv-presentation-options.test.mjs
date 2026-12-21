@@ -81,8 +81,9 @@ test('Layout date schema normalizes all four modes and rejects invalid values',(
  for(const dobDisplay of ['full-date','month-year','birth-year','age'])assert.equal(normalizeCvPresentation({dobDisplay}).dobDisplay,dobDisplay);
  assert.equal(normalizeCvPresentation({dobDisplay:'invalid'}).dobDisplay,'full-date');
 });
-test('Production icon scale permits 24px through 72px without widening other role bounds',()=>{
- assert.equal(normalizeCvPresentation({iconLogoScale:50}).iconLogoScale,100);
+test('Production icon scale permits 12px through 72px without widening other role bounds',()=>{
+ assert.equal(normalizeCvPresentation({iconLogoScale:0}).iconLogoScale,50);
+ assert.equal(normalizeCvPresentation({iconLogoScale:50}).iconLogoScale,50);
  assert.equal(normalizeCvPresentation({iconLogoScale:300}).iconLogoScale,300);
  assert.equal(normalizeCvPresentation({iconLogoScale:301}).iconLogoScale,300);
  assert.equal(profileLogoScale({iconLogoScale:300},'icon'),3);

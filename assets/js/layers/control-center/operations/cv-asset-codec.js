@@ -15,15 +15,16 @@ export function readLogoData(value){
 }
 export function blobData(blob){return new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(reader.result);reader.onerror=()=>reject(Error('The asset could not be read.'));reader.readAsDataURL(blob);});}
 export function svgText(data){return new TextDecoder('utf-8',{fatal:true}).decode(Uint8Array.from(atob(data.split(',')[1]),character=>character.charCodeAt(0)));}
-export async function safeLogoFile(file){
+export async function safeLogoFile(file,{existing=false}={}){
  if(!file?.size||file.size>2097152)throw Error('Choose a PNG or SVG up to 2 MB.');
- if(file.type==='image/svg+xml'){logoSvg(await file.text());return (await exportLogo(file,sources.logo)).source;}
+ if(file.type==='image/svg+xml'){const source=logoSvg(await file.text());if(!existing)return (await exportLogo(file,sources.logo)).source;return source;}
  const bytes=new Uint8Array(await file.slice(0,8).arrayBuffer());
  if(file.type!=='image/png'||![137,80,78,71,13,10,26,10].every((n,i)=>bytes[i]===n))throw Error('Choose a PNG or SVG logo.');
+ if(existing){const url=URL.createObjectURL(file);try{const image=new Image();image.src=url;await image.decode();if(!image.naturalWidth||!image.naturalHeight||Math.max(image.naturalWidth,image.naturalHeight)>sources.logo.maxDimension)throw Error('The saved logo dimensions are not supported.');return file;}finally{URL.revokeObjectURL(url);}}
  return (await exportLogo(file,sources.logo)).source;
 }
-export async function sourceLogoData(file){
- const source=await safeLogoFile(file),data=await blobData(source);
+export async function sourceLogoData(file,options){
+ const source=await safeLogoFile(file,options),data=await blobData(source);
  if(!readLogoData(data))throw Error('This logo exceeds the profile size limit. Its original remains in your library.');
  return data;
 }

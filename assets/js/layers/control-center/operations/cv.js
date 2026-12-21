@@ -21,6 +21,7 @@ import {cvDocument} from './cv-document.js';
 import {mountCvPublicProfile} from './cv-public-profile.js';
 import {applyCvProfileTheme} from './cv-theme.js';
 import {bindCvLibrary} from './cv-library.js';
+import {assetLibraryContext,synchronizeProfileAssets,retainPhotoAsset} from './cv-asset-library.js';
 import {bindCvLinks} from './cv-links.js';
 import {showSaveConfirmation} from './shared/toast.js';
 import {profileAddAction} from './cv-actions.js';
@@ -53,10 +54,11 @@ function bindExports(host,cv,output=async()=>({}),beforeExport=async()=>{}){
  return ()=>{if(url){URL.revokeObjectURL(url);url=null;}};
 }
 export async function mountCv({content,client,user,staff,e,icon,isCurrent}){
- const [saved,identity]=await Promise.all([client.from('control_center_cvs').select('content,revision,share_token,published_at,internal_visible').eq('account_id',user.id).maybeSingle(),client.from('control_center_profiles').select('first_name,last_name,phone,location,date_of_birth,nationality,place_of_birth,personal_visibility').eq('account_id',user.id).maybeSingle()]);
+ const [saved,identity]=await Promise.all([client.from('control_center_cvs').select('content,published_content,revision,share_token,published_at,internal_visible').eq('account_id',user.id).maybeSingle(),client.from('control_center_profiles').select('first_name,last_name,phone,location,date_of_birth,nationality,place_of_birth,personal_visibility').eq('account_id',user.id).maybeSingle()]);
  if(!isCurrent())return;
  if(saved.error||identity.error){content.innerHTML='<p role="status">Your profile could not be loaded. Please try again.</p>';return;}
  const profile=identity.data||{},cv=normalizeCv({...saved.data?.content,...Object.fromEntries(['first_name','last_name','phone','location'].filter(field=>typeof profile[field]==='string').map(field=>[field,profile[field]]))});
+ let publishedAssets=saved.data?.published_content||null;
  let revision=saved.data?.revision||0,dirty=false,busy=null,baseline=null,saveTimer;const draftKey='control-center:profile-draft:'+user.id;
  const legacyName=saved.data?.content?.display_name,reviewName=legacyName&&!saved.data?.content?.first_name&&legacyName!==cv.display_name;
  content.innerHTML=`<section class="control-center-cv control-center-profile">${toolbar(icon,true)}<div data-cv-content>
@@ -75,7 +77,8 @@ export async function mountCv({content,client,user,staff,e,icon,isCurrent}){
  const parts=[...form.querySelectorAll('[data-cv-part]')],items=[{id:'personal',label:config.personalLabel},...config.sections.map(({id,label})=>({id,label})),{id:'links',label:config.linksLabel},{id:'library',label:config.library.label},{id:'graphics',label:'Graphics'},{id:'sharing',label:config.sharingLabel}].map(item=>({...item,icon:item.id==='library'?config.library.icon:config.sectionIcons[item.id]}));
  const sections=mountWorkspaceTabs({host:form.querySelector('[data-cv-section-nav]'),id:'cv-section',label:config.sectionsLabel,items,selected:readView('cv-section','personal'),e,icon,onSelect:id=>{writeView('cv-section',id);if(id==='graphics')refreshGraphics();if(id==='library')refreshLibrary();}});
  for(const part of parts)form.querySelector(`[data-workspace-panel="${part.dataset.cvPart}"]`).append(part);
- refreshLibrary=bindCvLibrary({host:form.querySelector('[data-cv-library]'),client,user,e,icon,isCurrent});if(readView('cv-section','personal')==='library')refreshLibrary();
+ let synchronizeLibrary=async()=>{};
+ refreshLibrary=bindCvLibrary({host:form.querySelector('[data-cv-library]'),client,user,e,icon,isCurrent,synchronize:()=>synchronizeLibrary()});
  const linksEditor=bindCvLinks({host:form.querySelector('[data-cv-links]'),cv,e,icon,changed,status});
  const documents=bindProfileDocuments({host,client,user,initial:cv,changed,e,icon,isCurrent});
  const photoReady=bindProfilePhoto({content:host,client,user,isCurrent,status,readOnly:true});
@@ -147,16 +150,29 @@ export async function mountCv({content,client,user,staff,e,icon,isCurrent}){
  const graphics=host.querySelector('[data-cv-graphics]');
  graphics.innerHTML=`<label><span class="sr-only">Graphics format</span><select data-graphics-format aria-label="Graphics format">${config.layoutTabs.map(item=>`<option value="${item.id}">${e(item.label)}</option>`).join('')}</select></label><div data-graphics-controls></div>`;const graphicFormat=graphics.querySelector('[data-graphics-format]');graphicFormat.value=output.channel();const showGraphics=()=>{const id=graphicFormat.value;output.selectChannel(id);refreshGraphics=renderCvLayoutControls(graphics.querySelector('[data-graphics-controls]'),{read:()=>output.preferences(id),update:value=>output.update(value,id),e,icon,channel:()=>id,nameLogoAssets:output.nameLogoAssets});};graphicFormat.onchange=showGraphics;showGraphics();
  bindExports(host,pdfSnapshot,()=>output({channel:'pdf'}));try{baseline=fingerprint();}catch{}
+ synchronizeLibrary=async()=>{
+  const context=assetLibraryContext(host),layouts=output.allPreferences();let retainedPortrait=false;
+  await photoReady;if(!isCurrent())return;const image=host.querySelector('[data-profile-photo]');
+  if(image&&!image.hidden&&image.naturalWidth&&!/^https:\/\/[^/]+\.googleusercontent\.com\//.test(image.src)){
+   const photo=await client.storage.from('control-center-photos').download(user.id+'/photo');if(photo.error)throw Error('Your account photo could not be retained. Try Refresh.');
+   await retainPhotoAsset(context,new File([photo.data],'Profile photo.'+(photo.data.type==='image/png'?'png':photo.data.type==='image/webp'?'webp':'jpeg'),{type:photo.data.type}));retainedPortrait=true;
+  }
+  await synchronizeProfileAssets(context,{...snapshot(),presentation:layouts.pdf,publicPresentation:layouts.public},{portrait:!retainedPortrait});
+ };
+ const libraryContext=assetLibraryContext(host);libraryContext.readProfile=()=>({...snapshot(),presentation:output.preferences('pdf'),publicPresentation:output.preferences('public')});
+ libraryContext.readProfiles=()=>[libraryContext.readProfile(),cv,publishedAssets];
+ libraryContext.readAccountPhoto=async()=>{await photoReady;const image=host.querySelector('[data-profile-photo]');if(!image||image.hidden||!image.naturalWidth||/^https:\/\/[^/]+\.googleusercontent\.com\//.test(image.src))return null;const original=await client.storage.from('control-center-photos').download(user.id+'/photo');if(original.error)throw Error('Your current photo could not be checked. Try Refresh.');return original.data;};
+ if(readView('cv-section','personal')==='library')refreshLibrary();
  try{const draft=JSON.parse(sessionStorage.getItem(draftKey));if(draft?.revision===revision&&Date.now()-draft.at<86400000&&draft.content){fill(normalizeCv(draft.content));output.update(draft.content.presentation||{},'pdf');output.update(draft.content.publicPresentation||{},'public');changed();showSaveConfirmation('Unsaved changes restored.');}}catch{}
  async function sharing(token){
   publicLink=publicProfileLink(token,snapshot().display_name);
   const target=host.querySelector('[data-cv-sharing]');target.replaceChildren();host.querySelector('[data-cv-revoke]').hidden=!token;
   host.querySelector('[data-cv-share] > span:last-child').textContent=token?'Update public profile':'Publish profile';
-  if(!token)return;
+  if(!token){publishedAssets=null;return;}
   const url=new URL(publicLink);
   const link=document.createElement('a');link.href=url.href;link.textContent='Open public profile';link.target='_blank';link.rel='noopener';const image=document.createElement('img');image.alt='QR code for public profile';image.width=image.height=160;image.src=await QRCode.toDataURL(url.href,{margin:2});target.append(link,image);
  }
- async function publish(){const button=host.querySelector('[data-cv-share]');status.textContent='';if(!confirm('Publish this profile, including its contact information, header and selected photo, to anyone with the link?'))return false;button.disabled=true;try{if(!await save({notify:false}))return false;await checkOwner();const result=await client.rpc('control_center_publish_cv',{expected_revision:revision,publish:true});if(result.error)throw Error();await sharing(result.data);status.textContent='';button.dataset.publishState='published';showSaveConfirmation('Public profile updated.',host.querySelector('dialog[open]')||document.body);return true;}catch{status.textContent='Your profile link could not be published.';return false;}finally{button.disabled=false;}}
+ async function publish(){const button=host.querySelector('[data-cv-share]');status.textContent='';if(!confirm('Publish this profile, including its contact information, header and selected photo, to anyone with the link?'))return false;button.disabled=true;try{if(!await save({notify:false}))return false;await checkOwner();const result=await client.rpc('control_center_publish_cv',{expected_revision:revision,publish:true});if(result.error)throw Error();await sharing(result.data);publishedAssets=structuredClone(cv);status.textContent='';button.dataset.publishState='published';showSaveConfirmation('Public profile updated.',host.querySelector('dialog[open]')||document.body);return true;}catch{status.textContent='Your profile link could not be published.';return false;}finally{button.disabled=false;}}
  host.querySelector('[data-cv-share]').onclick=publish;
  const internal=host.querySelector('[data-profile-internal]');let internallyShared=Boolean(saved.data?.internal_visible);internal.checked=internallyShared;internal.onchange=async()=>{const visible=internal.checked;internal.disabled=true;try{if(visible&&!await save())throw Error('Save your profile before sharing it internally.');await checkOwner();const result=await client.rpc('control_center_set_profile_visibility',{visible,expected_revision:revision});if(result.error)throw Error('Sharing was not updated. Try again.');internallyShared=visible;status.textContent='';}catch(error){internal.checked=internallyShared;status.textContent=error.message;}finally{internal.disabled=false;}};
  host.querySelector('[data-cv-revoke]').onclick=async()=>{try{await checkOwner();const result=await client.rpc('control_center_publish_cv',{expected_revision:revision,publish:false});if(result.error)throw result.error;await sharing(null);status.textContent='Public link removed.';}catch{status.textContent='The link could not be unpublished.';}};

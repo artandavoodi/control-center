@@ -1,0 +1,152 @@
+import {test,expect} from '@playwright/test';
+import {build} from 'esbuild';
+import {readFile} from 'node:fs/promises';
+import {fileURLToPath} from 'node:url';
+
+let source,tokens;
+const sections=['experience','education','certifications','skills'];
+test.beforeAll(async()=>{
+ tokens=await readFile(new URL('../../registry/tokens/manifests/tokens.css',import.meta.url),'utf8');
+ const result=await build({stdin:{resolveDir:fileURLToPath(new URL('../../',import.meta.url)),contents:`
+  import config from './assets/data/control-center/cv.json';
+  import {normalizeCv} from './assets/js/layers/control-center/operations/cv-model.js';
+  import {mountCvPublicProfile} from './assets/js/layers/control-center/operations/cv-public-profile.js';
+  import {bindCvEntryOptions,entryOptions} from './assets/js/layers/control-center/operations/cv-entry-options.js';
+  import {cvPdf} from './assets/js/layers/control-center/operations/cv-pdf.js';
+  import {percentageRingTokens} from './assets/js/layers/control-center/operations/shared/percentage-ring.js';
+  import {getDocument,GlobalWorkerOptions,OPS} from 'pdfjs-dist/legacy/build/pdf.mjs';
+  import worker from 'pdfjs-dist/legacy/build/pdf.worker.mjs';
+  const escape=value=>String(value??'').replaceAll('&','&amp;').replaceAll('"','&quot;').replaceAll('<','&lt;');
+  let workerUrl;
+  window.mountEntryTarget=(section,role,target,display)=>{
+   const canvas=document.createElement('canvas');canvas.width=canvas.height=32;canvas.getContext('2d').fillRect(0,0,32,32);const logo=canvas.toDataURL();
+   const title='Target '+section,organization=section==='skills'?'75%':'Target Organization';
+   const cv=normalizeCv({first_name:'Target',last_name:'Fixture',[section]:[{title,organization,...(display?{entry_display:display}:{}),logos:{[role]:logo},name_as_logo:true,name_logo_role:role,name_logo_target:target}],
+    presentation:{photo:false,entryLogoRole:'icon',logoCompanyGap:8},publicPresentation:{photo:false,entryLogoRole:'icon',logoCompanyGap:16}});
+   document.body.dataset.cvPublic='true';document.body.innerHTML='<div class="control-center-app"><main class="control-center-cv-public"><div id="target-profile"></div></main></div>';
+   mountCvPublicProfile({host:document.getElementById('target-profile'),cv,e:escape,chrome:false,icon:()=>'<svg></svg>'});window.targetCv=cv;window.targetSection=config.sections.find(row=>row.id===section);return {title,organization};
+  };
+  window.mountEntryMenu=(section,role='icon')=>{
+   const entry=document.createElement('article');entry.innerHTML='<button class="global-close-button">Remove</button><div class="control-center-cv-logo"></div>';document.body.replaceChildren(entry);
+   const app=document.createElement('div');app.className='control-center-app';app.append(entry);document.body.replaceChildren(app);
+   bindCvEntryOptions({entry,value:{name_as_logo:true,name_logo_role:role,name_logo_target:'title'},section:config.sections.find(row=>row.id===section),changed:()=>{window.savedEntryTarget=entryOptions(entry);},icon:()=>'<svg></svg>'});
+  };
+  window.inspectTargetPdf=async()=>{
+   if(!workerUrl){workerUrl=URL.createObjectURL(new Blob([worker],{type:'text/javascript'}));GlobalWorkerOptions.workerSrc=workerUrl;}
+   const bytes=await cvPdf(window.targetCv,[window.targetSection],{ring:percentageRingTokens(document.getElementById('target-profile'))}),task=getDocument({data:bytes,isEvalSupported:false});
+   try{
+    const pdf=await task.promise,result={texts:[],images:[]};
+    const multiply=(a,b)=>[a[0]*b[0]+a[2]*b[1],a[1]*b[0]+a[3]*b[1],a[0]*b[2]+a[2]*b[3],a[1]*b[2]+a[3]*b[3],a[0]*b[4]+a[2]*b[5]+a[4],a[1]*b[4]+a[3]*b[5]+a[5]];
+    for(let pageNumber=1;pageNumber<=pdf.numPages;pageNumber++){
+     const page=await pdf.getPage(pageNumber),content=await page.getTextContent(),ops=await page.getOperatorList();
+     result.texts.push(...content.items.map(item=>{const style=content.styles[item.fontName]||{};return {text:item.str,x:item.transform[4],y:item.transform[5],height:item.height,centerY:item.transform[5]+item.height*((style.ascent??1)+(style.descent??0))/2,page:pageNumber};}));
+     let matrix=[1,0,0,1,0,0];const stack=[];
+     for(let i=0;i<ops.fnArray.length;i++){
+      const op=ops.fnArray[i],args=ops.argsArray[i];
+      if(op===OPS.save)stack.push(matrix.slice());else if(op===OPS.restore)matrix=stack.pop()||[1,0,0,1,0,0];else if(op===OPS.transform)matrix=multiply(matrix,args);
+      else if(op===OPS.paintImageXObject||op===OPS.paintInlineImageXObject){const x=[matrix[4],matrix[0]+matrix[4],matrix[2]+matrix[4],matrix[0]+matrix[2]+matrix[4]],y=[matrix[5],matrix[1]+matrix[5],matrix[3]+matrix[5],matrix[1]+matrix[3]+matrix[5]];result.images.push({left:Math.min(...x),right:Math.max(...x),bottom:Math.min(...y),top:Math.max(...y),page:pageNumber});}
+     }
+    }
+    return result;
+   }finally{await task.destroy();}
+  };
+ `},bundle:true,write:false,platform:'browser',format:'iife',loader:{'.ttf':'binary','.css':'text'},logLevel:'silent',plugins:[{name:'pdf-worker-text',setup(build){build.onLoad({filter:/pdf\.worker\.mjs$/},async args=>({contents:await readFile(args.path,'utf8'),loader:'text'}));}}]});source=result.outputFiles[0].text;
+});
+test.beforeEach(async({page})=>{
+ await page.goto('/');await page.setContent('<!doctype html><html><body></body></html>');await page.addStyleTag({content:tokens});await page.addStyleTag({url:'/assets/css/layers/control-center/operations.css'});await page.addScriptTag({content:source});
+});
+
+test('Entry fields precede all toggles and captions use shared field typography',async({page})=>{
+ for(const section of sections){
+  await page.evaluate(section=>window.mountEntryMenu(section),section);await page.getByRole('button',{name:'More',exact:true}).click();
+  const fields=page.locator('[data-entry-option-field]');
+  for(const field of await fields.all()){
+   await expect(field).toHaveAttribute('data-entry-option-group','fields');await expect(field.locator(':scope > .control-center-field-label')).toHaveCount(1);await expect(field.locator(':scope > .control-center-select-field > select')).toHaveCount(1);
+   expect(await field.evaluate(node=>{const firstToggle=node.parentElement.querySelector('[data-entry-option-group=toggles]');return Boolean(firstToggle&&(node.compareDocumentPosition(firstToggle)&Node.DOCUMENT_POSITION_FOLLOWING));})).toBe(true);
+  }
+  const groups=await page.locator('[data-entry-option-group]').evaluateAll(nodes=>nodes.map(node=>node.dataset.entryOptionGroup));
+  const first=groups.indexOf('toggles');expect(first).toBeGreaterThan(0);expect(groups.slice(first).every(group=>group==='toggles')).toBe(true);
+ }
+});
+
+test('More dropdowns reuse canonical select dimensions and the shared chevron',async({page})=>{
+ for(const section of sections){
+  await page.evaluate(section=>window.mountEntryMenu(section),section);await page.getByRole('button',{name:'More',exact:true}).click();
+  const normal=await page.evaluate(()=>{
+   const wrapper=document.createElement('span'),select=document.createElement('select'),option=document.createElement('option');wrapper.className='control-center-select-field';option.textContent='Reference';select.append(option);wrapper.append(select);document.querySelector('.control-center-app').append(wrapper);
+   const style=getComputedStyle(select),properties=['fontFamily','fontSize','lineHeight','minHeight','paddingTop','paddingBottom','paddingLeft','paddingRight','borderTopWidth','borderRadius'];return Object.fromEntries(properties.map(key=>[key,style[key]]));
+  });
+  for(const field of await page.locator('[data-entry-option-field]').all()){
+   const wrapper=field.locator(':scope > .control-center-select-field'),select=wrapper.locator(':scope > select');
+   expect(await select.evaluate((node,properties)=>{const style=getComputedStyle(node);return Object.fromEntries(properties.map(key=>[key,style[key]]));},Object.keys(normal))).toEqual(normal);
+   const chevron=await wrapper.evaluate(node=>{const style=getComputedStyle(node,'::after');return {content:style.content,width:parseFloat(style.width),height:parseFloat(style.height),events:style.pointerEvents};});
+   expect(chevron.content).not.toBe('none');expect(chevron.width).toBeGreaterThan(0);expect(chevron.height).toBeGreaterThan(0);expect(chevron.events).toBe('none');
+  }
+ }
+});
+
+test('Entry fields use short aria labels and non-activating captions without wrapping labels',async({page})=>{
+ for(const section of sections){
+  await page.evaluate(section=>window.mountEntryMenu(section),section);await page.getByRole('button',{name:'More',exact:true}).click();
+  const role=page.getByRole('combobox',{name:'Logo type',exact:true});await expect(role).toHaveValue('icon');await expect(page.getByRole('combobox',{name:'Replace text',exact:true})).toHaveCount(0);
+  const fields=page.locator('[data-entry-option-field]');expect(await fields.count()).toBe(section==='skills'?2:4);
+  for(const field of await fields.all()){
+   const select=field.locator(':scope > .control-center-select-field > select'),caption=field.locator(':scope > .control-center-field-label');await expect(caption).toHaveCount(1);
+   expect(await select.evaluate(node=>node.closest('label')===null&&node.labels.length===0)).toBe(true);
+   if(!await field.isVisible())continue;
+   await page.getByRole('switch',{name:'Show in profile',exact:true}).focus();await caption.click();await expect(select).not.toBeFocused();
+  }
+  if(section==='skills')await expect(page.getByRole('combobox',{name:'Display',exact:true})).toHaveCount(0);else {await expect(page.getByRole('combobox',{name:'Date display',exact:true})).toHaveValue('full-date');await expect(page.getByRole('combobox',{name:'Display',exact:true})).toHaveValue('both');}
+  await role.selectOption('wordmark');if(section==='skills')await expect(page.getByRole('combobox',{name:'Replace text',exact:true})).toHaveCount(0);else {
+   await expect(page.getByRole('combobox',{name:'Replace text',exact:true})).toHaveValue('title');await page.getByRole('combobox',{name:'Display',exact:true}).selectOption('organization');await expect(page.getByRole('combobox',{name:'Replace text',exact:true})).toHaveCount(0);await page.getByRole('combobox',{name:'Display',exact:true}).selectOption('both');
+  }
+  await role.selectOption('symbol');await expect(page.getByRole('combobox',{name:'Replace text',exact:true})).toHaveCount(0);
+  expect(await page.evaluate(()=>window.savedEntryTarget)).toMatchObject({entry_display:'both',name_as_logo:true,name_logo_role:'symbol',name_logo_target:'title'});
+ }
+});
+
+for(const section of sections){
+ test('Public and PDF '+section+' honor all display modes with icon/symbol/favicon',async({page})=>{
+  test.setTimeout(60000);
+  for(const role of ['icon','symbol','favicon'])for(const display of section==='skills'?['both']:['organization','title','both']){
+   const target=display==='organization'?'organization':'title';
+   const labels=await page.evaluate(({section,role,display})=>window.mountEntryTarget(section,role,'organization',display),{section,role,display});
+   await page.locator('[data-workspace-tab="'+section+'"]').click();const panel=page.locator('[data-workspace-panel="'+section+'"]');
+   const visible=section==='skills'?[labels.title]:display==='both'?[labels.title,labels.organization]:[display==='title'?labels.title:labels.organization],hidden=section==='skills'||display==='both'?[]:[display==='title'?labels.organization:labels.title];
+   for(const text of visible)await expect(panel.getByText(text,{exact:true})).toBeVisible();for(const text of hidden)await expect(panel.getByText(text,{exact:true})).toHaveCount(0);
+   const images=panel.locator('img');await expect(images).toHaveCount(1);expect(await images.evaluate(node=>node.closest('.control-center-profile-employer,.ui-proficiency-row')?.textContent)).toContain(target==='title'?labels.title:labels.organization);
+   const drawing=await page.evaluate(()=>window.inspectTargetPdf()),text=drawing.texts.map(item=>item.text);
+   for(const value of visible)expect(text).toContain(value);for(const value of hidden)expect(text).not.toContain(value);
+   const selected=drawing.texts.find(item=>item.text===(target==='title'?labels.title:labels.organization));expect(selected).toBeTruthy();expect(drawing.images).toHaveLength(1);
+   const image=drawing.images[0];expect(image.page).toBe(selected.page);expect(selected.x-image.right).toBeGreaterThanOrEqual(-1);expect(selected.x-image.right).toBeLessThanOrEqual(24);expect(image.top).toBeGreaterThan(selected.y-2);expect(image.bottom).toBeLessThan(selected.y+selected.height+2);
+  }
+ });
+ test('Public and PDF '+section+' wordmark replaces only the selected text',async({page})=>{
+  for(const target of section==='skills'?['title']:['organization','title']){
+   const labels=await page.evaluate(({section,target})=>window.mountEntryTarget(section,'wordmark',target),{section,target});await page.locator('[data-workspace-tab="'+section+'"]').click();
+   const panel=page.locator('[data-workspace-panel="'+section+'"]'),selected=target==='title'?labels.title:labels.organization,retained=target==='title'?labels.organization:labels.title;
+   await expect(panel.getByText(selected,{exact:true})).toHaveCount(0);if(section!=='skills')await expect(panel.getByText(retained,{exact:true})).toBeVisible();
+   const drawing=await page.evaluate(()=>window.inspectTargetPdf()),text=drawing.texts.map(item=>item.text);expect(text).not.toContain(selected);if(section!=='skills')expect(text).toContain(retained);expect(drawing.images).toHaveLength(1);
+  }
+ });
+}
+
+test('Compact PDF skill and language text centers follow image centers at 100/200/300 percent',async({page})=>{
+ test.setTimeout(60000);
+ for(const section of ['skills','languages'])for(const scale of [100,200,300]){
+  const labels=await page.evaluate(({section,scale})=>{const labels=window.mountEntryTarget(section,'icon','title');window.targetCv.presentation.iconLogoScale=scale;return labels;},{section,scale});
+  const drawing=await page.evaluate(()=>window.inspectTargetPdf()),label=drawing.texts.find(item=>item.text===labels.title);expect(label).toBeTruthy();expect(drawing.images).toHaveLength(1);
+  const image=drawing.images[0],imageCenter=(image.bottom+image.top)/2;expect(image.page).toBe(label.page);expect(image.right-image.left).toBeCloseTo(18*scale/100,1);expect(Math.abs(imageCenter-label.centerY)).toBeLessThan(2);
+ }
+});
+
+test('PDF section heading keeps its first employer and title together near a page boundary',async({page})=>{
+ test.setTimeout(60000);let moved=false;
+ for(const lines of [35,37,39,41]){
+  const labels=await page.evaluate(lines=>{const labels=window.mountEntryTarget('experience','icon','title','both');window.targetCv.presentation.iconLogoScale=300;window.targetCv.summary=Array.from({length:lines},(_,index)=>'Biography boundary filler '+index).join('\n');return labels;},lines);
+  const drawing=await page.evaluate(()=>window.inspectTargetPdf()),heading=drawing.texts.find(item=>item.text==='Experience'),title=drawing.texts.find(item=>item.text===labels.title),employer=drawing.texts.find(item=>item.text===labels.organization);
+  expect(heading).toBeTruthy();expect(title).toBeTruthy();expect(employer).toBeTruthy();moved||=heading.page>1;
+  expect(title.page,'First title must stay with Experience at '+lines+' biography lines').toBe(heading.page);expect(employer.page,'First employer must stay with Experience at '+lines+' biography lines').toBe(heading.page);
+ }
+ expect(moved,'Boundary fixture must force the section onto a later page').toBe(true);
+});

@@ -1,7 +1,7 @@
 import config from '../../../../data/control-center/cv.json' with {type:'json'};
 import {searchLogoImages,fetchLogoImage} from './cv-logo-search.js';
 import {readLogoData,sourceLogoData,safeLogoFile} from './cv-asset-codec.js';
-import {assetLibraryContext,listLogoAssets,downloadLogoAsset,retainLogoAsset} from './cv-asset-library.js';
+import {assetLibraryContext,listLogoAssets,downloadLogoAsset,retainLogoAsset,logoAssetKind} from './cv-asset-library.js';
 import {registeredBrandAssets,brandAssetFile} from './cv-brand-assets.js';
 
 export function cvLogo(value){return readLogoData(value);}
@@ -10,19 +10,20 @@ export function entryLogos(entry){try{return logoAssets(JSON.parse(entry.dataset
 export function selectedLogoRole(row,requested='icon'){const assets=logoAssets(row?.logos);return [requested,'icon','symbol','wordmark','favicon'].find(role=>assets[role])||(cvLogo(row?.logo)?'icon':'');}
 export function selectedLogo(row,role='icon'){const selected=selectedLogoRole(row,role);return logoAssets(row?.logos)[selected]||cvLogo(row?.logo);}
 export function profileNameLogo(p){return p.useNameLogo?(p.brandLogos?.[p.nameLogoRole]||(p.nameLogoRole===p.brandLogoRole?p.logoData:''))||'':'';}
-export function entryNameLogo(row){return row.name_as_logo?logoAssets(row.logos)[row.name_logo_role||'wordmark']||'':'';}
-export async function encodeCvLogo(file,{allowIcon=false,document:ownerDocument=document,role='icon'}={}){
+export function entryNameLogo(row){return row.name_as_logo&&(row.name_logo_role||'wordmark')==='wordmark'?logoAssets(row.logos).wordmark||'':'';}
+export function entryLogoRole(row,requested='icon'){return row.name_as_logo&&row.name_logo_role&&row.name_logo_role!=='wordmark'?row.name_logo_role:requested;}
+export async function encodeCvLogo(file,{allowIcon=false,document:ownerDocument=document,role='icon',existing=false}={}){
  if(['image/svg+xml','image/png'].includes(file.type)){
-  const source=await safeLogoFile(file),url=URL.createObjectURL(source);
-  try{const image=new ownerDocument.defaultView.Image();image.src=url;await image.decode();if(!image.naturalWidth||!image.naturalHeight||Math.max(image.naturalWidth,image.naturalHeight)>8192||image.naturalWidth*image.naturalHeight>16000000)throw Error('Choose a logo smaller than 16 megapixels and 8192 pixels per side.');return await sourceLogoData(file);}finally{URL.revokeObjectURL(url);}
+  const source=await safeLogoFile(file,{existing}),url=URL.createObjectURL(source);
+  try{const image=new ownerDocument.defaultView.Image();image.src=url;await image.decode();if(!image.naturalWidth||!image.naturalHeight||Math.max(image.naturalWidth,image.naturalHeight)>8192||image.naturalWidth*image.naturalHeight>16000000)throw Error('Choose a logo smaller than 16 megapixels and 8192 pixels per side.');return await sourceLogoData(file,{existing});}finally{URL.revokeObjectURL(url);}
  }
  if(!['image/png','image/jpeg','image/webp',...(allowIcon?['image/x-icon','image/vnd.microsoft.icon']:[])].includes(file.type)||file.size>2*1024*1024)throw Error('Choose a PNG, JPEG or WebP under 2 MB.');const source=URL.createObjectURL(file);
  try{const bitmap=new ownerDocument.defaultView.Image();bitmap.src=source;await bitmap.decode();if(bitmap.naturalWidth*bitmap.naturalHeight>16000000)throw Error('Choose an image smaller than 16 megapixels.');let data='';for(const size of role==='wordmark'?config.logoSource.wordmarkWidths:config.logoSource.iconWidths){const canvas=ownerDocument.createElement('canvas');const scale=(role==='wordmark'?Math.min(1,size/Math.max(bitmap.naturalWidth,bitmap.naturalHeight)):size/Math.max(bitmap.naturalWidth,bitmap.naturalHeight)),width=bitmap.naturalWidth*scale,height=bitmap.naturalHeight*scale;canvas.width=role==='wordmark'?Math.max(1,Math.round(width)):size;canvas.height=role==='wordmark'?Math.max(1,Math.round(height)):size;const context=canvas.getContext('2d');context.drawImage(bitmap,(canvas.width-width)/2,(canvas.height-height)/2,width,height);data=canvas.toDataURL('image/png');if(cvLogo(data))return data;}throw Error('This logo is too detailed. Choose a simpler image.');}finally{URL.revokeObjectURL(source);}
 }
 
-export function bindCvLogoSource({field,choose,input,entry,icon,onSelectFile,onClose,roleState}){
+export function bindCvLogoSource({field,choose,input,entry,icon,onSelectFile,onClose,roleState,captureSelection}){
  const applySource=onSelectFile;let selecting=false;
- onSelectFile=async(file,{reused=false}={})=>{if(selecting)throw Error('Wait for the current logo to finish.');selecting=true;try{await safeLogoFile(file);if(!reused)await retainLogoAsset(assetLibraryContext(field),file);await applySource(file);}finally{selecting=false;}};
+ onSelectFile=async(file,{reused=false}={})=>{if(selecting)throw Error('Wait for the current logo to finish.');selecting=true;const selection={existing:reused,role:roleState?.active(),context:captureSelection?.()};try{await safeLogoFile(file,{existing:reused});if(!reused)await retainLogoAsset(assetLibraryContext(field),file,logoAssetKind(selection.role||'icon'));await applySource(file,selection);}finally{selecting=false;}};
  input.accept='image/png,image/svg+xml';
  const document=field.ownerDocument,dialog=document.createElement('dialog'),header=document.createElement('header'),title=document.createElement('h2'),close=document.createElement('button'),upload=document.createElement('button'),label=document.createElement('label'),search=document.createElement('input'),submit=document.createElement('button'),results=document.createElement('div'),message=document.createElement('p');let pending;
  dialog.className='control-center-cv-logo-dialog';dialog.setAttribute('aria-label',config.logoSource.title);header.className='control-center-dialog-header';title.textContent=config.logoSource.title;close.type='button';close.className='global-close-button';close.setAttribute('aria-label','Close logo chooser');close.onclick=()=>dialog.close();header.append(title,close);upload.type='button';upload.className='control-center-inline-action';upload.innerHTML=icon(config.icons.import);upload.append(config.logoSource.uploadLabel);upload.onclick=()=>input.click();label.textContent=config.logoSource.searchLabel;search.type='search';label.append(search);submit.type='button';submit.className='control-center-inline-action';submit.innerHTML=icon(config.logoSource.searchIcon);submit.append(config.logoSource.searchAction);message.setAttribute('role','status');results.className='control-center-cv-logo-results';const controls=document.createElement('div'),actions=document.createElement('div');controls.className='control-center-cv-logo-search';actions.className='control-center-action-row';actions.append(submit,upload);controls.append(label,actions);dialog.append(header,controls,results,message);field.append(dialog);window.NeuroartanCloseButtons?.initCloseButtonPrimitive(dialog);
@@ -61,10 +62,10 @@ export function bindCvLogo({entry,value,logos,icon,changed,status}){
  field.className='control-center-cv-logo';image.alt='Entry logo';choose.type='button';choose.className='control-center-inline-action';choose.innerHTML=icon(config.icons.logo);choose.append(document.createTextNode('Logo'));input.type='file';input.accept='image/png,image/jpeg,image/webp';input.hidden=true;input.setAttribute('aria-label','Logo file');
  field.append(image,choose,input);entry.append(field);
  const set=value=>{entry.dataset.cvLogo=cvLogo(value);entry.dataset.cvLogos=JSON.stringify(assets);image.hidden=!entry.dataset.cvLogo;if(entry.dataset.cvLogo)image.src=entry.dataset.cvLogo;else image.removeAttribute('src');};set(selectedLogo({logos:assets,logo:value}));
- const chooser=bindCvLogoSource({field,choose,input,entry,icon,onSelectFile:file=>applyFile(file),roleState:{read:()=>assets,active:()=>activeRole,select:role=>{activeRole=role;},assign:(from,to)=>{assets[to]=assets[from];delete assets[from];activeRole=to;set(selectedLogo({logos:assets}));changed();},remove:role=>{delete assets[role];activeRole=Object.keys(assets)[0]||'icon';set(selectedLogo({logos:assets}));changed();}}});
- const applyFile=async file=>{
-  if(!file||entry.dataset.cvLogoPending)return;const role=activeRole;choose.disabled=true;chooser.setBusy(true);entry.dataset.cvLogoPending='true';
-  try{assets[role]=await encodeCvLogo(file,{document:field.ownerDocument,role});set(selectedLogo({logos:assets}));chooser.setError('');changed();}catch(error){const message=error.message||'The logo could not be read.';status.textContent=message;chooser.setError(message);throw error;}finally{input.value='';choose.disabled=false;delete entry.dataset.cvLogoPending;chooser.setBusy(false);}
+ const chooser=bindCvLogoSource({field,choose,input,entry,icon,onSelectFile:(file,selection)=>applyFile(file,selection),roleState:{read:()=>assets,active:()=>activeRole,select:role=>{activeRole=role;},assign:(from,to)=>{assets[to]=assets[from];delete assets[from];activeRole=to;set(selectedLogo({logos:assets}));changed();},remove:role=>{delete assets[role];activeRole=Object.keys(assets)[0]||'icon';set(selectedLogo({logos:assets}));changed();}}});
+ const applyFile=async(file,selection={})=>{
+  if(!file||entry.dataset.cvLogoPending)return;const role=selection.role||activeRole;choose.disabled=true;chooser.setBusy(true);entry.dataset.cvLogoPending='true';
+  try{assets[role]=await encodeCvLogo(file,{document:field.ownerDocument,role,existing:selection.existing});set(selectedLogo({logos:assets}));chooser.setError('');changed();}catch(error){const message=error.message||'The logo could not be read.';status.textContent=message;chooser.setError(message);throw error;}finally{input.value='';choose.disabled=false;delete entry.dataset.cvLogoPending;chooser.setBusy(false);}
  };
  // The shared chooser owns upload retention and selection for every logo field.
 }

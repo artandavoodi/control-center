@@ -38,22 +38,22 @@ test.beforeEach(async({page})=>{await page.goto('/');await page.setContent('<!do
 test('Entry More keeps subtype controls hidden until Use logo for name is enabled',async({page})=>{
  await page.evaluate(()=>window.mountEntry('experience'));
  await page.getByRole('button',{name:'More',exact:true}).click();
- const role=page.getByLabel('Name logo role',{exact:true}),target=page.getByLabel('Name to replace',{exact:true});
+ const role=page.getByLabel('Logo type',{exact:true}),target=page.getByLabel('Replace text',{exact:true});
  await expect(role).toBeHidden();await expect(role).toBeDisabled();await expect(target).toBeHidden();
  await page.getByRole('switch',{name:'Use logo for name',exact:true}).click();
  await expect(role).toBeVisible();await expect(role).toBeEnabled();await expect(target).toBeVisible();
- await role.selectOption('favicon');await page.getByRole('switch',{name:'Use logo for name',exact:true}).click();
+ await role.selectOption('favicon');await expect(target).toBeHidden();await expect(page.getByLabel('Display',{exact:true})).toHaveValue('both');await page.getByRole('switch',{name:'Use logo for name',exact:true}).click();
  await expect(role).toBeHidden();await expect(target).toBeHidden();
  expect(await page.evaluate(()=>window.savedEntry)).toMatchObject({name_as_logo:false,name_logo_role:'favicon'});
 });
 test('Experience, education and certification entries independently retain date precision',async({page})=>{
  for(const section of ['experience','education','certifications']){
   await page.evaluate(section=>window.mountEntry(section),section);await page.getByRole('button',{name:'More',exact:true}).click();
-  const precision=page.getByLabel('Date precision',{exact:true});await expect(precision).toHaveValue('full-date');await precision.selectOption('month-year');
+  const precision=page.getByLabel('Date display',{exact:true});await expect(precision).toHaveValue('full-date');await precision.selectOption('month-year');
   expect(await page.evaluate(()=>window.savedEntry.date_precision)).toBe('month-year');
   await page.getByRole('button',{name:/^Close .* options$/}).click();await page.getByRole('button',{name:'More',exact:true}).click();await expect(precision).toHaveValue('month-year');
  }
- await page.evaluate(()=>window.mountEntry('skills'));await page.getByRole('button',{name:'More',exact:true}).click();await expect(page.getByLabel('Date precision',{exact:true})).toHaveCount(0);
+ await page.evaluate(()=>window.mountEntry('skills'));await page.getByRole('button',{name:'More',exact:true}).click();await expect(page.getByLabel('Date display',{exact:true})).toHaveCount(0);
 });
 test('Age markup contains no raw birthday and honestly marks pending artwork',async({page})=>{
  const markup=await page.evaluate(()=>window.birthMarkup());expect(markup).not.toContain('2000-06-15');
@@ -92,7 +92,7 @@ test('Actual fallback logo role and public spacing controls affect canonical lay
  await publicFixture(page,{symbolLogoScale:150,wordmarkLogoScale:75,logoCompanyGap:22,logoNameGap:18,publicSideMargin:14,bottomSpacing:40,footerGap:26,tabsPosition:'bottom'});
  const root=page.locator('.control-center-cv-public-profile');await expect(root).toHaveCSS('padding-bottom','40px');await expect(page.locator('[data-public-hero]')).toHaveCSS('gap','18px');await expect(page.locator('[data-public-sections] > nav')).toHaveCSS('padding-top','26px');
  const hero=page.locator('[data-public-hero]');expect(await hero.evaluate(node=>Math.abs(node.getBoundingClientRect().width-(node.parentElement.getBoundingClientRect().width-28)))).toBeLessThan(1);
- await page.getByRole('tab',{name:'Experience',exact:true}).click();await expect(page.locator('.control-center-cv-public-entry')).toHaveAttribute('data-logo-role','symbol');await expect(page.locator('.control-center-profile-employer')).toHaveCSS('gap','22px');
+ await page.getByRole('tab',{name:'Experience',exact:true}).click();await expect(page.locator('.control-center-cv-public-entry')).toHaveAttribute('data-logo-role','symbol');await expect(page.locator('div.control-center-profile-employer')).toHaveCSS('gap','22px');
  const ratio=await page.locator('.control-center-cv-public-entry-logo img').evaluate(node=>parseFloat(getComputedStyle(node).height)/node.parentElement.getBoundingClientRect().width);expect(ratio).toBeCloseTo(1);
  await expect(page.locator('.control-center-cv-public-entry')).toHaveCSS('--cv-logo-scale','1.5');
  await expect(page.locator('.control-center-cv-public-name h1 > img')).toHaveAttribute('data-logo-role','wordmark');
@@ -102,7 +102,7 @@ test('Icon role uses square 24px to 72px boxes for name, branding and employer i
   await publicFixture(page,{iconFixtures:true,iconLogoScale,nameLogoRole:'icon',entryLogoRole:'icon'});
   const name=page.locator('.control-center-cv-public-name h1 > img');await expect(name).toHaveCSS('width',size+'px');await expect(name).toHaveCSS('height',size+'px');await expect(name).toHaveCSS('object-fit','contain');
   await page.getByRole('tab',{name:'Experience',exact:true}).click();const employer=page.locator('.control-center-cv-public-entry-logo img');await expect(employer).toHaveCSS('width',size+'px');await expect(employer).toHaveCSS('height',size+'px');
-  const centers=await page.locator('.control-center-profile-employer').evaluate(node=>[...node.children].map(child=>{const box=child.getBoundingClientRect();return box.top+box.height/2;}));expect(Math.abs(centers[0]-centers[1])).toBeLessThan(1);
+  const centers=await page.locator('div.control-center-profile-employer').evaluate(node=>[...node.children].map(child=>{const box=child.getBoundingClientRect();return box.top+box.height/2;}));expect(Math.abs(centers[0]-centers[1])).toBeLessThan(1);
   await publicFixture(page,{iconFixtures:true,iconLogoScale,useNameLogo:false,brandLogoRole:'icon'});const brand=page.locator('.control-center-cv-public-logo');await expect(brand).toHaveCSS('width',size+'px');await expect(brand).toHaveCSS('height',size+'px');
  }
 });

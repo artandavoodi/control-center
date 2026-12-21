@@ -3,7 +3,8 @@
   "autosaveDelay": 1000,
   "sectionOrder":{"label":"Section order","icon":"core/actions/drag/drag.svg"},
   "certificationSkills":{"label":"Skills learned","placeholder":"Add a skill and press Enter","showSources":"Show certification sources"},
-  "entryActions":{"up":{"label":"Move up","icon":"core/navigation/direction/arrow-up.svg"},"down":{"label":"Move down","icon":"core/navigation/direction/arrow-down.svg"},"visibility":"Show in profile","nameLogo":"Use logo for name","nameRole":"Name logo role","nameTarget":"Name to replace"},
+  "entryActions":{"up":{"label":"Move up","icon":"core/navigation/direction/arrow-up.svg"},"down":{"label":"Move down","icon":"core/navigation/direction/arrow-down.svg"},"visibility":"Show in profile","nameLogo":"Use logo for name","nameRole":"Logo type","nameTarget":"Show beside","replaceText":"Replace text"},
+  "entryDisplay":{"label":"Display","default":"both","values":["organization","title","both"]},
   "sectionSpacingFields":[{"id":"before","label":"Space before section","default":24},{"id":"after","label":"Space after section","default":0},{"id":"entry","label":"Entry spacing","default":16},{"id":"details","label":"Detail spacing","default":6}],
   "sectionSpacingLimit":64,
   "documents": {
@@ -213,6 +214,7 @@
   "linksLabel": "Links",
   "sectionsLabel": "Profile sections",
   "library": {
+    "optionsTitles":{"documents":"Document options","photos":"Photo options","icons":"Icon options","logos":"Logo options"},
     "brandAssets":[{"id":"neuroartan-symbol","label":"Neuroartan symbol","path":"core/identity/brand/neuroartan/logo-plain.svg","available":true},{"id":"neuroartan-wordmark","label":"Neuroartan wordmark","path":"core/identity/brand/neuroartan/logo-typo.svg","available":true},{"id":"linkedin","label":"LinkedIn","path":"system/social/linkedin.svg","available":true},{"id":"github","label":"GitHub","path":"system/social/github.svg","available":true},{"id":"brand-wordmark-pending","label":"Brand wordmark (awaiting artwork)","path":"system/brand/wordmark.svg","available":false}],
     "assetSections":[{"id":"documents","label":"Documents"},{"id":"photos","label":"Photos"},{"id":"icons","label":"Icons"},{"id":"logos","label":"Logos"}],
     "label": "Library",
@@ -408,7 +410,7 @@
       }
     ],
     "scales": [
-      {"id":"iconLogoScale","label":"Icon size","min":100,"max":300,"step":5,"default":100,"css":"--cv-icon-logo-scale"},
+      {"id":"iconLogoScale","label":"Icon size","min":50,"max":300,"step":5,"default":100,"css":"--cv-icon-logo-scale"},
       {"id":"symbolLogoScale","label":"Symbol size","min":50,"max":200,"step":5,"default":100,"css":"--cv-symbol-logo-scale"},
       {"id":"wordmarkLogoScale","label":"Wordmark size","min":50,"max":200,"step":5,"default":100,"css":"--cv-wordmark-logo-scale"},
       {"id":"faviconLogoScale","label":"Favicon size","min":50,"max":200,"step":5,"default":100,"css":"--cv-favicon-logo-scale"},
@@ -432,7 +434,8 @@
       },
       {
         "id": "nameScale",
-        "label": "Name size"
+        "label": "Name size",
+        "logoLabel": "Name logo size"
       },
       {
         "id": "bodyScale",
@@ -586,14 +589,16 @@
       "label": "Experience",
       "addLabel": "Add experience",
       "titleLabel": "Position",
-      "organizationLabel": "Organization"
+      "organizationLabel": "Organization",
+      "displayOptions":[{"id":"organization","label":"Organization only"},{"id":"title","label":"Position only"},{"id":"both","label":"Organization and position"}]
     },
     {
       "id": "education",
       "label": "Education",
       "addLabel": "Add education",
       "titleLabel": "Qualification",
-      "organizationLabel": "Institution"
+      "organizationLabel": "Institution",
+      "displayOptions":[{"id":"organization","label":"Institution only"},{"id":"title","label":"Qualification only"},{"id":"both","label":"Institution and qualification"}]
     },
     {
       "id": "skills",
@@ -608,7 +613,8 @@
       "label": "Certifications",
       "addLabel": "Add certificate",
       "titleLabel": "Certificate",
-      "organizationLabel": "Issuer"
+      "organizationLabel": "Issuer",
+      "displayOptions":[{"id":"organization","label":"Issuer only"},{"id":"title","label":"Certificate only"},{"id":"both","label":"Issuer and certificate"}]
     },
     {
       "id": "languages",

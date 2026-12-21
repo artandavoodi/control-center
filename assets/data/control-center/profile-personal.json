@@ -1,6 +1,6 @@
 {
  "fields":[{"id":"date_of_birth","label":"Date of birth","type":"date","icon":"layers/website/model/overview/birth-date.svg","artworkStatus":"pending"},{"id":"nationality","label":"Nationality","type":"country","icon":"core/navigation/global/globe.svg"},{"id":"place_of_birth","label":"Place of birth","type":"text","icon":"core/navigation/location/location.svg"}],
  "dobDisplay":{"id":"dobDisplay","label":"Date of birth display","default":"full-date","options":[{"id":"full-date","label":"Full date"},{"id":"month-year","label":"Month and year"},{"id":"birth-year","label":"Birth year"},{"id":"age","label":"Age"}],"privacyNote":"Uses your existing date of birth visibility. If your date of birth is public in My account, both your public profile and public PDF may share it. Your public PDF has its own setting and can show more detail than your public profile. Choose Age in both layouts to omit your birth date, month and year from both."},
- "datePrecision":{"label":"Date precision","default":"full-date","sections":["experience","education","certifications"],"options":[{"id":"full-date","label":"Full date"},{"id":"month-year","label":"Month and year"}]},
+ "datePrecision":{"label":"Date display","default":"full-date","sections":["experience","education","certifications"],"options":[{"id":"full-date","label":"Full date"},{"id":"month-year","label":"Month and year"}]},
  "visibility":[{"id":"private","label":"Only me"},{"id":"recruiters","label":"Recruiters"},{"id":"public","label":"Public profile"}]
 }
