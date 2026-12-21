@@ -59,6 +59,11 @@ test('Name toggle switches text/logo controls without losing either channel sett
  await page.evaluate(()=>window.selectConditionalChannel('public'));await expect(control(page,'useNameLogo')).not.toBeChecked();await control(page,'useNameLogo').check();await expect(control(page,'nameLogoScale')).toHaveValue('175');
  const state=await page.evaluate(()=>window.layoutState());expect(state.public.nameScale).toBe(90);expect(state.pdf.nameScale).toBe(110);expect(state.pdf.nameLogoScale).toBe(25);
 });
+test('Public footer controls retain section choices independently of PDF link placement',async({page})=>{
+ const sections=page.locator('[data-public-links-sections]');await expect(sections).toBeHidden();await control(page,'publicLinksPlacement').selectOption('footer');await expect(sections).toBeVisible();const profile=sections.getByRole('switch',{name:'Profile',exact:true});await expect(profile).toHaveAttribute('aria-checked','true');await profile.click();await expect(profile).toHaveAttribute('aria-checked','false');
+ let state=await page.evaluate(()=>window.layoutState());expect(state.public.publicLinksSections).not.toContain('personal');expect(state.pdf.publicLinksSections).toContain('personal');expect(state.pdf.linksPlacement).toBe('header');
+ await control(page,'publicLinksPlacement').selectOption('tab');await expect(sections).toBeHidden();await control(page,'publicLinksPlacement').selectOption('footer');await expect(sections.getByRole('switch',{name:'Profile',exact:true})).toHaveAttribute('aria-checked','false');await page.evaluate(()=>window.selectConditionalChannel('pdf'));await expect(sections).toBeHidden();await expect(control(page,'publicLinksPlacement')).toBeHidden();await expect(control(page,'linksPlacement')).toBeVisible();
+});
 test('Photo, QR, caption and divider subcontrols follow true feature toggles',async({page})=>{
  await control(page,'photo').uncheck();for(const name of ['photoPosition','photoShape','photoScale','photoBorderWidth'])await expect(control(page,name)).toBeHidden();
  await page.evaluate(()=>window.selectConditionalChannel('pdf'));await expect(control(page,'photo')).toBeChecked();await control(page,'photo').uncheck();await expect(control(page,'identityGap')).toBeHidden();await control(page,'photo').check();await expect(control(page,'identityGap')).toBeVisible();
