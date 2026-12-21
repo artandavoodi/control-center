@@ -3,11 +3,18 @@ import {profileSectionOrder} from './cv-section-order.js';
 import {dobDisplayField,normalizeDobDisplay} from './cv-presentation-dates.js';
 import {readLogoData} from './cv-asset-codec.js';
 export const cvPresentationDefaults={photo:true,photoPosition:'left',photoShape:'square',qr:false,qrPlacement:'header',qrPosition:'right',namePosition:'left',biographyPosition:'left',biographyFont:'noto',nameScale:100,bodyScale:100,photoScale:100,separator:true,entrySeparators:true,nameFont:'noto',bodyFont:'noto',...Object.fromEntries([...config.publicLayout.selects,...config.publicLayout.effects,...config.entryLayout.selects,...config.entryLayout.effects].map(field=>[field.id,field.default]))};
+export function layoutFieldVisible(field,values,channel){
+ if(field?.channels&&!field.channels.includes(channel))return false;
+ const conditions=config.layoutConditions[field?.id];
+ return !conditions||conditions.some(condition=>Object.entries(condition).every(([key,expected])=>typeof expected==='boolean'?Boolean(values[key])===expected:Array.isArray(values[key])?values[key].includes(expected):values[key]===expected));
+}
 export function normalizeCvPresentation(value={}, {channel='pdf'}={}){
  const result={...cvPresentationDefaults,dobDisplay:dobDisplayField.default};if(!value||typeof value!=='object')return result;
  result.dobDisplay=normalizeDobDisplay(value.dobDisplay);
  for(const field of config.presentation.selects||[])result[field.id]=field.options.some(option=>option.id===value[field.id])?value[field.id]:field.default;
  result.sectionOrder=profileSectionOrder(value.sectionOrder,channel);
+ const linkSections=['personal',...config.sections.map(section=>section.id)];
+ result.publicLinksSections=Array.isArray(value.publicLinksSections)?[...new Set(value.publicLinksSections.filter(section=>linkSections.includes(section)))]:linkSections;
  for(const field of config.presentation.textFields)result[field.id]=typeof value[field.id]==='string'?value[field.id].trim().slice(0,field.maxLength):field.default;
  if(channel==='public')for(const field of config.entryLayout.selects)if(field.publicDefault&&!field.options.some(option=>option.id===value[field.id]))result[field.id]=field.publicDefault;
  if(value.sectionSpacing&&typeof value.sectionSpacing==='object'){result.sectionSpacing={};for(const section of config.sections){const settings=value.sectionSpacing[section.id];if(!settings||typeof settings!=='object')continue;result.sectionSpacing[section.id]=Object.fromEntries(config.sectionSpacingFields.filter(field=>Number.isFinite(settings[field.id])).map(field=>[field.id,Math.max(0,Math.min(config.sectionSpacingLimit,settings[field.id]))]));}}
@@ -19,7 +26,13 @@ export function normalizeCvPresentation(value={}, {channel='pdf'}={}){
  if(value.brandLogos&&typeof value.brandLogos==='object'){result.brandLogos={};for(const role of config.logoRoles){const image=readLogoData(value.brandLogos[role.id]);if(image)result.brandLogos[role.id]=image;}}
  for(const field of ['photoPosition','qrPosition','namePosition','biographyPosition'])if(['left','center','right'].includes(value[field]))result[field]=value[field];
  if(['square','circle'].includes(value.photoShape))result.photoShape=value.photoShape;
- for(const field of config.presentation.scales){if(field.defaultToken&&!Number.isFinite(value[field.id])){delete result[field.id];continue;}result[field.id]=field.default??100;if(Number.isFinite(value[field.id]))result[field.id]=Math.min(field.max??150,Math.max(field.min??75,value[field.id]));}
+ for(const field of config.presentation.scales){
+  if(field.defaultToken&&!Number.isFinite(value[field.id])){delete result[field.id];continue;}
+  // Legacy icon name artwork did not use the text-name scale.
+  const inherit=field.legacyFrom&&!(field.id==='nameLogoScale'&&result.nameLogoRole==='icon');
+  const candidate=Number.isFinite(value[field.id])?value[field.id]:inherit&&Number.isFinite(value[field.legacyFrom])?value[field.legacyFrom]:field.default??100;
+  result[field.id]=Math.min(field.max??150,Math.max(field.min??75,candidate));
+ }
  for(const field of ['nameFont','bodyFont','biographyFont'])if(config.presentation.fonts.some(font=>font.id===value[field]))result[field]=value[field];
  for(const {id:field} of config.presentation.colors)if(/^#[0-9a-f]{6}$/i.test(value[field]||''))result[field]=value[field].toLowerCase();
  if(Array.isArray(value.palette)&&value.palette.length<=config.palette.maxColors&&value.palette.every(row=>row&&/^#[0-9a-f]{6}$/i.test(row.color)&&['',...config.presentation.colors.map(field=>field.id)].includes(row.assignment))&&new Set(value.palette.filter(row=>row.assignment).map(row=>row.assignment)).size===value.palette.filter(row=>row.assignment).length){result.palette=value.palette.map(row=>({color:row.color.toLowerCase(),assignment:row.assignment}));for(const field of config.presentation.colors)delete result[field.id];for(const row of result.palette)if(row.assignment)result[row.assignment]=row.color;}

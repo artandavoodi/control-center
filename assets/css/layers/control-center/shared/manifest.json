@@ -1,6 +1,6 @@
 {
   "source": "artandavoodi/website",
-  "revision": "59156bf0aa4dd8f22e90023c579d8ec79f52508e",
+  "revision": "12056309304ce91cc80dba831b73fd0c4b92775f",
   "files": {
     "themes.css": {
       "file": "docs/assets/css/core/02-foundation/themes.css",
@@ -20,15 +20,15 @@
     },
     "profile-media-editor.js": {
       "file": "docs/assets/js/layers/website/ui/profile-media-editor.js",
-      "sha256": "7d45e806258156de944d6fba3ac41adb9bc5c4d502257121363e760c765cf7d0"
+      "sha256": "dc3db93ecc7f9a2765f1c8629a8da700f78c6f04518991df6f75ce7395a8a9c1"
     },
     "profile-media-editor.html.js": {
       "file": "docs/assets/fragments/layers/website/profile/private/media/profile-media-editor.html",
-      "sha256": "670328e571dfa885db0ce36adf8ff3890258d98c9585816e69586ba1197f8ac3"
+      "sha256": "82bdfc9031de1a43e574ba5c6b0091326f9284326f18a44aca40595495143543"
     },
     "profile-media-editor.css": {
       "file": "docs/assets/css/layers/website/ui/profile-media-editor.css",
-      "sha256": "ac827cc944a6211ff60d06321566ed74592c994db0c3fa401aa0fd87dadac561"
+      "sha256": "ad4459281ad62310b86c5e3da860c61efdccb0edf62a539521bb61b612d504c3"
     },
     "profile-media-action.css": {
       "file": "docs/assets/css/core/03-primitives/profile-media-action.css",

@@ -105215,6 +105215,7 @@
         {
           "brand": "neuroartan",
           "evidence": [
+            "docs/assets/fragments/layers/website/profile/private/media/profile-media-editor.html",
             "docs/assets/js/layers/website/profile/private/posts/profile-posts.js",
             "docs/assets/js/layers/website/profile/private/thoughts/profile-thought-stream-panel.js"
           ]
@@ -115521,6 +115522,7 @@
         {
           "brand": "control-center",
           "evidence": [
+            "assets/data/control-center/cv.json",
             "assets/js/layers/control-center/operations/dist.js",
             "assets/js/layers/control-center/operations/profile-photo.js"
           ]
@@ -117864,6 +117866,7 @@
         {
           "brand": "neuroartan",
           "evidence": [
+            "docs/assets/fragments/layers/website/profile/private/media/profile-media-editor.html",
             "docs/assets/fragments/layers/website/profile/private/menu/profile-menu.html"
           ]
         }

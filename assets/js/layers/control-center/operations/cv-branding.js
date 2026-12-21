@@ -2,7 +2,7 @@ import config from '../../../../data/control-center/cv.json' with {type:'json'};
 import sources from '../../../../data/control-center/cv-preview.json' with {type:'json'};
 import {bindCvLogoSource} from './cv-logo.js';
 import {sourceLogoData,safeLogoFile,blobData} from './cv-asset-codec.js';
-import {assetLibraryContext,retainPhotoAsset,openPhotoLibrary} from './cv-asset-library.js';
+import {assetLibraryContext,retainPhotoAsset,selectPhotoFromLibrary} from './cv-asset-library.js';
 import {openProfileMediaEditor,registerProfileMediaEditorTarget} from './shared/profile-media-editor.js';
 
 export function bindCvBranding(host,{read,update,icon,channel,e}){
@@ -11,9 +11,15 @@ export function bindCvBranding(host,{read,update,icon,channel,e}){
  const fill=()=>{for(const section of host.children){const id=section.dataset.branding;section.hidden=config.branding.find(field=>field.id===id).publicOnly===true&&channel()!=='public';const img=section.querySelector(':scope > img'),value=read()[id];img.hidden=section.querySelector('[data-branding-remove]').hidden=!value;if(value)img.src=value;else img.removeAttribute('src');section.renderRoles?.();}};
  for(const section of host.children){const input=section.querySelector('input'),button=section.querySelector('[data-branding-choose]'),status=section.querySelector('[role=status]'),id=section.dataset.branding;button.onclick=async()=>{
   if(id!=='headerData'){input.click();return;}
-  const target=channel(),context=assetLibraryContext(section),current=read(target).headerData;
-  const crop=file=>{registerProfileMediaEditorTarget('cv-header',{getTitle:()=> 'Edit header image',getCurrentImageUrl:()=>read(target).headerData||'',save:async({file})=>processImage(file,target)});openProfileMediaEditor({kind:'cover',target:'cv-header',file});};
-  openPhotoLibrary({host:section,context,onSelect:crop,onEditCurrent:current?async()=>{const blob=await(await fetch(current)).blob();crop(new File([blob],'Current header.jpeg',{type:blob.type}));}:undefined,editCurrentLabel:'Crop current header'});
+  const target=channel(),context=assetLibraryContext(section);
+  registerProfileMediaEditorTarget('cv-header',{
+   getTitle:()=> 'Edit header image',getCurrentImageUrl:()=>read(target).headerData||'',
+   getCurrentFile:async()=>{const current=read(target).headerData;if(!current)return null;const blob=await(await fetch(current)).blob();return new File([blob],'Current header.jpeg',{type:blob.type});},
+   chooseSource:()=>selectPhotoFromLibrary({host:section,context}),
+   remove:async()=>{const value={...read(target)};delete value.headerData;update(value,target);fill();},
+   save:async({file})=>processImage(file,target)
+  });
+  openProfileMediaEditor({kind:'cover',target:'cv-header'});
  };section.querySelector('[data-branding-remove]').onclick=()=>{const value={...read()};if(id==='logoData'){value.brandLogos={...value.brandLogos};delete value.brandLogos[value.brandLogoRole||'wordmark'];}delete value[id];update(value);fill();};
  if(id==='headerData'){const image=section.querySelector(':scope > img');image.setAttribute('role','button');image.setAttribute('aria-label','Edit current header image');image.tabIndex=0;image.onclick=()=>button.click();image.onkeydown=event=>{if(event.key==='Enter'||event.key===' '){event.preventDefault();button.click();}};}
  if(id==='logoData'){

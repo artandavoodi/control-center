@@ -28,6 +28,7 @@ const TARGET_ADAPTERS = new Map();
 let returnFocus = null;
 let editorHome = null;
 let saving = false;
+let editorGeneration = 0;
 
 const CROP_OUTPUT = Object.freeze({
   avatar:{
@@ -237,9 +238,19 @@ function renderEditor() {
 
   syncFilterLabel(root);
   updateRangeProgress(root);
+  const adapter = getActiveTargetAdapter();
+  const library = root.querySelector('[data-profile-media-editor-library]');
+  const upload = root.querySelector('[data-profile-media-editor-upload]');
+  const remove = root.querySelector('[data-profile-media-editor-remove]');
+  const notice = root.querySelector('[data-profile-media-editor-notice]');
+  if (library) library.hidden = typeof adapter?.chooseSource !== 'function';
+  if (upload) upload.hidden = typeof adapter?.chooseSource === 'function';
+  if (remove) remove.hidden = typeof adapter?.remove !== 'function' || !getCurrentImageUrl();
+  if (notice) { notice.textContent = adapter?.description || ''; notice.hidden = !notice.textContent; }
 }
 
-function openEditor(kind = 'avatar', target = 'profile') {
+function openEditor(kind = 'avatar', target = 'profile', {file} = {}) {
+  const generation = ++editorGeneration;
   returnFocus = document.activeElement;
   const root = getEditorRoot();
   const modal = returnFocus?.closest?.('dialog[open]');
@@ -257,10 +268,23 @@ function openEditor(kind = 'avatar', target = 'profile') {
   renderEditor();
   setStatus(getEditorRoot(), 'Choose an image, adjust the preview, then save', 'idle');
   getEditorRoot()?.querySelector('[data-profile-media-editor-close]')?.focus();
+  if (file) handleFileSelection(file);
+  else {
+    const adapter = getActiveTargetAdapter();
+    if (typeof adapter?.getCurrentFile === 'function') {
+      setStatus(root, 'Opening current image…', 'loading');
+      Promise.resolve().then(() => adapter.getCurrentFile({kind:RUNTIME.kind, target:RUNTIME.target})).then(current => {
+        if (!RUNTIME.open || editorGeneration !== generation) return;
+        if (current) handleFileSelection(current);
+        else setStatus(root, typeof adapter.chooseSource === 'function' ? 'Choose an image from Library.' : 'Choose an image before saving.', 'idle');
+      }).catch(error => { if (RUNTIME.open && editorGeneration === generation) setStatus(root, error.message || 'The current image could not be opened.', 'error'); });
+    }
+  }
 }
 
 function closeEditor() {
   if (saving) return;
+  editorGeneration++;
   revokePreviewUrl();
   RUNTIME.open = false;
   RUNTIME.file = null;
@@ -278,6 +302,7 @@ function closeEditor() {
 
 function handleFileSelection(file) {
   if (saving) return;
+  editorGeneration++;
   const root = getEditorRoot();
   if (!(file instanceof File) || !['image/jpeg','image/png','image/webp'].includes(file.type) || file.size > 2 * 1024 * 1024) {
     RUNTIME.file = null;
@@ -625,12 +650,36 @@ function bindProfileMediaEditor() {
 
   document.addEventListener('profile:media-editor-open-request', (event) => {
     const detail = event instanceof CustomEvent ? event.detail || {} : {};
-    openEditor(detail.kind || 'avatar', detail.target || 'profile');
+    openEditor(detail.kind || 'avatar', detail.target || 'profile', {file:detail.file});
   });
 
   document.addEventListener('click', (event) => {
     const target = event.target instanceof Element ? event.target : null;
     if (!target) return;
+
+    if (target.closest('[data-profile-media-editor-library]')) {
+      event.preventDefault();
+      const adapter = getActiveTargetAdapter(), generation = ++editorGeneration;
+      if (!saving && typeof adapter?.chooseSource === 'function') {
+        Promise.resolve().then(() => adapter.chooseSource({kind:RUNTIME.kind, target:RUNTIME.target})).then(file => {
+          if (!RUNTIME.open || editorGeneration !== generation) return;
+          if (file) handleFileSelection(file);
+          else if (!RUNTIME.file && typeof adapter.getCurrentFile === 'function') {
+            return Promise.resolve(adapter.getCurrentFile({kind:RUNTIME.kind,target:RUNTIME.target})).then(current => { if (current && RUNTIME.open && editorGeneration === generation) handleFileSelection(current); });
+          }
+        }).catch(error => { if (RUNTIME.open && editorGeneration === generation) setStatus(getEditorRoot(), error.message || 'Library could not be opened.', 'error'); });
+      }
+      return;
+    }
+    if (target.closest('[data-profile-media-editor-remove]')) {
+      event.preventDefault();
+      const adapter = getActiveTargetAdapter(), root = getEditorRoot();
+      if (!saving && typeof adapter?.remove === 'function') {
+        saving = true;root.setAttribute('aria-busy','true');root.querySelectorAll('button,input,select').forEach(node => { node.disabled = true; });
+        Promise.resolve().then(() => adapter.remove({kind:RUNTIME.kind,target:RUNTIME.target})).then(() => { saving = false;closeEditor(); }).catch(error => { setStatus(root,error.message || 'The image could not be removed.','error'); }).finally(() => { saving = false;root.removeAttribute('aria-busy');root.querySelectorAll('button,input,select').forEach(node => { node.disabled = false; }); });
+      }
+      return;
+    }
 
     if (target.closest('[data-profile-media-editor-close="true"]')) {
       event.preventDefault();
@@ -710,6 +759,8 @@ function bindProfileMediaEditor() {
 
   document.addEventListener('keydown', (event) => {
     if (!RUNTIME.open) return;
+    const modal = event.target instanceof Element ? event.target.closest('dialog[open]') : null;
+    if (modal && !modal.contains(getEditorRoot())) return;
     if (event.key === 'Tab') {
       const fields = [...getEditorRoot().querySelectorAll('button,input,select,[tabindex="0"]')].filter(node => !node.disabled && node.getClientRects().length);
       const first = fields[0], last = fields[fields.length - 1];
@@ -736,8 +787,7 @@ export function registerProfileMediaEditorTarget(target, adapter = {}) {
 }
 
 export function openProfileMediaEditor({kind = 'avatar', target = 'profile', file} = {}) {
-  openEditor(kind, target);
-  if (file) handleFileSelection(file);
+  openEditor(kind, target, {file});
 }
 
 export function refreshProfileMediaEditor() {

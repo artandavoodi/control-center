@@ -12,6 +12,16 @@ export function selectedLogo(row,role='icon'){const selected=selectedLogoRole(ro
 export function profileNameLogo(p){return p.useNameLogo?(p.brandLogos?.[p.nameLogoRole]||(p.nameLogoRole===p.brandLogoRole?p.logoData:''))||'':'';}
 export function entryNameLogo(row){return row.name_as_logo&&(row.name_logo_role||'wordmark')==='wordmark'?logoAssets(row.logos).wordmark||'':'';}
 export function entryLogoRole(row,requested='icon'){return row.name_as_logo&&row.name_logo_role&&row.name_logo_role!=='wordmark'?row.name_logo_role:requested;}
+export function usedProfileLogoRoles(profile,p){
+ const roles=new Set(),name=profileNameLogo(p);if(p.logoData&&p.logoData!==name)roles.add(p.brandLogoRole);if(name)roles.add(p.nameLogoRole);
+ for(const section of config.sections)for(const row of profile?.[section.id]||[]){
+  if(row.visible===false||section.id==='languages'&&p.languageIcons===false)continue;
+  const replacement=entryNameLogo(row),role=entryLogoRole(row,p.entryLogoRole),source=selectedLogo(row,role);
+  if(replacement)roles.add(row.name_logo_role||'wordmark');if(source&&source!==replacement)roles.add(selectedLogoRole(row,role));
+ }
+ if(!['label','external','external-label'].includes(p.linksStyle))for(const row of profile?.links||[])if(row.visible!==false&&selectedLogo(row,p.entryLogoRole))roles.add(selectedLogoRole(row,p.entryLogoRole));
+ return config.logoRoles.filter(role=>roles.has(role.id)).map(role=>role.id);
+}
 export async function encodeCvLogo(file,{allowIcon=false,document:ownerDocument=document,role='icon',existing=false}={}){
  if(['image/svg+xml','image/png'].includes(file.type)){
   const source=await safeLogoFile(file,{existing}),url=URL.createObjectURL(source);

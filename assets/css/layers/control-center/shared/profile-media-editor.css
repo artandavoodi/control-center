@@ -14,7 +14,8 @@
 /* =============================================================================
    02) EDITOR FOUNDATION
 ============================================================================= */
-.profile-media-editor[hidden]{
+.profile-media-editor[hidden],
+.profile-media-editor [hidden]{
   display:none;
 }
 

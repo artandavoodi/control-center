@@ -4,18 +4,19 @@ import {bindCvDevicePreview} from './cv-device-preview.js';
 import {bindCvBranding} from './cv-branding.js';
 import {bindCvColours} from './cv-colours.js';
 import {loadCvFonts,cvFonts} from './cv-fonts.js';
-import {normalizeCvPresentation} from './cv-presentation.js';
+import {normalizeCvPresentation,layoutFieldVisible} from './cv-presentation.js';
 import {monochromeIcon} from './assets.js';
 import {applyCvPreviewTheme} from './cv-theme.js';
 import {profilePdfBlob} from './cv-pdf-output.js';
 import {renderAgreementPdf} from './shared/agreement-pdf-view.js';
 import {showLoading} from './shared/loading-state.js';
 import {showSaveConfirmation} from './shared/toast.js';
-import {profileNameLogo} from './cv-logo.js';
+import {profileNameLogo,usedProfileLogoRoles} from './cv-logo.js';
 import {bindSectionOrder} from './cv-section-order.js';
 import {dobDisplayField} from './cv-presentation-dates.js';
 import {applyProfileLayoutVariables} from './cv-presentation-layout.js';
 import {tintLogoData} from './cv-asset-codec.js';
+import {createSwitchControl} from './shared/switch-control.js';
 const logoPaints=new WeakMap();
 
 export function applyCvPresentation(node,value){
@@ -29,7 +30,7 @@ export function applyCvPresentation(node,value){
  const painting=nameLogo&&source?(async()=>{logoPaints.set(nameLogo,paint);const data=await tintLogoData(source,p.logoColor,node.ownerDocument);if(nameLogo.isConnected&&logoPaints.get(nameLogo)===paint)nameLogo.src=data;})():Promise.resolve();
  node.dataset.cvSeparator=String(p.separator);return Promise.all([loadCvFonts([p.nameFont,p.bodyFont,p.biographyFont],node.ownerDocument),painting]);
 }
-export function renderCvLayoutControls(host,{read,update,e,icon,channel=()=> 'pdf',nameLogoAssets=()=>({})}){
+export function renderCvLayoutControls(host,{read,update,e,icon,channel=()=> 'pdf',nameLogoAssets=()=>({}),profile,editPortrait}){
  const selects=[...config.presentation.alignments.map(field=>({...field,options:['left','center','right'].map(id=>({id,label:id[0].toUpperCase()+id.slice(1)})),...(field.id==='qrPosition'?{channels:['pdf']}:{})})),...config.publicLayout.selects.map(field=>({...field,channels:['public']})),...config.entryLayout.selects,
   ...[['nameFont','Name font'],['bodyFont','Body font'],['biographyFont','Biography font']].map(([id,label])=>({id,label,options:config.presentation.fonts})),dobDisplayField,...(config.presentation.selects||[]),{id:'nameLogoRole',label:'Name logo role',options:config.logoRoles},{id:'photoShape',label:'Photo shape',options:[{id:'square',label:'Square'},{id:'circle',label:'Circle'}]},{id:'qrPlacement',label:'QR code placement',channels:['pdf'],options:[{id:'header',label:'Header'},{id:'footer',label:'Footer'}]}];
  const checks=[{id:'photo',label:'Profile photo'},{id:'useNameLogo',label:'Use logo for name'},{id:'qr',label:'QR code in PDF',channels:['pdf']},{id:'separator',label:'Profile divider',channels:['pdf']},{id:'entrySeparators',label:'Entry dividers'},...config.publicLayout.effects.map(field=>({...field,channels:['public']})),...config.entryLayout.effects];
@@ -42,25 +43,47 @@ export function renderCvLayoutControls(host,{read,update,e,icon,channel=()=> 'pd
  host.innerHTML=`<div data-cv-branding></div><div data-section-order></div>${config.layoutGroups.map(group=>`<fieldset class="control-center-layout-group" data-layout-group="${group.id}"><legend>${e(group.label)}</legend>${group.fields.map(field).join('')}</fieldset>`).join('')}${config.sections.map(section=>`<fieldset class="control-center-layout-group" data-layout-section="${section.id}"><legend>${e(section.label)}</legend>${config.sectionSpacingFields.filter(field=>!section.compact||field.id!=='details').map(field=>`<label>${e(field.label)}<div class="control-center-proficiency"><input class="ui-slider" name="sectionSpacing:${section.id}:${field.id}" type="range" min="0" max="${config.sectionSpacingLimit}" step="2" aria-label="${e(section.label+': '+field.label)}"><output></output></div></label>`).join('')}</fieldset>`).join('')}<fieldset class="control-center-layout-group"><legend>Colours</legend><div data-cv-colors></div></fieldset>`;
  bindSectionOrder(host.querySelector('[data-section-order]'),{read,update,channel,e,icon});
  const fillPalette=bindCvColours(host.querySelector('[data-cv-colors]'),{read,update,e,icon,channel}),fillBranding=bindCvBranding(host.querySelector('[data-cv-branding]'),{read,update,e,icon,channel});
+ let portraitButton;
+ if(editPortrait){portraitButton=host.ownerDocument.createElement('button');portraitButton.type='button';portraitButton.className='control-center-inline-action';portraitButton.dataset.layoutEditPortrait='';portraitButton.innerHTML=icon(config.presentation.photoAction.icon)+`<span>${e(config.presentation.photoAction.label)}</span>`;portraitButton.onclick=()=>Promise.resolve(editPortrait()).catch(error=>showSaveConfirmation(error.message,host.closest('dialog')||host));host.querySelector('[data-layout-group=photo]').append(portraitButton);}
+ const linkScopes=host.ownerDocument.createElement('fieldset'),linkScopeTitle=host.ownerDocument.createElement('legend');linkScopes.className='control-center-layout-group';linkScopes.dataset.publicLinksSections='';linkScopeTitle.textContent=config.publicLinks.sectionsLabel;host.querySelector('[data-layout-group=links]').append(linkScopes);
+ function fillLinkScopes(p){
+  linkScopes.hidden=channel()!=='public'||p.publicLinksPlacement!=='footer';linkScopes.replaceChildren(linkScopeTitle);if(linkScopes.hidden)return;
+  const record=profile?.(),sections=[{id:'personal',label:config.publicLinks.personalLabel},...config.sections.filter(section=>!record||record[section.id]?.some(row=>row.visible!==false&&(row.title||row.organization)))];
+  for(const section of sections){const toggle=createSwitchControl({document:host.ownerDocument,label:section.label,checked:p.publicLinksSections?.includes(section.id),onChange:checked=>{const value=read(),current=value.publicLinksSections||[];update({...value,publicLinksSections:checked?[...new Set([...current,section.id])]:current.filter(id=>id!==section.id)});}});linkScopes.append(toggle.row);}
+ }
  host.querySelector('[data-branding=headerData]').insertAdjacentHTML('beforeend',config.publicLayout.effects.map(item=>field(item.id)).join(''));
  host.querySelector('[data-branding=logoData]').insertAdjacentHTML('beforeend',field('logoPosition'));
  function fill(){
-  const p=read();for(const input of host.querySelectorAll('input,select')){
+  const p=read(),visibility={...p,hasStandaloneLogo:Boolean(p.logoData&&p.logoData!==profileNameLogo(p)),usedLogoRoles:profile?usedProfileLogoRoles(profile(),p):[p.entryLogoRole,...(p.logoData?[p.brandLogoRole]:[])]};for(const input of host.querySelectorAll('input,select')){
    if(input.name?.startsWith('sectionSpacing:')){const [,section,id]=input.name.split(':'),field=config.sectionSpacingFields.find(item=>item.id===id);input.value=p.sectionSpacing?.[section]?.[id]??(id==='before'&&channel()==='pdf'?p.sectionGap:id==='entry'?p.entryGap:field.default);input.nextElementSibling.textContent=input.value+(channel()==='pdf'?' pt':' px');continue;}
    if(!input.name)continue;if(input.type==='checkbox')input.checked=p[input.name];else input.value=p[input.name]??config.presentation.scales.find(field=>field.id===input.name)?.default??input.options?.[0]?.value??'';
-   const definition=[...selects,...checks,...config.presentation.scales,...config.presentation.textFields].find(field=>field.id===input.name);input.closest('label').hidden=Boolean(definition?.channels&&!definition.channels.includes(channel())||input.name==='nameLogoRole'&&!p.useNameLogo);input.disabled=input.name==='nameLogoRole'&&!p.useNameLogo;
+   const definition=[...selects,...checks,...config.presentation.scales,...config.presentation.textFields].find(field=>field.id===input.name),visible=layoutFieldVisible(definition,visibility,channel());input.closest('label').hidden=!visible;input.disabled=!visible;
+   if(input.name==='nameLogoRole'){const assets={...nameLogoAssets(),...p.brandLogos};for(const option of input.options)option.disabled=!assets[option.value]&&!(option.value===p.brandLogoRole&&p.logoData);}
    if(definition?.logoLabel){const label=p.useNameLogo?definition.logoLabel:definition.label;host.querySelector(`[data-layout-scale-label="${input.name}"]`).textContent=label;input.setAttribute('aria-label',label);}
    if(input.type==='range')input.nextElementSibling.textContent=definition?.defaultToken&&!Number.isFinite(p[input.name])?'Shared spacing':formatScale(input);
   }
   for(const group of host.querySelectorAll('[data-layout-group]'))group.hidden=![...group.querySelectorAll('label')].some(label=>!label.hidden);
+  if(portraitButton)portraitButton.hidden=!p.photo;
+  fillLinkScopes(p);
   fillPalette();fillBranding();
  }
  function formatScale(input){const field=config.presentation.scales.find(item=>item.id===input.name);return field?.measurement==='distance'||['qrSize','entryGap','sectionGap','separatorGap','photoBorderWidth','identityGap','headlineGap'].includes(field?.id)?input.value+' '+(channel()==='public'?'px':field.unit):field?.unit?(Number(input.value)/100*(channel()==='public'?16:field.base)).toFixed(1)+' '+(channel()==='public'?'px':field.unit):input.value+'%';}
- fill();host.oninput=event=>{const input=event.target;if(!input.name)return;if(input.name.startsWith('sectionSpacing:')){const [,section,id]=input.name.split(':'),current=read();input.nextElementSibling.textContent=input.value+(channel()==='pdf'?' pt':' px');update({...current,sectionSpacing:{...current.sectionSpacing,[section]:{...current.sectionSpacing?.[section],[id]:Number(input.value)}}});return;}const value={...read(),[input.name]:input.type==='checkbox'?input.checked:input.type==='range'?Number(input.value):input.value};if(input.name==='useNameLogo'&&value.useNameLogo&&!profileNameLogo(value)){value.brandLogos={...nameLogoAssets(),...value.brandLogos};const available=config.logoRoles.find(role=>value.brandLogos?.[role.id]||(role.id===value.brandLogoRole&&value.logoData));if(available){value.nameLogoRole=available.id;if(!value.logoData)value.brandLogoRole=available.id;host.querySelector('[name=nameLogoRole]').value=available.id;}else{input.checked=false;showSaveConfirmation('Add a logo before using it for your name.',host.closest('dialog')||host);return;}}if(input.type==='range')input.nextElementSibling.textContent=formatScale(input);update(value);};
- host.addEventListener('input',event=>{if(event.target.name==='useNameLogo')fill();});
+ fill();host.oninput=event=>{
+  const input=event.target;if(!input.name)return;
+  if(input.name.startsWith('sectionSpacing:')){const [,section,id]=input.name.split(':'),current=read();input.nextElementSibling.textContent=input.value+(channel()==='pdf'?' pt':' px');update({...current,sectionSpacing:{...current.sectionSpacing,[section]:{...current.sectionSpacing?.[section],[id]:Number(input.value)}}});return;}
+  const value={...read(),[input.name]:input.type==='checkbox'?input.checked:input.type==='range'?Number(input.value):input.value};
+  if(['useNameLogo','nameLogoRole'].includes(input.name)&&value.useNameLogo){
+   value.brandLogos={...nameLogoAssets(),...value.brandLogos};
+   const available=profileNameLogo(value)?value.nameLogoRole:input.name==='useNameLogo'?config.logoRoles.find(role=>value.brandLogos?.[role.id]||(role.id===value.brandLogoRole&&value.logoData))?.id:null;
+   if(!available){input.checked=false;fill();showSaveConfirmation('Add a logo before using it for your name.',host.closest('dialog')||host);return;}
+   value.nameLogoRole=available;if(!value.logoData)value.brandLogoRole=available;
+  }
+  if(input.type==='range')input.nextElementSibling.textContent=formatScale(input);update(value);
+ };
+ host.addEventListener('input',event=>{if(event.target.name&&event.target.type!=='range')fill();});
  return fill;
 }
-export function bindCvLayoutEditor({host,output,render,renderPublic,pdfDocument,icon,e,onSave,onPublish,isPublished=()=>false}){
+export function bindCvLayoutEditor({host,output,render,renderPublic,pdfDocument,icon,e,onSave,onPublish,isPublished=()=>false,editPortrait}){
  const panel=document.createElement('dialog');panel.className='agreement-focus control-center-cv-layout-dialog';panel.setAttribute('aria-label','Edit profile layout');panel.innerHTML='<header class="control-center-dialog-header"><div data-layout-channels></div><div class="control-center-contract-actions"><div class="control-center-contract-actions" data-layout-devices></div><button type="button" class="ui-button" data-cv-save data-layout-save>Save</button><button type="button" class="global-close-button" aria-label="Close layout editor"></button></div></header><div class="control-center-cv-layout-editor"><section class="control-center-cv-output" data-layout-controls></section><div data-layout-preview></div></div><p role="status" data-layout-status></p>';host.append(panel);window.NeuroartanCloseButtons?.initCloseButtonPrimitive(panel);panel.querySelector('[aria-label="Close layout editor"]').onclick=()=>panel.close();
  if(onPublish){const button=document.createElement('button');button.type='button';button.className='ui-button';button.dataset.layoutPublish='';button.innerHTML=monochromeIcon(config.icons.share)+'<span>Publish</span>';button.onclick=async()=>{button.disabled=true;panel.inert=true;button.setAttribute('aria-busy','true');try{if(await onPublish()){button.dataset.publishState='published';syncPublicationActions();status.textContent='';}else{const source=host.querySelector('[data-cv-status]');if(source.textContent)showSaveConfirmation(source.textContent,panel);source.textContent='';status.textContent='';}}finally{button.disabled=false;panel.inert=false;button.removeAttribute('aria-busy');}};panel.querySelector('[data-layout-save]').before(button);}
  const preview=panel.querySelector('[data-layout-preview]'),status=panel.querySelector('[data-layout-status]');let generation=0,renderController;const devices=panel.querySelector('[data-layout-devices]'),devicePreview=bindCvDevicePreview({controls:devices,host:preview,icon,e});
@@ -77,9 +100,10 @@ export function bindCvLayoutEditor({host,output,render,renderPublic,pdfDocument,
    else{preview.innerHTML=render(p);await applyCvPresentation(preview.firstElementChild,p);}if(id===generation&&panel.open&&!signal.aborted){preview.dataset.renderState='ready';status.textContent='';}
   }catch(error){if(id===generation&&panel.open&&!signal.aborted){preview.dataset.renderState='error';loading?.fail(error.message);status.textContent='';}}
  }
- const fill=renderCvLayoutControls(panel.querySelector('[data-layout-controls]'),{read:output.preferences,update:(value,target=output.channel())=>{output.update(value,target);refresh();},e,icon,channel:output.channel,nameLogoAssets:output.nameLogoAssets});
+ const fill=renderCvLayoutControls(panel.querySelector('[data-layout-controls]'),{read:output.preferences,update:(value,target=output.channel())=>{output.update(value,target);refresh();},e,icon,channel:output.channel,nameLogoAssets:output.nameLogoAssets,profile:pdfDocument,editPortrait});
  const formats=mountWorkspaceTabs({host:panel.querySelector('[data-layout-channels]'),id:'cv-layout-format',label:'Layout format',items:config.layoutTabs,selected:output.channel(),panelTarget:preview,e,icon,onSelect:id=>{output.selectChannel(id);fill();if(panel.open)refresh();}});
  panel.querySelector('[data-layout-save]').onclick=async()=>{if(panel.querySelector('[data-cv-logo-pending]')){showSaveConfirmation('Wait for the image to finish loading.',panel);return;}if(![...panel.querySelectorAll('input,select')].every(input=>input.checkValidity()))return;panel.inert=true;try{const saved=await (isPublished()&&onPublish?onPublish():onSave()),source=host.querySelector('[data-cv-status]');if(saved)syncPublicationActions();if(!saved&&source.textContent){showSaveConfirmation(source.textContent,panel);source.textContent='';}status.textContent='';}finally{panel.inert=false;}};
  function syncPublicationActions(){const save=panel.querySelector('[data-layout-save]');save.textContent=isPublished()?'Save and update public profile':'Save';const publish=panel.querySelector('[data-layout-publish]');if(publish)publish.hidden=isPublished();}
- return ()=>{formats.select(output.channel());fill();syncPublicationActions();panel.querySelector('[data-layout-save]').dataset.saveState=host.querySelector('form [data-cv-save]').dataset.saveState;panel.showModal();refresh();};
+ const open=()=>{formats.select(output.channel());fill();syncPublicationActions();panel.querySelector('[data-layout-save]').dataset.saveState=host.querySelector('form [data-cv-save]').dataset.saveState;panel.showModal();refresh();};
+ open.refresh=()=>{fill();if(panel.open)refresh();};return open;
 }
