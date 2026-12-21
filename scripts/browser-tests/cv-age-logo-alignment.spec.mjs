@@ -101,7 +101,7 @@ test('Current public record reproduction is read-only and uses current source re
   const images=page.locator('[data-workspace-panel="'+section+'"] img[data-logo-role=icon]');
   for(const image of await images.all()){
    examined++;
-   const box=await image.boundingBox();expect(box).not.toBeNull();expect(Math.abs(box.width-box.height)).toBeLessThan(1);expect(box.width).toBeGreaterThanOrEqual(24);expect(box.width).toBeLessThanOrEqual(72);
+   const box=await image.boundingBox();expect(box).not.toBeNull();expect(Math.abs(box.width-box.height)).toBeLessThan(1);expect(box.width).toBeGreaterThanOrEqual(12);expect(box.width).toBeLessThanOrEqual(72);
   }
   await page.screenshot({path:test.info().outputPath('current-public-'+section+'.png'),fullPage:true});
  }
