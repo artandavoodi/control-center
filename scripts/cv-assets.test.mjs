@@ -72,6 +72,13 @@ test('registered availability excludes empty vectors and all supplied artwork ha
  for(const asset of config.library.brandAssets){const text=await readFile(new URL('../registry/icons/source/'+asset.path,import.meta.url),'utf8');if(asset.available){assert.match(text,/<(?:path|polygon|rect|circle)\b/);assert.doesNotMatch(text,/data-artwork-status=["']pending/);await page.evaluate(async text=>window.assets.logoSvg(text).text(),text);}else assert.doesNotMatch(text,/<(?:path|polygon|rect|circle)\b/);}
  assert.equal((await page.evaluate(()=>window.assets.registeredBrandAssets())).length,4);
 });
+test('Private library thumbnails verify ownership and release their preview URLs',async()=>{
+ await page.evaluate(async svg=>{
+  const a=window.assets,host=document.createElement('div');host.id='thumbnail-fixture';document.body.append(host);const fixture=window.createCvAssetFixture(host),row=await a.retainLogoAsset(fixture.context,new File([svg],'Preview.svg',{type:'image/svg+xml'}));window.thumbnailFixture=fixture;const target=document.createElement('span');target.id='private-thumbnail';target.style.cssText='display:block;position:fixed;top:0;left:0;width:48px;height:48px';host.append(target);window.thumbnailRevoked=[];const revoke=URL.revokeObjectURL.bind(URL);window.restoreThumbnailRevoke=()=>{URL.revokeObjectURL=revoke;};URL.revokeObjectURL=url=>{window.thumbnailRevoked.push(url);revoke(url);};a.mountPrivateAssetThumbnail(target,{...row,asset_kind:'logos',mime_type:'image/svg+xml',filename:'Preview.svg'},fixture.context);
+ },svg);
+ await page.waitForFunction(()=>document.querySelector('#private-thumbnail')?.dataset.thumbnailState==='ready');const url=await page.locator('#private-thumbnail img').getAttribute('src');assert.match(url,/^blob:/);assert((await page.locator('#private-thumbnail img').evaluate(image=>image.naturalWidth))>0);await page.locator('#private-thumbnail').evaluate(node=>node.remove());await page.waitForFunction(url=>window.thumbnailRevoked.includes(url),url);
+ await page.evaluate(()=>{const target=document.createElement('span');target.id='private-thumbnail';target.style.cssText='display:block;position:fixed;top:0;left:0;width:48px;height:48px';document.querySelector('#thumbnail-fixture').append(target);window.thumbnailFixture.session.user={id:'foreign-account'};window.assets.mountPrivateAssetThumbnail(target,{id:'96000000-0000-0000-0000-000000000093',asset_kind:'logos'},window.thumbnailFixture.context);});await page.waitForFunction(()=>document.querySelector('#private-thumbnail')?.dataset.thumbnailState==='error');assert.equal(await page.locator('#private-thumbnail img').count(),0);await page.evaluate(()=>{document.querySelector('#thumbnail-fixture').remove();window.restoreThumbnailRevoke();});
+});
 test('new opaque or invisible artwork is rejected, without converting PNG to vectors',async()=>{
  const results=await page.evaluate(async()=>{
   const a=window.assets,canvas=document.createElement('canvas');canvas.width=canvas.height=2;const context=canvas.getContext('2d');context.fillRect(0,0,2,2);const png=await (await fetch(canvas.toDataURL())).blob();let opaque=false,invisible=false;
@@ -111,6 +118,24 @@ test('PDF uses its independent birth DTO and entry date precision',async()=>{
 test('PDF contact details and age share one row when their combined width fits',async()=>{
  const pages=await page.evaluate(async()=>window.inspectAssetPdf(await window.assets.cvPdf({display_name:'Contact profile',location:'Zagreb',email:'profile@example.test',phone:'+4917631123428',pdf_personal_details:{birth_age:34},presentation:{dobDisplay:'age'}},[])));
  const items=pages.flat(),contacts=['Zagreb','profile@example.test','+4917631123428','34'].map(text=>items.find(item=>item.text===text));assert.ok(contacts.every(Boolean));assert.equal(new Set(contacts.map(item=>Math.round(item.y))).size,1);
+});
+test('PDF section markers stay vector and guides continue across page breaks',async()=>{
+ const documents=await page.evaluate(async()=>{
+  const result={};for(const sectionMarker of ['plain','dot','guide'])result[sectionMarker]=Array.from(await window.assets.cvPdf({display_name:'Section styling',presentation:{sectionMarker,separator:false,entrySeparators:false,photo:false},experience:[{title:'Position',organization:'Company',description:'Complete readable experience details. '.repeat(400)}]},[{id:'experience',label:'Experience'}]));return result;
+ });
+ for(const [mode,bytes]of Object.entries(documents)){
+  const pdf=await PDFDocument.load(Uint8Array.from(bytes));assert(pdf.getPageCount()>1);let curves=0,lines=0;
+  for(const page of pdf.getPages()){const contents=page.node.Contents();let text='';for(let i=0;i<contents.size();i++)text+=new TextDecoder().decode(decodePDFRawStream(pdf.context.lookup(contents.get(i))).decode());curves+=(text.match(/\bc\n/g)||[]).length;const strokes=(text.match(/\bl\n/g)||[]).length;lines+=strokes;if(mode==='guide')assert(strokes>0,'Every page continues its section guide');}
+  assert.equal(curves>0,mode!=='plain');assert.equal(lines>0,mode==='guide');
+ }
+});
+test('PDF heading gap is independent of entry detail spacing and hidden sections retain no output',async()=>{
+ const read=async gap=>page.evaluate(async gap=>window.inspectAssetPdf(await window.assets.cvPdf({display_name:'Spacing',presentation:{sectionHeadingGap:gap,hiddenSections:['education'],separator:false},experience:[{title:'First position'}],education:[{title:'Hidden education'}]},[{id:'experience',label:'Experience'},{id:'education',label:'Education'}])),gap);
+ const a=(await read(6)).flat(),b=(await read(18)).flat();assert.equal(a.find(item=>item.text==='First position').y-b.find(item=>item.text==='First position').y,12);assert.equal(a.find(item=>item.text==='Experience').y,b.find(item=>item.text==='Experience').y);assert(!b.some(item=>item.text==='Hidden education'||item.text==='Education'));
+});
+test('PDF inline identities retain vector icons and align title issuer and supporting detail',async()=>{
+ const bytes=await page.evaluate(async svg=>{const a=window.assets,logo=await a.sourceLogoData(new File([svg],'Icon.svg',{type:'image/svg+xml'}));return Array.from(await a.cvPdf({display_name:'Inline profile',presentation:{photo:false,separator:false},certifications:[{title:'Qualification',organization:'Institute',description:'Supporting detail.',entry_display:'inline',logos:{icon:logo}}]},[{id:'certifications',label:'Certifications'}]));},svg);
+ const items=(await page.evaluate(bytes=>window.inspectAssetPdf(bytes),bytes)).flat(),title=items.find(item=>item.text==='Qualification'),issuer=items.find(item=>item.text==='Institute'),detail=items.find(item=>item.text==='Supporting detail.');assert(title&&issuer&&detail);assert(title.x<issuer.x);assert(Math.abs(title.y-issuer.y)<2);assert(detail.y<Math.min(title.y,issuer.y));const pdf=await PDFDocument.load(Uint8Array.from(bytes));assert(![...pdf.context.enumerateIndirectObjects()].some(([,object])=>object instanceof PDFRawStream&&object.dict.get(PDFName.of('Subtype'))===PDFName.of('Image')));
 });
 test('PDF actual logo fallback role controls dimensions, while company gap controls text placement',async()=>{
  const generate=async options=>page.evaluate(async({svg,options})=>{

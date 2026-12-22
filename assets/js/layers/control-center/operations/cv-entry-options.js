@@ -30,7 +30,7 @@ export function bindCvEntryOptions({entry,value,section,changed,icon,skillSource
   const target=optionField('name_logo_target',config.entryActions.replaceText,targets,entryOptions(entry).name_logo_target,value=>{entry.dataset.cvNameLogoTarget=value;changed();});
   function syncLogoFields(){
    const enabled=entryOptions(entry).name_as_logo,replace=role.select.value==='wordmark';
-   role.row.hidden=!enabled;role.select.disabled=!enabled;target.row.hidden=!enabled||!replace||section.compact===true||entryOptions(entry).entry_display!=='both';target.select.disabled=target.row.hidden;target.caption.textContent=config.entryActions.replaceText;target.select.setAttribute('aria-label',config.entryActions.replaceText);
+   role.row.hidden=!enabled;role.select.disabled=!enabled;target.row.hidden=!enabled||!replace||section.compact===true||!['both','inline'].includes(entryOptions(entry).entry_display);target.select.disabled=target.row.hidden;target.caption.textContent=config.entryActions.replaceText;target.select.setAttribute('aria-label',config.entryActions.replaceText);
   }
   const name=createSwitchControl({document,label:config.entryActions.nameLogo,checked:entryOptions(entry).name_as_logo,onChange:checked=>{entry.dataset.cvNameLogo=String(checked);syncLogoFields();changed();}});
   syncLogoFields();if(section.id!=='links')menu.append(role.row,target.row);

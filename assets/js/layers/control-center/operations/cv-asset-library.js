@@ -6,6 +6,27 @@ import {showLoading} from './shared/loading-state.js';
 export const cvFileBucket='control-center-cv-files';
 const contexts=new WeakMap();
 const retaining=new WeakMap();
+const thumbnailViews=new WeakMap();
+export function mountPrivateAssetThumbnail(target,row,context){
+ const document=target.ownerDocument,window=document.defaultView;let view=thumbnailViews.get(document);
+ if(!view){
+  const entries=new Map();
+  const cleanup=()=>{for(const [node,state]of entries)if(!node.isConnected){state.cancelled=true;if(state.url)URL.revokeObjectURL(state.url);view.visible?.unobserve(node);entries.delete(node);}if(!entries.size)view.removed.disconnect();};
+  view={entries,removed:new window.MutationObserver(cleanup)};
+  view.visible=new window.IntersectionObserver(changes=>{for(const change of changes)if(change.isIntersecting){view.visible.unobserve(change.target);view.entries.get(change.target)?.load();}});
+  thumbnailViews.set(document,view);
+ }
+ const state={cancelled:false,url:null,load:async()=>{
+  const loading=showLoading(target,'Loading preview');
+  try{
+   const file=row.asset_kind==='photos'?await downloadPhotoAsset(context,row):await downloadLogoAsset(context,row),blob=file.type==='image/svg+xml'?await safeLogoFile(file,{existing:true}):file;
+   if(state.cancelled||!target.isConnected)return;
+   const image=document.createElement('img');image.alt='';state.url=URL.createObjectURL(blob);image.src=state.url;await image.decode();
+   if(!state.cancelled&&target.isConnected){loading.finish(image);target.dataset.thumbnailState='ready';}
+  }catch{if(!state.cancelled&&target.isConnected){loading.finish();target.dataset.thumbnailState='error';}}
+ }};
+ target.dataset.assetKind=row.asset_kind;target.dataset.thumbnailState='loading';view.entries.set(target,state);view.removed.observe(document.body,{childList:true,subtree:true});view.visible.observe(target);
+}
 export const logoAssetKind=role=>['icon','favicon'].includes(role)?'icons':'logos';
 export function registerAssetLibrary(host,context){contexts.set(host,context);}
 export function assetLibraryContext(element){return contexts.get(element.closest('.control-center-cv'));}
@@ -142,6 +163,6 @@ export function openPhotoLibrary({host,context,onSelect,onCancel}){
  let selected=false;
  const choose=async action=>{try{await verifyAssetOwner(context);selected=true;dialog.close();await action();}catch(error){showSaveConfirmation(error.message,host.closest('dialog[open]')||document.body);}};
  host.append(dialog);window.NeuroartanCloseButtons?.initCloseButtonPrimitive(dialog);dialog.addEventListener('close',()=>{dialog.remove();if(!selected)onCancel?.();},{once:true});dialog.showModal();let offset=0;
- async function load(){const loading=showLoading(list,'Loading photos');try{const rows=await listPhotoAssets(context,offset);if(!dialog.isConnected)return;loading.finish();if(!rows.length&&!offset)status.textContent='No photos yet. Add a photo in Library.';offset+=rows.length;for(const row of rows){const button=document.createElement('button');button.type='button';button.className='control-center-inline-action';button.textContent=row.filename;button.onclick=async()=>{button.disabled=true;const opening=showLoading(list,'Opening photo');try{const file=await downloadPhotoAsset(context,row);if(!dialog.isConnected)return;await choose(()=>onSelect(file));}catch(error){if(dialog.isConnected){opening.finish();status.textContent=error.message;}}finally{button.disabled=false;}};list.append(button);}if(rows.length===50){const more=document.createElement('button');more.type='button';more.className='control-center-inline-action';more.textContent='Load more';more.onclick=()=>{more.remove();load();};list.append(more);}}catch(error){if(dialog.isConnected){loading.finish();status.textContent=error.message;}}}
+ async function load(){const loading=showLoading(list,'Loading photos');try{const rows=await listPhotoAssets(context,offset);if(!dialog.isConnected)return;loading.finish();if(!rows.length&&!offset)status.textContent='No photos yet. Add a photo in Library.';offset+=rows.length;for(const row of rows){const button=document.createElement('button');button.type='button';button.className='control-center-inline-action';button.textContent=row.filename;button.onclick=async()=>{button.disabled=true;const opening=showLoading(list,'Opening photo');try{const file=await downloadPhotoAsset(context,row);if(!dialog.isConnected)return;await choose(()=>onSelect(file));}catch(error){if(dialog.isConnected){opening.finish();status.textContent=error.message;}}finally{button.disabled=false;}};list.append(button);const thumbnail=document.createElement('span');thumbnail.className='control-center-cv-asset-thumbnail';button.prepend(thumbnail);mountPrivateAssetThumbnail(thumbnail,{...row,asset_kind:'photos'},context);}if(rows.length===50){const more=document.createElement('button');more.type='button';more.className='control-center-inline-action';more.textContent='Load more';more.onclick=()=>{more.remove();load();};list.append(more);}}catch(error){if(dialog.isConnected){loading.finish();status.textContent=error.message;}}}
  load();return dialog;
 }

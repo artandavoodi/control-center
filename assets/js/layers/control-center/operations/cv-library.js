@@ -6,7 +6,7 @@ import {monochromeIcon} from './assets.js';
 import {createSwitchControl} from './shared/switch-control.js';
 import {showLoading} from './shared/loading-state.js';
 import {mountWorkspaceTabs} from './shared/workspace-tabs.js';
-import {registerAssetLibrary,assetLibraryContext,profileAssetInUse,retainPrivateAsset,validatePhotoAsset} from './cv-asset-library.js';
+import {registerAssetLibrary,assetLibraryContext,profileAssetInUse,retainPrivateAsset,validatePhotoAsset,mountPrivateAssetThumbnail} from './cv-asset-library.js';
 import {safeLogoFile} from './cv-asset-codec.js';
 
 const bucket='control-center-cv-files';
@@ -33,6 +33,7 @@ export function bindCvLibrary({host,client,user,e,icon,isCurrent,synchronize=asy
  function changeType(row){const dialog=filePanel(row,'Change document type'),body=dialog.querySelector('section'),form=body.appendChild(document.createElement('form'));form.innerHTML=`<label><span data-cv-label>Document type</span><select name="category">${config.library.categories.map(item=>`<option value="${item.id}"${item.id===row.category?' selected':''}>${e(item.label)}</option>`).join('')}</select></label><button type="submit" class="ui-button control-center-profile-add">${monochromeIcon(config.icons.save)}<span>Save</span></button><p role="status"></p>`;form.onsubmit=async event=>{event.preventDefault();form.inert=true;try{await verifyOwner();const result=await client.rpc('control_center_set_cv_file_category',{target:row.id,new_category:form.elements.category.value,expected_revision:row.revision||1});if(result.error)throw Error('Document type was not saved. Refresh the library and try again.');dialog.close();await load();showSaveConfirmation('Document type saved.');}catch(error){form.querySelector('[role=status]').textContent=error.message;}finally{form.inert=false;}};}
  function rowMarkup(row){
   const entry=document.createElement('article');entry.className='control-center-cv-library-entry';const category=kind==='documents'?config.library.categories.find(item=>item.id===row.category)?.label||'Document':row.mime_type==='image/svg+xml'?'Vector SVG':kind==='photos'?'Photo':'Raster PNG';entry.innerHTML=`<div><p>${e(row.filename)}</p><span class="control-center-field-note">${e(category)}</span>${row.description?`<p class="control-center-field-note">${e(row.description)}</p>`:''}</div><span data-library-options></span>`;list.append(entry);
+  if(kind!=='documents'){const thumbnail=host.ownerDocument.createElement('button');thumbnail.type='button';thumbnail.className='control-center-cv-asset-thumbnail ui-icon-button';thumbnail.setAttribute('aria-label','Preview '+row.filename);thumbnail.onclick=()=>preview(row);entry.insertBefore(thumbnail,entry.querySelector('[data-library-options]'));mountPrivateAssetThumbnail(thumbnail,{...row,asset_kind:kind},assetLibraryContext(host));}
   bindRecordOptions({host:entry,before:entry.querySelector('[data-library-options]'),icon,title:config.library.optionsTitles[row.asset_kind||kind],triggerLabel:'More',actions:[
    {label:'Preview',icon:config.icons.document,run:()=>preview(row)},
    {label:'Rename and describe',icon:config.optionIcons.layout,run:()=>edit(row)},

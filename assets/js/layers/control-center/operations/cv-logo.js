@@ -1,7 +1,7 @@
 import config from '../../../../data/control-center/cv.json' with {type:'json'};
 import {searchLogoImages,fetchLogoImage} from './cv-logo-search.js';
 import {readLogoData,sourceLogoData,safeLogoFile} from './cv-asset-codec.js';
-import {assetLibraryContext,listLogoAssets,downloadLogoAsset,retainLogoAsset,logoAssetKind} from './cv-asset-library.js';
+import {assetLibraryContext,listLogoAssets,downloadLogoAsset,retainLogoAsset,logoAssetKind,mountPrivateAssetThumbnail} from './cv-asset-library.js';
 import {registeredBrandAssets,brandAssetFile} from './cv-brand-assets.js';
 
 export function cvLogo(value){return readLogoData(value);}
@@ -45,7 +45,7 @@ export function bindCvLogoSource({field,choose,input,entry,icon,onSelectFile,onC
   library.disabled=true;message.textContent='';if(!append){libraryOffset=0;results.replaceChildren();}
   try{const context=assetLibraryContext(field);if(!context)throw Error('Your library is unavailable.');const rows=await listLogoAssets(context,libraryOffset);if(!dialog.open)return;
    message.textContent=rows.length||libraryOffset?'':'No logos or icons yet. Add them in Library.';libraryOffset+=rows.length;
-   for(const row of rows){const button=document.createElement('button');button.type='button';button.className='control-center-inline-action';button.textContent=row.filename+(row.mime_type==='image/svg+xml'?' · Vector SVG':' · Raster PNG');button.onclick=async()=>{button.disabled=true;try{await onSelectFile(await downloadLogoAsset(context,row),{reused:true});refresh();message.textContent='';}catch(error){message.textContent=error.message;}finally{button.disabled=false;}};results.append(button);}
+   for(const row of rows){const button=document.createElement('button');button.type='button';button.className='control-center-inline-action';button.textContent=row.filename+(row.mime_type==='image/svg+xml'?' · Vector SVG':' · Raster PNG');button.onclick=async()=>{button.disabled=true;try{await onSelectFile(await downloadLogoAsset(context,row),{reused:true});refresh();message.textContent='';}catch(error){message.textContent=error.message;}finally{button.disabled=false;}};results.append(button);const thumbnail=document.createElement('span');thumbnail.className='control-center-cv-asset-thumbnail';button.prepend(thumbnail);mountPrivateAssetThumbnail(thumbnail,row,context);}
   if(rows.length===50){const more=document.createElement('button');more.type='button';more.className='control-center-inline-action';more.textContent='Load more';more.onclick=()=>{more.remove();loadLibrary(true);};results.append(more);}
   }catch(error){message.textContent=error.message;}finally{library.disabled=false;}
  };

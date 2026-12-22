@@ -7727,6 +7727,18 @@
     "publicPath": "/registry/icons/public/assets/system/reviews/reviewing.svg",
     "sourcePath": "/Users/artan/Documents/Neuroartan/control-center/registry/icons/source/system/reviews/reviewing.svg"
   },
+  "system/social/apple-music": {
+    "id": "system/social/apple-music",
+    "path": "system/social/apple-music.svg",
+    "publicPath": "/registry/icons/public/assets/system/social/apple-music.svg",
+    "sourcePath": "/Users/artan/Documents/Neuroartan/control-center/registry/icons/source/system/social/apple-music.svg"
+  },
+  "system/social/bandcamp": {
+    "id": "system/social/bandcamp",
+    "path": "system/social/bandcamp.svg",
+    "publicPath": "/registry/icons/public/assets/system/social/bandcamp.svg",
+    "sourcePath": "/Users/artan/Documents/Neuroartan/control-center/registry/icons/source/system/social/bandcamp.svg"
+  },
   "system/social/behance": {
     "id": "system/social/behance",
     "path": "system/social/behance.svg",
@@ -7738,6 +7750,12 @@
     "path": "system/social/discord.svg",
     "publicPath": "/registry/icons/public/assets/system/social/discord.svg",
     "sourcePath": "/Users/artan/Documents/Neuroartan/control-center/registry/icons/source/system/social/discord.svg"
+  },
+  "system/social/dribbble": {
+    "id": "system/social/dribbble",
+    "path": "system/social/dribbble.svg",
+    "publicPath": "/registry/icons/public/assets/system/social/dribbble.svg",
+    "sourcePath": "/Users/artan/Documents/Neuroartan/control-center/registry/icons/source/system/social/dribbble.svg"
   },
   "system/social/email": {
     "id": "system/social/email",

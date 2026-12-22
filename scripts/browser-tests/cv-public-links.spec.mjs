@@ -20,6 +20,13 @@ test('Tab links remain separate and opacity interaction creates no tooltip',asyn
 test('An intentionally empty footer scope hides links without creating another tab',async({page})=>{
  await open(page,{publicLinksPlacement:'footer',publicLinksSections:[]});await expect(page.locator('[data-public-links-footer]')).toBeHidden();await expect(page.getByRole('tab',{name:'Links',exact:true})).toHaveCount(0);
 });
+test('Section visibility and tooltip labels preserve the underlying public content',async({page})=>{
+ await open(page,{hiddenSections:['experience'],tooltipContent:'label'});await expect(page.getByRole('tab',{name:'Experience',exact:true})).toHaveCount(0);await page.getByRole('tab',{name:'Links',exact:true}).click();await expect(page.getByRole('link',{name:'Portfolio',exact:true})).toHaveAttribute('data-label','Portfolio');
+ await page.reload();await expect(page.getByRole('tab',{name:'Experience',exact:true})).toHaveCount(0);
+});
+test('Hiding Links hides its footer without creating an empty tab',async({page})=>{
+ await open(page,{hiddenSections:['links'],publicLinksPlacement:'footer'});await expect(page.locator('[data-public-links-footer]')).toHaveCount(0);await expect(page.getByRole('tab',{name:'Links',exact:true})).toHaveCount(0);await expect(page.getByRole('tab',{name:'Profile',exact:true})).toBeVisible();
+});
 test('Contact details share a desktop row and never leave age isolated from phone',async({page},info)=>{
  await open(page);const geometry=await page.locator('.control-center-cv-public-contacts').evaluate(node=>[...node.children].map(child=>({label:child.getAttribute('aria-label'),y:child.getBoundingClientRect().y})));
  const age=geometry.find(row=>row.label==='Age'),phone=geometry.find(row=>row.label==='Phone number');expect(age).toBeTruthy();expect(phone).toBeTruthy();expect(Math.abs(age.y-phone.y)).toBeLessThan(1);

@@ -10,6 +10,10 @@
 .control-center-profile-add { justify-self:start; background:var(--status-success-color); color:var(--color-white); margin-block-start:var(--spacing-lg); }
 .control-center-cv-library-entry { display:flex; align-items:center; justify-content:space-between; gap:var(--spacing-lg); padding-block:var(--spacing-md); }
 .control-center-cv-library-entry > div { min-inline-size:0; overflow-wrap:anywhere; }
+.control-center-cv-library-entry > div:first-of-type { flex:1; }
+.control-center-cv-asset-thumbnail { display:inline-flex; align-items:center; justify-content:center; flex:0 0 var(--avatar-size); inline-size:var(--avatar-size); block-size:var(--avatar-size); overflow:hidden; border-radius:var(--avatar-radius); background:var(--bg-color); }
+.control-center-cv-asset-thumbnail img { inline-size:100%; block-size:100%; object-fit:contain; }
+.control-center-cv-asset-thumbnail[data-asset-kind=photos] img { object-fit:cover; }
 .control-center-cv-file-content { inline-size:min(var(--site-max-width),calc(100% - var(--spacing-xl) * 2)); margin:var(--spacing-lg) auto; }
 .control-center-cv-file-content img { display:block; max-inline-size:100%; block-size:auto; margin-inline:auto; }
 .control-center-cv-file-content form,.control-center-cv-file-content label { display:grid; gap:var(--spacing-lg); }
@@ -133,6 +137,8 @@ body[data-cv-public] .control-center-cv-public:has(.control-center-cv-public-cov
 .control-center-cv-public-entry-logo img { inline-size:100%; block-size:calc(var(--cv-entry-logo-base,var(--icon-size-md)) * var(--cv-logo-scale,1)); object-fit:contain; }
 .control-center-profile-employer { display:flex; align-items:center; gap:var(--cv-logo-company-gap,var(--spacing-md)); min-inline-size:0; }
 .control-center-profile-employer > [data-entry-title] { min-inline-size:0; overflow-wrap:anywhere; }
+.control-center-profile-inline-identity { display:flex; flex:1; flex-wrap:wrap; align-items:center; gap:var(--cv-logo-company-gap,var(--spacing-md)); min-inline-size:0; }
+.control-center-profile-inline-identity > h2 { min-inline-size:0; }
 .control-center-profile-name-logo { display:block; inline-size:auto; max-inline-size:100%; block-size:calc(var(--control-height-lg) * var(--cv-logo-scale,1)); object-fit:contain; }
 .control-center-cv-public-profile .control-center-cv-entry-logo { inline-size:calc(var(--icon-size-md) * var(--cv-logo-scale,1)); block-size:calc(var(--icon-size-md) * var(--cv-logo-scale,1)); }
 .control-center-cv-public-profile :is(.control-center-cv-public-logo,.control-center-profile-name-logo,.control-center-cv-entry-logo)[data-logo-role=icon] { inline-size:calc(var(--icon-size-lg) / var(--accessibility-icon-scale,1) * var(--cv-logo-scale,1)); block-size:calc(var(--icon-size-lg) / var(--accessibility-icon-scale,1) * var(--cv-logo-scale,1)); }

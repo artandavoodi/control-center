@@ -75,6 +75,8 @@ test('Link mode helper opts in explicitly without tooltip attributes in opacity 
  assert.equal(profileLinkTooltipClass({linkInteraction:'opacity'}),'');
  assert.equal(profileLinkAttributes({linkInteraction:'opacity'},'secret tooltip',e),' data-profile-link-interaction="opacity"');
  assert.match(profileLinkAttributes({},'<link>',e),/data-label="&lt;link>"/);
+ assert.match(profileLinkAttributes({tooltipContent:'label'},'https://example.test/',e,'Portfolio'),/data-label="Portfolio"/);
+ assert.doesNotMatch(profileLinkAttributes({tooltipContent:'label'},'https://example.test/',e,'Portfolio'),/https:/);
  assert.equal(profileLogoScale({},'unregistered'),1);
 });
 test('Layout date schema normalizes all four modes and rejects invalid values',()=>{

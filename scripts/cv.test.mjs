@@ -12,6 +12,13 @@ import {recognizeLanguage} from '../assets/js/layers/control-center/operations/p
 import {publicProfileLink} from '../assets/js/layers/control-center/operations/profile-link.js';
 import {publicPersonalDetails,personalValues} from '../assets/js/layers/control-center/operations/profile-personal.js';
 import {prepareProfileQr} from '../assets/js/layers/control-center/operations/profile-qr.js';
+import config from '../assets/data/control-center/cv.json' with {type:'json'};
+test('Expanded platform handles remain in dynamic links without adding unsupported identity fields',()=>{
+ for(const field of config.socialLinks.filter(field=>field.dynamicOnly)){
+  const url=field.allowHandle===false?(field.base||'https://artist.bandcamp.com/')+'artist/123':new URL((field.handlePrefix||'')+'artist',field.base).href;
+  const cv=normalizeCv({links:[{platform:field.id,label:field.label,url}]});assert.equal(cv.links[0].platform,field.id);assert.equal(cv.links[0].url,url);assert(!Object.hasOwn(cv,field.id));assert(!Object.hasOwn(visibleCv(cv),field.id));
+ }
+});
 test('Personal details default to private and public links expose no account identifier',()=>{
  assert.deepEqual(publicPersonalDetails({nationality:'HR',place_of_birth:'Zagreb'}),{});
  assert.deepEqual(publicPersonalDetails({nationality:'HR',place_of_birth:'Zagreb',personal_visibility:{nationality:'public',place_of_birth:'recruiters'}}),{nationality:'HR'});

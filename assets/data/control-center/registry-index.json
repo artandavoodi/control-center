@@ -9424,6 +9424,7 @@
       ],
       "source": "registry/tokens/manifests/runtime-tokens.json",
       "brands": [
+        "control-center",
         "neuroartan",
         "store",
         "artanrecords",
@@ -52722,6 +52723,7 @@
       ],
       "source": "registry/tokens/manifests/runtime-tokens.json",
       "brands": [
+        "control-center",
         "neuroartan",
         "store",
         "artanrecords",
@@ -52791,6 +52793,7 @@
       ],
       "source": "registry/tokens/manifests/runtime-tokens.json",
       "brands": [
+        "control-center",
         "neuroartan",
         "store",
         "artanrecords",
@@ -133509,6 +133512,7 @@
       "hasArtwork": true,
       "sha256": "4299ed3adc9014ed27b6f9b49a47a5de9af0f46d12aad9d9e483951204f33c90",
       "brands": [
+        "control-center",
         "neuroartan",
         "artanrecords",
         "studio",
@@ -133516,6 +133520,14 @@
         "artan-live"
       ],
       "usage": [
+        {
+          "brand": "control-center",
+          "evidence": [
+            "assets/data/control-center/cv.json",
+            "assets/js/layers/control-center/operations/dist.js",
+            "assets/js/layers/control-center/operations/public-cv.dist.js"
+          ]
+        },
         {
           "brand": "neuroartan",
           "evidence": [
@@ -133565,10 +133577,19 @@
       "hasArtwork": true,
       "sha256": "02bac3d2cb8c1091aeae61219803dadbb4364dd636e50f60567d25dfcde7c12c",
       "brands": [
+        "control-center",
         "studio",
         "artanrecords"
       ],
       "usage": [
+        {
+          "brand": "control-center",
+          "evidence": [
+            "assets/data/control-center/cv.json",
+            "assets/js/layers/control-center/operations/dist.js",
+            "assets/js/layers/control-center/operations/public-cv.dist.js"
+          ]
+        },
         {
           "brand": "studio",
           "evidence": [
@@ -133697,12 +133718,21 @@
       "hasArtwork": true,
       "sha256": "6b0add3deed8bd8e774bb84c39d837e5f761136eca83a927cd49a5da37d46edb",
       "brands": [
+        "control-center",
         "neuroartan",
         "artanrecords",
         "studio",
         "artist"
       ],
       "usage": [
+        {
+          "brand": "control-center",
+          "evidence": [
+            "assets/data/control-center/cv.json",
+            "assets/js/layers/control-center/operations/dist.js",
+            "assets/js/layers/control-center/operations/public-cv.dist.js"
+          ]
+        },
         {
           "brand": "neuroartan",
           "evidence": [
@@ -134564,6 +134594,61 @@
       ]
     },
     {
+      "id": "system/social/apple-music",
+      "path": "system/social/apple-music.svg",
+      "publicPath": "/registry/icons/public/assets/system/social/apple-music.svg",
+      "source": "registry/icons/source/system/social/apple-music.svg",
+      "tags": [
+        "system",
+        "social",
+        "apple",
+        "music"
+      ],
+      "category": "system/social",
+      "hasArtwork": false,
+      "sha256": "f0f046a6dc89f8c70da1f120080d69c219bfcf48d0448b0bcef3186dbeb45944",
+      "brands": [
+        "control-center"
+      ],
+      "usage": [
+        {
+          "brand": "control-center",
+          "evidence": [
+            "assets/data/control-center/cv.json",
+            "assets/js/layers/control-center/operations/dist.js",
+            "assets/js/layers/control-center/operations/public-cv.dist.js"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "system/social/bandcamp",
+      "path": "system/social/bandcamp.svg",
+      "publicPath": "/registry/icons/public/assets/system/social/bandcamp.svg",
+      "source": "registry/icons/source/system/social/bandcamp.svg",
+      "tags": [
+        "system",
+        "social",
+        "bandcamp"
+      ],
+      "category": "system/social",
+      "hasArtwork": false,
+      "sha256": "f0f046a6dc89f8c70da1f120080d69c219bfcf48d0448b0bcef3186dbeb45944",
+      "brands": [
+        "control-center"
+      ],
+      "usage": [
+        {
+          "brand": "control-center",
+          "evidence": [
+            "assets/data/control-center/cv.json",
+            "assets/js/layers/control-center/operations/dist.js",
+            "assets/js/layers/control-center/operations/public-cv.dist.js"
+          ]
+        }
+      ]
+    },
+    {
       "id": "system/social/behance",
       "path": "system/social/behance.svg",
       "publicPath": "/registry/icons/public/assets/system/social/behance.svg",
@@ -134611,13 +134696,49 @@
       "hasArtwork": true,
       "sha256": "79da51db85b819f400924916d0439585d76a6e4f44a6f7f05485b00d0dbd35f9",
       "brands": [
+        "control-center",
         "neuroartan"
       ],
       "usage": [
         {
+          "brand": "control-center",
+          "evidence": [
+            "assets/data/control-center/cv.json",
+            "assets/js/layers/control-center/operations/dist.js",
+            "assets/js/layers/control-center/operations/public-cv.dist.js"
+          ]
+        },
+        {
           "brand": "neuroartan",
           "evidence": [
             "docs/assets/data/layers/website/profile/social-links.json"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "system/social/dribbble",
+      "path": "system/social/dribbble.svg",
+      "publicPath": "/registry/icons/public/assets/system/social/dribbble.svg",
+      "source": "registry/icons/source/system/social/dribbble.svg",
+      "tags": [
+        "system",
+        "social",
+        "dribbble"
+      ],
+      "category": "system/social",
+      "hasArtwork": false,
+      "sha256": "f0f046a6dc89f8c70da1f120080d69c219bfcf48d0448b0bcef3186dbeb45944",
+      "brands": [
+        "control-center"
+      ],
+      "usage": [
+        {
+          "brand": "control-center",
+          "evidence": [
+            "assets/data/control-center/cv.json",
+            "assets/js/layers/control-center/operations/dist.js",
+            "assets/js/layers/control-center/operations/public-cv.dist.js"
           ]
         }
       ]
@@ -134876,12 +134997,21 @@
       "hasArtwork": true,
       "sha256": "ed85ee2736e27b70222d13216facc668fc545fb962d01468a460d8c2248ffba5",
       "brands": [
+        "control-center",
         "neuroartan",
         "artanrecords",
         "studio",
         "artist"
       ],
       "usage": [
+        {
+          "brand": "control-center",
+          "evidence": [
+            "assets/data/control-center/cv.json",
+            "assets/js/layers/control-center/operations/dist.js",
+            "assets/js/layers/control-center/operations/public-cv.dist.js"
+          ]
+        },
         {
           "brand": "neuroartan",
           "evidence": [
@@ -134927,11 +135057,20 @@
       "hasArtwork": true,
       "sha256": "94f7062f3106f4379a3ab1de21e71afc2900792e0f7eb68b8d877eb799c8bd3b",
       "brands": [
+        "control-center",
         "neuroartan",
         "studio",
         "artanrecords"
       ],
       "usage": [
+        {
+          "brand": "control-center",
+          "evidence": [
+            "assets/data/control-center/cv.json",
+            "assets/js/layers/control-center/operations/dist.js",
+            "assets/js/layers/control-center/operations/public-cv.dist.js"
+          ]
+        },
         {
           "brand": "neuroartan",
           "evidence": [

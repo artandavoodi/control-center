@@ -7,5 +7,6 @@ export function displayedEntry(row){
  const mode=normalizeEntryDisplay(row.entry_display);
  if(mode==='organization'&&row.organization)return {...row,title:row.organization,organization:'',name_logo_target:'title'};
  if(mode==='title')return {...row,organization:'',name_logo_target:'title'};
+ if(mode==='inline')return {...row,identity_inline:true,logo_beside_title:true};
  return {...row,logo_beside_title:true};
 }

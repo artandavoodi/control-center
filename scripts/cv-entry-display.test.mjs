@@ -5,8 +5,8 @@ import {normalizeEntryDisplay} from '../assets/js/layers/control-center/operatio
 import {normalizeCv,visibleCv} from '../assets/js/layers/control-center/operations/cv-model.js';
 import {entryOptions} from '../assets/js/layers/control-center/operations/cv-entry-options.js';
 
-test('Entry display defaults to both and accepts only its three saved IDs',()=>{
- for(const value of ['organization','title','both'])assert.equal(normalizeEntryDisplay(value),value);
+test('Entry display defaults to both and accepts only registered display IDs',()=>{
+ for(const value of ['organization','title','both','inline'])assert.equal(normalizeEntryDisplay(value),value);
  for(const value of [undefined,null,'',true,1,{},[],'issuer','certificate','BOTH'])assert.equal(normalizeEntryDisplay(value),'both');
 });
 test('Display normalization preserves both stored texts without changing other row options',()=>{
@@ -27,7 +27,7 @@ test('Entry datasets persist display independently from wordmark replacement and
  assert.equal(value.entry_display,'title');assert.equal(value.name_logo_target,'organization');assert.equal(value.visible,false);assert.equal(entryOptions({dataset:{}}).entry_display,'both');
 });
 test('Certificate choices are explicit while compact skills expose no second text choice',()=>{
- assert.deepEqual(config.sections.find(section=>section.id==='certifications').displayOptions,[{id:'organization',label:'Issuer only'},{id:'title',label:'Certificate only'},{id:'both',label:'Issuer and certificate'}]);
+ assert.deepEqual(config.sections.find(section=>section.id==='certifications').displayOptions,[{id:'organization',label:'Issuer only'},{id:'title',label:'Certificate only'},{id:'both',label:'Issuer and certificate'},{id:'inline',label:'Certificate and issuer, inline'}]);
  assert.equal(config.sections.find(section=>section.id==='skills').displayOptions,undefined);
  const cv=normalizeCv({certifications:[{title:'Title',organization:'Issuer',entry_display:'organization'}]});assert.equal(visibleCv(cv).certifications[0].entry_display,'organization');
 });

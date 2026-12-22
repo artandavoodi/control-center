@@ -13,6 +13,7 @@ export function normalizeCvPresentation(value={}, {channel='pdf'}={}){
  result.dobDisplay=normalizeDobDisplay(value.dobDisplay);
  for(const field of config.presentation.selects||[])result[field.id]=field.options.some(option=>option.id===value[field.id])?value[field.id]:field.default;
  result.sectionOrder=profileSectionOrder(value.sectionOrder,channel);
+ result.hiddenSections=Array.isArray(value.hiddenSections)?[...new Set(value.hiddenSections.filter(id=>[...config.sections.map(section=>section.id),'links'].includes(id)))]:[];
  const linkSections=['personal',...config.sections.map(section=>section.id)];
  result.publicLinksSections=Array.isArray(value.publicLinksSections)?[...new Set(value.publicLinksSections.filter(section=>linkSections.includes(section)))]:linkSections;
  for(const field of config.presentation.textFields)result[field.id]=typeof value[field.id]==='string'?value[field.id].trim().slice(0,field.maxLength):field.default;

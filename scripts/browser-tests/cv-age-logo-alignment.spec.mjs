@@ -77,6 +77,16 @@ test('Company rows and heading rows remain independently selectable after shared
  const company=institution.locator('div.control-center-profile-employer'),heading=institution.locator('h2.control-center-profile-employer');await expect(company).toHaveCount(1);await expect(heading).toHaveCount(1);
  await expect(company).toHaveText('Institute');await expect(heading.locator('[data-entry-title]')).toHaveText('Institution Certificate');await square(company.locator('img'),72);
 });
+test('Inline career identities align icon title and issuer while keeping details below',async({page})=>{
+ await setup(page);await page.evaluate(()=>{
+  const canvas=document.createElement('canvas');canvas.width=canvas.height=32;canvas.getContext('2d').fillRect(8,8,16,16);const logo=canvas.toDataURL(),row={title:'Qualification',organization:'Institute',entry_display:'inline',description:'Readable supporting details.',logos:{icon:logo}};
+  window.mountAlignmentProfile(null,{first_name:'Inline',last_name:'Profile',experience:[row],education:[row],certifications:[row],skills:[{title:'Design',organization:'75%',description:'Practical design experience.'}],publicPresentation:{photo:false,iconLogoScale:100,metadataOpacity:40}});
+ });
+ for(const section of ['Experience','Education','Certifications']){
+  await page.getByRole('tab',{name:section,exact:true}).click();const panel=page.getByRole('tabpanel',{name:section,exact:true}),identity=panel.locator('.control-center-profile-inline-identity'),logo=identity.locator('img'),title=identity.locator('[data-entry-title]'),issuer=identity.locator('.control-center-cv-public-organization');await square(logo,24);await centersMatch(logo,title);await centersMatch(title,issuer);const a=await logo.boundingBox(),b=await title.boundingBox(),c=await issuer.boundingBox();expect(a.x+a.width).toBeLessThanOrEqual(b.x);expect(b.x+b.width).toBeLessThanOrEqual(c.x);await expect(issuer).toHaveCSS('opacity','0.4');await expect(panel.getByText('Readable supporting details.',{exact:true})).toBeVisible();
+ }
+ await page.getByRole('tab',{name:'Skills',exact:true}).click();await expect(page.getByText('Practical design experience.',{exact:true})).toBeVisible();expect(await page.locator('body').evaluate(node=>node.scrollWidth<=innerWidth)).toBe(true);
+});
 
 test('Current public record reproduction is read-only and uses current source rendering',async({page})=>{
  test.skip(!liveUrl,'Set CONTROL_PUBLIC_PROFILE_URL to the user-provided current public record URL.');

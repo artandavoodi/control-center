@@ -18,7 +18,7 @@ export function applyProfileLayoutVariables(node,presentation){
 
 // Renderers call this only for intentional profile, document, and career anchors.
 // Generic buttons and unrelated links must not participate in this preference.
-export function profileLinkAttributes(presentation,tooltip,e){
- return presentation?.linkInteraction==='opacity'?' data-profile-link-interaction="opacity"':` data-profile-link-interaction="tooltip" data-label="${e(tooltip)}" data-tooltip-position="top"`;
+export function profileLinkAttributes(presentation,tooltip,e,label=tooltip){
+ return presentation?.linkInteraction==='opacity'?' data-profile-link-interaction="opacity"':` data-profile-link-interaction="tooltip" data-label="${e(presentation?.tooltipContent==='label'?label:tooltip)}" data-tooltip-position="top"`;
 }
 export function profileLinkTooltipClass(presentation){return presentation?.linkInteraction==='opacity'?'':'ui-hover-tooltip';}

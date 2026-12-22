@@ -3,9 +3,13 @@ import assert from 'node:assert/strict';
 import {normalizeCvPresentation,layoutFieldVisible} from '../assets/js/layers/control-center/operations/cv-presentation.js';
 import {usedProfileLogoRoles} from '../assets/js/layers/control-center/operations/cv-logo.js';
 import {profileLogoScale} from '../assets/js/layers/control-center/operations/cv-presentation-layout.js';
+import {orderedProfileSections} from '../assets/js/layers/control-center/operations/cv-section-order.js';
 
 const png='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVQIHWP4z8DwHwAFgAI/ScLbtAAAAABJRU5ErkJggg==';
 const visible=(id,values,channel='public',channels)=>layoutFieldVisible({id,...(channels?{channels}:{})},values,channel);
+test('Section visibility, hover labels and PDF marker sizes are bounded per layout',()=>{
+ const p=normalizeCvPresentation({hiddenSections:['skills','skills','personal','unknown'],tooltipContent:'label',sectionMarker:'guide',sectionMarkerSize:99,sectionGuideWidth:0,sectionHeadingScale:999,sectionHeadingGap:-1});assert.deepEqual(p.hiddenSections,['skills']);assert.equal(p.tooltipContent,'label');assert.equal(p.sectionMarker,'guide');assert.equal(p.sectionMarkerSize,8);assert.equal(p.sectionGuideWidth,0.5);assert.equal(p.sectionHeadingScale,175);assert.equal(p.sectionHeadingGap,0);assert(!orderedProfileSections(p).some(section=>section.id==='skills'));assert.equal(normalizeCvPresentation({}).sectionMarker,'plain');assert.equal(normalizeCvPresentation({}).tooltipContent,'url');
+});
 test('Name logo size has independent bounds and retains legacy name scale only as fallback',()=>{
  assert.equal(normalizeCvPresentation({nameScale:120}).nameLogoScale,120);
  assert.equal(normalizeCvPresentation({nameScale:120,nameLogoScale:25}).nameLogoScale,25);
