@@ -1,0 +1,30 @@
+import {createCvAssetFixture} from './cv-asset-fixture.mjs';
+import {bindCvLibrary} from '../assets/js/layers/control-center/operations/cv-library.js';
+import {bindProfileDocuments} from '../assets/js/layers/control-center/operations/cv-document-links.js';
+
+export function mountInternalDocumentFixture(){
+ document.body.innerHTML='<div class="control-center-app"><main class="control-center-operations"><section class="control-center-cv"><section id="document-library"></section><section id="document-link-target"></section></section></main></div>';
+ const root=document.querySelector('.control-center-cv'),fixture=createCvAssetFixture(root),{client,user,rows,objects}=fixture,baseRpc=client.rpc,sources=new Map();
+ const canvas=document.createElement('canvas');canvas.width=240;canvas.height=60;const ctx=canvas.getContext('2d');ctx.beginPath();ctx.moveTo(20,40);ctx.lineTo(80,10);ctx.lineTo(180,45);ctx.lineWidth=3;ctx.stroke();const signature=canvas.toDataURL('image/png').split(',')[1];
+ const state={...fixture,sources,saveCalls:0,exportCalls:0,failSaveAfterCommit:false,failExportAfterCommit:false,failExportBeforeCommit:false,signatureSaves:0};
+ const response=value=>({data:structuredClone(value)});
+ client.rpc=async(name,args={})=>{
+  if(name==='signature_library_list')return response([{id:'96000000-0000-0000-0000-000000000092',title:'Saved mark',image_base64:signature,is_default:true}]);
+  if(name==='signature_library_save'){state.signatureSaves++;return response('96000000-0000-0000-0000-000000000092');}
+  if(name==='control_center_internal_document_list')return response([...sources.values()].filter(row=>!row.archived).slice(args.page_offset,args.page_offset+50).map(row=>({id:row.id,title:row.content.title,category:row.content.category,revision:row.revision,updated_at:row.updated_at,export_file_id:row.export_file_id,export_revision:row.export_revision})));
+  if(name==='control_center_internal_document_read'){if(state.failReadOnce){state.failReadOnce=false;return {error:{message:'Read interrupted'}};}return response(sources.get(args.target)||null);}
+  if(name==='control_center_internal_document_save'){
+   state.saveCalls++;const previous=sources.get(args.target);if(previous&&previous.revision!==args.expected_revision)return {error:{code:'40001'}};
+   const row={...previous,id:args.target,content:structuredClone(args.value),revision:(previous?.revision||0)+1,updated_at:'2026-12-22T10:00:00Z'};sources.set(row.id,row);if(state.failSaveAfterCommit){state.failSaveAfterCommit=false;return {error:{message:'Unknown result'}};}return response(row);
+  }
+  if(name==='control_center_internal_document_export'){
+   state.exportCalls++;if(state.failExportBeforeCommit){state.failExportBeforeCommit=false;return {error:{message:'Export failed'}};}
+   const row=sources.get(args.target),file=rows.find(file=>file.id===args.file_id),blob=objects.get('control-center-cv-files/'+user.id+'/'+args.file_id);if(!row||row.revision!==args.expected_revision||!file||!blob||file.public_visible)throw Error('Invalid synthetic export');Object.assign(row,{export_file_id:args.file_id,export_revision:row.revision});if(state.failExportAfterCommit){state.failExportAfterCommit=false;if(state.failExportRecoveryRead)state.failReadOnce=true;return {error:{message:'Unknown export result'}};}return response(row);
+  }
+  if(name==='control_center_internal_document_archive'){const row=sources.get(args.target);if(!row||row.revision!==args.expected_revision)return {error:{code:'40001'}};row.archived=true;row.revision++;return response(true);}
+  return baseRpc(name,args);
+ };
+ const escape=value=>String(value??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('"','&quot;'),icon=()=>'<svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="2"/></svg>';
+ const refresh=bindCvLibrary({host:document.getElementById('document-library'),client,user,e:escape,icon,isCurrent:()=>true,documentDefaults:()=>({sender:'Synthetic Staff',signerName:'Synthetic Staff'})});refresh();
+ const links=bindProfileDocuments({host:root,client,user,initial:{},changed:()=>{},e:escape,icon,isCurrent:()=>true});links.bind(document.getElementById('document-link-target'),[]);state.links=links;window.internalFixture=state;return state;
+}

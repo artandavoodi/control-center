@@ -1,6 +1,6 @@
 # Control Center Help
 
-Version 0.1.0 · Build 2d765151877b2682
+Version 0.1.0 · Build 85cb7cc39b48332d
 
 Generated from `assets/data/control-center/help.json`. Do not edit this document directly.
 
@@ -89,6 +89,24 @@ Review the selected release and its required audio, artwork, metadata, credits a
 A saved draft or completed review is not delivery to music services. Distribution, royalty accounting and payouts require their own connected services and explicit operational confirmation.
 
 ## Account & safety
+
+### Write and reuse internal documents
+
+Create a motivation letter, proposal or other private document.
+
+Professional profile → Library separates uploaded Documents from editable Internal documents. Add file stores an existing file; Add document opens an editable source with its own type, content, header, footer, signature and layout settings.
+
+Save keeps the editor open and creates a private PDF in Documents. Editing and saving the source creates a new PDF version without replacing an earlier exported file. Link that saved PDF using Link document in a profile section; allow public access only through the Library sharing control when intended.
+
+A contract draft in this editor is an ordinary document, not an issued agreement or recorded contract signature. Use Agreements for the governed contract review and signing workflow.
+
+### Manage saved signatures
+
+Reuse your saved signatures across documents and agreements.
+
+Open My account → Signature to add, select, set a default or remove a saved signature. These are the same saved signatures offered in internal documents and agreements.
+
+Choosing a signature here does not sign a contract or document. Internal documents include it only when Include signature is enabled. Previously saved document signatures remain unchanged when a saved signature is removed.
 
 ### Build and share your professional profile
 

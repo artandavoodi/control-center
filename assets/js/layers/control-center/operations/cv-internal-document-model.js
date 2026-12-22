@@ -1,0 +1,28 @@
+import config from '../../../../data/control-center/internal-documents.json' with {type:'json'};
+import profileConfig from '../../../../data/control-center/cv.json' with {type:'json'};
+import {readLogoData} from './cv-asset-codec.js';
+
+const limits=config.limits;
+function pngSize(value){
+ try{
+  const bytes=Uint8Array.from(atob(value),char=>char.charCodeAt(0));
+  if(bytes.length<67||![137,80,78,71,13,10,26,10,0,0,0,13,73,72,68,82].every((byte,index)=>bytes[index]===byte)||![0,0,0,0,73,69,78,68,174,66,96,130].every((byte,index)=>bytes[bytes.length-12+index]===byte))return null;
+  const view=new DataView(bytes.buffer),width=view.getUint32(16),height=view.getUint32(20);return width&&height?{width,height}:null;
+ }catch{return null;}
+}
+export function normalizeInternalDocument(value={}){
+ if(!value||typeof value!=='object'||Array.isArray(value))value={};
+ const result=Object.fromEntries(Object.entries(limits).map(([field,max])=>[field,typeof value[field]==='string'?value[field].trim().slice(0,max):'']));
+ result.category=config.categories.some(category=>category.id===value.category)?value.category:config.categories[0].id;
+ result.date=typeof value.date==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(value.date)&&Number.isFinite(Date.parse(value.date))&&new Date(value.date).toISOString().slice(0,10)===value.date?value.date:'';
+ result.showDate=value.showDate===true;result.logo=readLogoData(value.logo)||'';result.includeSignature=value.includeSignature===true;
+ if(result.logo.startsWith('data:image/png;')&&!pngSize(result.logo.split(',')[1]))result.logo='';
+ result.signature=typeof value.signature==='string'&&value.signature.length<=350000&&/^iVBORw0KGgo[A-Za-z0-9+/]*={0,2}$/.test(value.signature)?value.signature:'';
+ const size=result.signature&&pngSize(result.signature);if(!size||size.width>2000||size.height>1000)result.signature='';
+ const layout=value.layout&&typeof value.layout==='object'&&!Array.isArray(value.layout)?value.layout:{};result.layout={...config.defaults};
+ for(const [field,[minimum,maximum]]of Object.entries(config.ranges))if(Number.isFinite(layout[field]))result.layout[field]=Math.max(minimum,Math.min(maximum,layout[field]));
+ if(profileConfig.presentation.fonts.some(font=>font.id===layout.font))result.layout.font=layout.font;
+ for(const field of ['headerAlignment','footerAlignment'])if(['left','center','right'].includes(layout[field]))result.layout[field]=layout[field];
+ if(typeof layout.pageNumbers==='boolean')result.layout.pageNumbers=layout.pageNumbers;
+ return result;
+}

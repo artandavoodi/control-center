@@ -1,0 +1,179 @@
+import test,{before,after} from 'node:test';
+import assert from 'node:assert/strict';
+import {createServer} from 'node:http';
+import {build} from 'esbuild';
+import {chromium} from '@playwright/test';
+import {PDFDocument,PDFName,PDFRawStream} from 'pdf-lib';
+import config from '../assets/data/control-center/internal-documents.json' with {type:'json'};
+import profileConfig from '../assets/data/control-center/cv.json' with {type:'json'};
+
+let server,browser,page;
+before(async()=>{
+ const bundle=await build({stdin:{resolveDir:process.cwd(),contents:`
+  import {internalDocumentPdf} from './assets/js/layers/control-center/operations/cv-internal-document-pdf.js';
+  import {normalizeInternalDocument} from './assets/js/layers/control-center/operations/cv-internal-document-model.js';
+  window.normalizeInternalDocument=normalizeInternalDocument;
+  import {getDocument,GlobalWorkerOptions,OPS,Util} from 'pdfjs-dist/legacy/build/pdf.mjs';
+  import worker from 'pdfjs-dist/legacy/build/pdf.worker.mjs';
+  GlobalWorkerOptions.workerSrc=URL.createObjectURL(new Blob([worker],{type:'text/javascript'}));
+  window.generate=async value=>{
+   const bytes=await internalDocumentPdf(value),task=getDocument({data:bytes.slice(),isEvalSupported:false});
+   try{const pdf=await task.promise,pages=[],images=[];for(let i=1;i<=pdf.numPages;i++){
+    const sheet=await pdf.getPage(i);pages.push((await sheet.getTextContent()).items.filter(item=>item.str).map(item=>({text:item.str,x:item.transform[4],y:item.transform[5],width:item.width,height:item.height})));
+    const operators=await sheet.getOperatorList(),boxes=[],stack=[];let matrix=[1,0,0,1,0,0];
+    operators.fnArray.forEach((op,index)=>{
+     if(op===OPS.save)stack.push(matrix.slice());
+     else if(op===OPS.restore)matrix=stack.pop();
+     else if(op===OPS.transform)matrix=Util.transform(matrix,operators.argsArray[index]);
+     else if(op===OPS.paintImageXObject||op===OPS.paintInlineImageXObject){
+      const points=[[0,0],[1,0],[0,1],[1,1]].map(([x,y])=>[matrix[0]*x+matrix[2]*y+matrix[4],matrix[1]*x+matrix[3]*y+matrix[5]]);
+      boxes.push({left:Math.min(...points.map(p=>p[0])),right:Math.max(...points.map(p=>p[0])),bottom:Math.min(...points.map(p=>p[1])),top:Math.max(...points.map(p=>p[1]))});
+     }
+    });images.push(boxes);
+   }return {bytes:Array.from(bytes),pages,images};}finally{await task.destroy();}
+  };`},bundle:true,write:false,format:'iife',platform:'browser',loader:{'.ttf':'binary','.worker.mjs':'text'}});
+ server=createServer((request,response)=>{response.setHeader('Cache-Control','no-store');response.setHeader('Content-Type',request.url==='/bundle.js'?'text/javascript':'text/html');response.end(request.url==='/bundle.js'?bundle.outputFiles[0].contents:'<!doctype html><script src="/bundle.js"></script>');});
+ await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
+ browser=await chromium.launch({headless:true});page=await browser.newPage();await page.goto(`http://127.0.0.1:${server.address().port}`);await page.waitForFunction(()=>typeof window.generate==='function');
+});
+after(async()=>{await browser?.close();if(server)await new Promise(resolve=>server.close(resolve));});
+const generate=value=>page.evaluate(value=>window.generate(value),value);
+const normalize=value=>page.evaluate(value=>window.normalizeInternalDocument(value),value);
+const image='iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO5W16UAAAAASUVORK5CYII=';
+const subtypes=async bytes=>{
+ const pdf=await PDFDocument.load(Uint8Array.from(bytes));return pdf.context.enumerateIndirectObjects().filter(([,object])=>object instanceof PDFRawStream).map(([,object])=>object.dict.get(PDFName.of('Subtype'))?.toString());
+};
+
+test('model projects exact content/layout keys and returns independent configuration defaults',async()=>{
+ const expected={...Object.fromEntries(Object.keys(config.limits).map(key=>[key,''])),category:config.categories[0].id,date:'',showDate:false,logo:'',includeSignature:false,signature:'',layout:config.defaults};
+ for(const value of [undefined,null,[],42,'text',{}, {unknown:'discard',layout:{unknown:1}}])assert.deepEqual(await normalize(value),expected);
+ const result=await normalize({body:'  Draft body  ',title:'  Draft  ',category:config.categories.at(-1).id,layout:{...config.defaults,unknown:true},unknown:true});
+ assert.deepEqual(Object.keys(result).sort(),Object.keys(expected).sort());assert.deepEqual(Object.keys(result.layout).sort(),Object.keys(config.defaults).sort());
+ assert.equal(result.body,'Draft body');assert.equal(result.title,'Draft');assert.equal(result.category,config.categories.at(-1).id);
+ assert.deepEqual(await page.evaluate(()=>{const first=window.normalizeInternalDocument();first.layout.fontSize=-1;return window.normalizeInternalDocument().layout;}),config.defaults);
+ for(const [field,limit] of Object.entries(config.limits))assert.equal((await normalize({[field]:'x'.repeat(limit+1)}))[field].length,limit);
+});
+
+test('model rejects invalid ISO dates and image-string formats and requires literal boolean opt-ins',async()=>{
+ for(const date of ['2026-02-29','2026-02-30','2026-13-01','2026-00-01','2026-12-00','26-12-22','2026-1-02','2026-12-22T00:00:00Z',' 2026-12-22',42,null])assert.equal((await normalize({date})).date,'');
+ for(const date of ['2024-02-29','2026-12-22'])assert.equal((await normalize({date})).date,date);
+ for(const signature of [null,12,'garbage','data:image/png;base64,'+image,'iVBORw0KGgo!','iVBORw0KGgo'+'A'.repeat(350000)])assert.equal((await normalize({signature})).signature,'');
+ for(const logo of [null,12,'garbage','data:image/jpeg;base64,AAAA','data:image/png;base64,???','data:image/svg+xml;base64,bm90LXN2Zw=='])assert.equal((await normalize({logo})).logo,'');
+ assert.equal((await normalize({signature:image})).signature,image);assert.equal((await normalize({logo:'data:image/png;base64,'+image})).logo,'data:image/png;base64,'+image);
+ for(const flag of [undefined,false,1,'true',null]){const value=await normalize({showDate:flag,includeSignature:flag});assert.equal(value.showDate,false);assert.equal(value.includeSignature,false);}
+ const enabled=await normalize({showDate:true,includeSignature:true});assert.equal(enabled.showDate,true);assert.equal(enabled.includeSignature,true);
+});
+
+test('model clamps numeric ranges and accepts only registered fonts, alignments and page-number booleans',async()=>{
+ for(const [field,[minimum,maximum]] of Object.entries(config.ranges)){
+  assert.equal((await normalize({layout:{[field]:minimum-1}})).layout[field],minimum);
+  assert.equal((await normalize({layout:{[field]:maximum+1}})).layout[field],maximum);
+  const middle=(minimum+maximum)/2;assert.equal((await normalize({layout:{[field]:middle}})).layout[field],middle);
+  for(const invalid of [NaN,Infinity,-Infinity,null,'42',true])assert.equal((await normalize({layout:{[field]:invalid}})).layout[field],config.defaults[field]);
+ }
+ for(const {id} of profileConfig.presentation.fonts)assert.equal((await normalize({layout:{font:id}})).layout.font,id);
+ for(const font of ['unknown','toString','__proto__',null,42])assert.equal((await normalize({layout:{font}})).layout.font,config.defaults.font);
+ for(const alignment of ['left','center','right'])for(const field of ['headerAlignment','footerAlignment'])assert.equal((await normalize({layout:{[field]:alignment}})).layout[field],alignment);
+ const invalid=await normalize({layout:{headerAlignment:'justify',footerAlignment:'LEFT',pageNumbers:'false'}});assert.equal(invalid.layout.headerAlignment,config.defaults.headerAlignment);assert.equal(invalid.layout.footerAlignment,config.defaults.footerAlignment);assert.equal(invalid.layout.pageNumbers,config.defaults.pageNumbers);
+ assert.equal((await normalize({layout:{pageNumbers:false}})).layout.pageNumbers,false);
+});
+
+test('model rejects PNG-looking strings, malformed headers and oversized signature dimensions',async()=>{
+ assert.equal((await normalize({signature:'iVBORw0KGgoAAAAA'})).signature,'');
+ assert.equal((await normalize({logo:'data:image/png;base64,bm90LXBuZw=='})).logo,'');
+ const original=Buffer.from(image,'base64'),invalid=[original.subarray(0,20),original.subarray(0,-12)];
+ for(const offset of [0,8,12,original.length-1]){const bytes=Buffer.from(original);bytes[offset]^=255;invalid.push(bytes);}
+ for(const offset of [16,20]){const bytes=Buffer.from(original);bytes.writeUInt32BE(0,offset);invalid.push(bytes);}
+ for(const bytes of invalid){const encoded=bytes.toString('base64'),value=await normalize({signature:encoded,logo:'data:image/png;base64,'+encoded});assert.equal(value.signature,'');assert.equal(value.logo,'');}
+ for(const [offset,dimension] of [[16,2001],[20,1001]]){const bytes=Buffer.from(original);bytes.writeUInt32BE(dimension,offset);assert.equal((await normalize({signature:bytes.toString('base64')})).signature,'');}
+});
+
+test('model fails closed for SVG when DOMParser is unavailable',async()=>{
+ const logo='data:image/svg+xml;base64,'+Buffer.from('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 7 9"><path d="M0 0H7V9Z"/></svg>').toString('base64');
+ const result=await page.evaluate(logo=>{const parser=window.DOMParser;try{window.DOMParser=undefined;return window.normalizeInternalDocument({logo}).logo;}finally{window.DOMParser=parser;}},logo);
+ assert.equal(result,'');
+});
+
+test('full selectable body wraps across A4 pages within configured margins, with repeated footer and numbers',async()=>{
+ const body=Array.from({length:140},(_,i)=>`Line ${i+1}: Caf\u00e9 complete selectable text with a long token ${'abcdef'.repeat(20)} and its ending.`).join('\n\n');
+ const value={title:'Internal reference',category:'reference',subject:'Complete text',sender:'Sender',recipient:'Recipient',date:'2026-12-22',showDate:true,body,footer:'Private document\nReview copy',layout:{marginLeft:60,marginRight:64,marginTop:70,marginBottom:66,fontSize:12,footerAlignment:'right'}};
+ const {bytes,pages}=await generate(value),pdf=await PDFDocument.load(Uint8Array.from(bytes));assert(pages.length>3);
+ const all=pages.flat().map(item=>item.text).join('');
+ assert(all.includes('2026-12-22'));for(const field of ['title','subject','sender','recipient'])assert(all.includes(value[field]));
+ const bodyOnly=pages.flat().filter(item=>!['Private document','Review copy'].includes(item.text)&&!/^\d+ \/ \d+$/.test(item.text)).map(item=>item.text).join('');
+ assert(bodyOnly.replace(/\s/g,'').endsWith(body.replace(/\s/g,'')),'All body characters, including long token endings, must survive pagination');
+ pages.forEach((items,index)=>{
+  assert.deepEqual(pdf.getPages()[index].getSize(),config.page);
+  assert(items.some(item=>item.text==='Private document'));assert(items.some(item=>item.text==='Review copy'));assert(items.some(item=>item.text===`${index+1} / ${pages.length}`));
+  for(const item of items){assert(item.x>=60-.1);assert(item.x+item.width<=config.page.width-64+.1);assert(item.y>=66-.1);assert(item.y+item.height<=config.page.height-70+1);}
+ });
+});
+
+test('SVG logos remain vector Forms and signatures require explicit true',async()=>{
+ const svg='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 30"><path d="M0 0H120V30H0Z"/></svg>',logo='data:image/svg+xml;base64,'+Buffer.from(svg).toString('base64');
+ for(const includeSignature of [undefined,false,'true']){
+  const {bytes,pages}=await generate({title:'Vector document',body:'Readable body',logo,signature:'invalid ignored payload',signerName:'Hidden signer',includeSignature});
+  const types=await subtypes(bytes);assert(types.includes('/Form'));assert(!types.includes('/Image'));assert(!pages.flat().some(item=>item.text==='Hidden signer'));
+ }
+ const {bytes,pages}=await generate({body:'With artwork',includeSignature:true,signature:image,signerName:'Visible signer'});
+ assert((await subtypes(bytes)).includes('/Image'));assert(pages.flat().some(item=>item.text==='Visible signer'));
+ await assert.rejects(generate({body:'Content',includeSignature:true,signature:'data:image/png;base64,'+image}),/raw PNG base64/);
+ await assert.rejects(generate({body:'Content',includeSignature:true}),/requires raw PNG/);
+ await assert.rejects(generate({body:'Content',includeSignature:true,signature:'iVBORw0KGgoAAAAA'}),/PNG|image|undefined|invalid/i);
+ await assert.rejects(generate({body:'Content',logo:'data:image/svg+xml;base64,bm90LXN2Zw=='}),/valid PNG or SVG/);
+ await assert.rejects(generate({body:'Content',logo:'data:image/png;base64,bm90LXBuZw=='}));
+});
+
+test('bounds normalize defensively, PNG logo is supported and optional date and numbers stay off',async()=>{
+ const {pages,bytes}=await generate({body:'Bounded content',logo:'data:image/png;base64,'+image,date:'invalid hidden date',showDate:false,layout:{marginLeft:-999,marginRight:Infinity,marginTop:999,marginBottom:null,font:'toString',fontSize:'bad',logoHeight:999,footerAlignment:'invalid',pageNumbers:false}});
+ assert.equal(pages.length,1);assert((await subtypes(bytes)).includes('/Image'));assert.deepEqual(pages[0].map(item=>item.text),['Bounded content']);assert.equal(pages[0][0].x,config.ranges.marginLeft[0]);
+ await assert.rejects(generate({body:'Content',showDate:true,date:'2026-02-30'}),/valid YYYY-MM-DD/);
+ await assert.rejects(generate({body:'Content',footer:'F\n'.repeat(200)}),/no room/);
+ for(const value of [null,{}, {body:' \n\t '}])await assert.rejects(generate(value),/body is required/);
+});
+
+test('large headers paginate without losing body and over-limit source text is rejected, not truncated',async()=>{
+ const recipient='Recipient\n'.repeat(95).trim(),body='First body line\nLast body line';
+ const {pages}=await generate({recipient,body,footer:'Footer on every page'});
+ assert(pages.length>1);const items=pages.flat().map(item=>item.text);
+ assert.equal(items.filter(item=>item==='Recipient').length,95);assert(items.includes('First body line'));assert(items.includes('Last body line'));
+ for(const sheet of pages)assert(sheet.some(item=>item.text==='Footer on every page'));
+ for(const field of ['body','footer','recipient','title'])await assert.rejects(generate({body:'Required body',[field]:'X'.repeat(41000)}),/exceeds its supported length/);
+});
+
+test('all shared font choices export selectable text and large signature blocks paginate safely',async()=>{
+ for(const font of ['noto','liberation','noto-serif','liberation-bold','liberation-italic','noto-mono','noto-display','noto-serif-display']){
+  const {pages}=await generate({body:'Shared typeface text',layout:{font,pageNumbers:false}});assert.equal(pages.flat().map(item=>item.text).join(''),'Shared typeface text');
+ }
+ const {pages}=await generate({body:'Body line\n'.repeat(80),includeSignature:true,signature:image,signerName:'Final signer',footer:'Footer',layout:{signatureHeight:80,marginBottom:90,fontSize:16}});
+ assert(pages.length>1);assert(pages.at(-1).some(item=>item.text==='Final signer'));for(const items of pages)assert(items.some(item=>item.text==='Footer'));
+});
+
+test('CRLF, blank lines, tabs and long words retain their order and line spacing',async()=>{
+ const {pages}=await generate({body:'First\r\n\r\nSecond\rThird\nFourth\tword\n'+'LongToken'.repeat(30)+'\nLast',layout:{pageNumbers:false}});
+ const items=pages.flat(),find=text=>items.find(item=>item.text===text),lineHeight=config.defaults.fontSize*config.spacing.lineHeight;
+ assert.equal(find('First').y-find('Second').y,2*lineHeight);assert.equal(find('Second').y-find('Third').y,lineHeight);
+ const text=items.map(item=>item.text).join('').replace(/\s/g,'');assert.equal(text,'FirstSecondThirdFourthword'+'LongToken'.repeat(30)+'Last');
+});
+
+test('non-breaking spaces preserve the separation between words',async()=>{
+ const {pages}=await generate({body:'Alpha\u00a0Beta',layout:{pageNumbers:false}});
+ assert.match(pages.flat().map(item=>item.text).join(''),/Alpha\s+Beta/);
+});
+
+test('signature image stays inside margins and on the same page as its signer name',async()=>{
+ const value={body:'Body line\n'.repeat(20),includeSignature:true,signature:image,signerName:'Final signer',footer:'Footer',layout:{fontSize:16,signatureHeight:80,marginTop:90,marginBottom:90}};
+ const {bytes,pages,images}=await generate(value),pdf=await PDFDocument.load(Uint8Array.from(bytes));
+ const imagePages=pdf.getPages().map((sheet,index)=>{
+  const resources=sheet.node.Resources().lookup(PDFName.of('XObject'));if(!resources)return -1;
+  return resources.keys().some(key=>resources.lookup(key).dict?.get(PDFName.of('Subtype'))===PDFName.of('Image'))?index:-1;
+ }).filter(index=>index>=0);
+ assert.equal(imagePages.length,1);
+ assert.equal(images.flat().length,1);for(const box of images.flat()){assert(box.left>=config.defaults.marginLeft);assert(box.right<=config.page.width-config.defaults.marginRight);assert(box.bottom>=90);assert(box.top<=config.page.height-90);}
+ for(const items of pages)for(const item of items){assert(item.x>=config.defaults.marginLeft-.1);assert(item.x+item.width<=config.page.width-config.defaults.marginRight+.1);assert(item.y>=90-.1);assert(item.y+item.height<=config.page.height-90+1);}
+ assert.equal(imagePages[0],pages.findIndex(items=>items.some(item=>item.text==='Final signer')));
+ assert.equal(imagePages[0],1,'The complete signature block must move to the next page');
+ const multiline=await generate({...value,signerName:'First name\nSecond name\nThird name'}),signaturePage=multiline.images.findIndex(images=>images.length);
+ for(const name of ['First name','Second name','Third name'])assert(multiline.pages[signaturePage].some(item=>item.text===name));
+ await assert.rejects(generate({...value,signerName:'N\n'.repeat(90)}),/exceeds the available page height/);
+});

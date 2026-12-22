@@ -1,0 +1,19 @@
+{
+ "title":"Signature",
+ "notice":"Save signatures to reuse in documents and agreements. Adding or choosing a signature here does not sign anything.",
+ "field":"Signature image",
+ "libraryLabels":{
+  "unavailable":"Your signature library could not be loaded. Try opening this tab again.",
+  "failed":"Your signature library could not be updated. Please try again.",
+  "defaultSaved":"Default signature updated.",
+  "archived":"Removed from your signature library. Saved document signatures are unchanged."
+ },
+ "icons":{
+  "add":"core/actions/create/plus.svg",
+  "edit":"core/actions/edit/edit.svg",
+  "clear":"core/actions/reset/reset.svg",
+  "use":"core/legal/contracts/signature.svg",
+  "default":"core/actions/favorite/favorite.svg",
+  "archive":"core/actions/delete/delete.svg"
+ }
+}

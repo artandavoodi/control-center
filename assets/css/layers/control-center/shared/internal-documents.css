@@ -1,0 +1,10 @@
+/* Internal source editing uses the same workspace and document primitives. */
+.control-center-internal-document { background:var(--bg-color); }
+.control-center-internal-document-body { inline-size:min(var(--reading-width-md),calc(100% - var(--spacing-xl) * 2)); margin-inline:auto; padding-block:var(--spacing-lg); }
+.control-center-internal-document-body > form { margin-block-start:var(--spacing-lg); }
+.control-center-internal-document [data-workspace-panel] { display:grid; gap:var(--spacing-xl); }
+.control-center-internal-document [data-workspace-panel][hidden] { display:none; }
+.control-center-internal-document input,.control-center-internal-document select,.control-center-internal-document textarea { box-sizing:border-box; max-inline-size:100%; }
+.control-center-internal-document textarea { resize:none; }
+.control-center-internal-document-state { display:inline-block; inline-size:var(--spacing-sm); block-size:var(--spacing-sm); border-radius:var(--radius-pill); background:var(--status-warning-color); margin-inline-end:var(--spacing-sm); }
+[data-export-ready=true] .control-center-internal-document-state { background:var(--status-success-color); }

@@ -5,6 +5,7 @@ import {readFile} from 'node:fs/promises';
 import {build} from 'esbuild';
 import {chromium} from '@playwright/test';
 import {PDFDocument,PDFName,PDFRawStream,decodePDFRawStream} from 'pdf-lib';
+import config from '../assets/data/control-center/cv.json' with {type:'json'};
 
 let server,browser,page;
 const svg='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 80"><defs><linearGradient id="g"><stop offset="0" stop-color="#ff0000"/><stop offset="1" stop-color="#0000ff"/></linearGradient></defs><path fill="url(#g)" d="M0 0H200V60H0Z"/></svg>';
@@ -99,7 +100,7 @@ test('library tabs retain categories, save originals and reuse them through the 
  await page.getByRole('button',{name:'Logo',exact:true}).click();await page.getByRole('button',{name:'Add from library',exact:true}).click();await page.getByRole('button',{name:'Reusable.svg · Vector SVG',exact:true}).click();
  await page.waitForFunction(()=>document.querySelector('#logo').dataset.cvLogo?.startsWith('data:image/svg+xml;'));
  assert.equal(await page.evaluate(()=>window.assetTestRows.length),1);
- assert.equal(await page.evaluate(()=>document.querySelector('[data-library-category]').options.length),6);
+ assert.equal(await page.evaluate(()=>document.querySelector('[data-library-category]').options.length),config.library.categories.length);
  await page.getByRole('button',{name:'Close logo chooser'}).click();
 });
 test('chooser uploads retain their original even when the selected profile codec is too large',async()=>{

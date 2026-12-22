@@ -7649,11 +7649,41 @@
     "publicPath": "/registry/icons/public/assets/system/cv/focus.svg",
     "sourcePath": "/Users/artan/Documents/Neuroartan/control-center/registry/icons/source/system/cv/focus.svg"
   },
+  "system/cv/footer": {
+    "id": "system/cv/footer",
+    "path": "system/cv/footer.svg",
+    "publicPath": "/registry/icons/public/assets/system/cv/footer.svg",
+    "sourcePath": "/Users/artan/Documents/Neuroartan/control-center/registry/icons/source/system/cv/footer.svg"
+  },
+  "system/cv/header": {
+    "id": "system/cv/header",
+    "path": "system/cv/header.svg",
+    "publicPath": "/registry/icons/public/assets/system/cv/header.svg",
+    "sourcePath": "/Users/artan/Documents/Neuroartan/control-center/registry/icons/source/system/cv/header.svg"
+  },
+  "system/cv/internal-document": {
+    "id": "system/cv/internal-document",
+    "path": "system/cv/internal-document.svg",
+    "publicPath": "/registry/icons/public/assets/system/cv/internal-document.svg",
+    "sourcePath": "/Users/artan/Documents/Neuroartan/control-center/registry/icons/source/system/cv/internal-document.svg"
+  },
   "system/cv/languages": {
     "id": "system/cv/languages",
     "path": "system/cv/languages.svg",
     "publicPath": "/registry/icons/public/assets/system/cv/languages.svg",
     "sourcePath": "/Users/artan/Documents/Neuroartan/control-center/registry/icons/source/system/cv/languages.svg"
+  },
+  "system/cv/library-icons": {
+    "id": "system/cv/library-icons",
+    "path": "system/cv/library-icons.svg",
+    "publicPath": "/registry/icons/public/assets/system/cv/library-icons.svg",
+    "sourcePath": "/Users/artan/Documents/Neuroartan/control-center/registry/icons/source/system/cv/library-icons.svg"
+  },
+  "system/cv/library-logos": {
+    "id": "system/cv/library-logos",
+    "path": "system/cv/library-logos.svg",
+    "publicPath": "/registry/icons/public/assets/system/cv/library-logos.svg",
+    "sourcePath": "/Users/artan/Documents/Neuroartan/control-center/registry/icons/source/system/cv/library-logos.svg"
   },
   "system/cv/links": {
     "id": "system/cv/links",

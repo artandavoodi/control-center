@@ -83,6 +83,11 @@
       "id": "cv",
       "label": "Professional profile",
       "icon": "core/files/document/document.svg"
+    },
+    {
+      "id": "signature",
+      "label": "Signature",
+      "icon": "core/legal/contracts/signature.svg"
     }
   ],
   "accountFields": [
@@ -232,9 +237,10 @@
   "linksLabel": "Links",
   "sectionsLabel": "Profile sections",
   "library": {
+    "previewTitles":{"documents":"Document preview","photos":"Photo preview","icons":"Icon preview","logos":"Logo preview"},
     "optionsTitles":{"documents":"Document options","photos":"Photo options","icons":"Icon options","logos":"Logo options"},
     "brandAssets":[{"id":"neuroartan-symbol","label":"Neuroartan symbol","path":"core/identity/brand/neuroartan/logo-plain.svg","available":true},{"id":"neuroartan-wordmark","label":"Neuroartan wordmark","path":"core/identity/brand/neuroartan/logo-typo.svg","available":true},{"id":"linkedin","label":"LinkedIn","path":"system/social/linkedin.svg","available":true},{"id":"github","label":"GitHub","path":"system/social/github.svg","available":true},{"id":"brand-wordmark-pending","label":"Brand wordmark (awaiting artwork)","path":"system/brand/wordmark.svg","available":false}],
-    "assetSections":[{"id":"documents","label":"Documents"},{"id":"photos","label":"Photos"},{"id":"icons","label":"Icons"},{"id":"logos","label":"Logos"}],
+    "assetSections":[{"id":"documents","label":"Documents","icon":"core/files/document/document.svg"},{"id":"photos","label":"Photos","icon":"core/media/image/image.svg"},{"id":"icons","label":"Icons","icon":"system/cv/library-icons.svg"},{"id":"logos","label":"Logos","icon":"system/cv/library-logos.svg"},{"id":"internal","label":"Internal documents","icon":"system/cv/internal-document.svg"}],
     "label": "Library",
     "icon": "core/navigation/library/library.svg",
     "refreshIcon": "core/actions/refresh/refresh.svg",
@@ -262,6 +268,18 @@
       {
         "id": "document",
         "label": "Document"
+      },
+      {
+        "id": "proposal",
+        "label": "Proposal"
+      },
+      {
+        "id": "contract",
+        "label": "Contract draft"
+      },
+      {
+        "id": "meeting-notes",
+        "label": "Meeting notes"
       }
     ]
   },

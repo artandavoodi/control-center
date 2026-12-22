@@ -1,0 +1,113 @@
+import config from '../../../../data/control-center/internal-documents.json' with {type:'json'};
+import profileConfig from '../../../../data/control-center/cv.json' with {type:'json'};
+import signingConfig from '../../../../data/control-center/agreement-rehearsal.json' with {type:'json'};
+import {normalizeInternalDocument} from './cv-internal-document-model.js';
+import {internalDocumentPdf} from './cv-internal-document-pdf.js';
+import {bindCvLogoSource,encodeCvLogo} from './cv-logo.js';
+import {verifyAssetOwner} from './cv-asset-library.js';
+import {profileAddAction} from './cv-actions.js';
+import {bindRecordOptions} from './shared/record-options.js';
+import {mountWorkspaceTabs} from './shared/workspace-tabs.js';
+import {createSwitchControl} from './shared/switch-control.js';
+import {signatureInput} from './shared/agreement-signature.js';
+import {renderAgreementPdf,printAgreementPdf} from './shared/agreement-pdf-view.js';
+import {showLoading} from './shared/loading-state.js';
+import {showSaveConfirmation} from './shared/toast.js';
+
+const bucket='control-center-cv-files';
+export function bindInternalDocuments({host,client,user,e,icon,isCurrent,isActive=isCurrent,defaults=()=>({})}){
+ const context={host,client,user,isCurrent};let loading=false,offset=0;
+ const owner=()=>verifyAssetOwner(context);
+ const notify=(message,target=host)=>showSaveConfirmation(message,target.closest('dialog[open]')||target.ownerDocument.body);
+ async function read(id){await owner();const result=await client.rpc('control_center_internal_document_read',{target:id});if(result.error||!result.data)throw Error('The internal document could not be opened.');await owner();return result.data;}
+ async function load(append=false){
+  if(loading||!isActive())return;loading=true;if(!append)offset=0;const progress=append?null:showLoading(host,'Loading internal documents');
+  try{
+   await owner();const result=await client.rpc('control_center_internal_document_list',{page_offset:offset});if(result.error)throw Error('Internal documents could not be loaded. Try Refresh.');if(!isActive())return;
+   progress?.finish();if(!append)host.replaceChildren();else host.querySelector('[data-internal-more]')?.remove();const rows=result.data||[];offset+=rows.length;
+   if(!rows.length&&!offset){const empty=host.ownerDocument.createElement('p');empty.textContent=config.empty;host.append(empty);}
+   host.querySelector('[data-internal-add]')?.remove();
+   for(const row of rows){
+    const entry=host.ownerDocument.createElement('article');entry.className='control-center-cv-library-entry';entry.dataset.internalDocument=row.id;entry.dataset.exportReady=String(Boolean(row.export_file_id&&row.export_revision===row.revision));entry.innerHTML=`<div><button type="button" class="control-center-inline-action" data-internal-edit>${e(row.title)}</button><p class="control-center-field-note"><span class="control-center-internal-document-state" role="img" aria-label="${row.export_file_id&&row.export_revision===row.revision?'Saved PDF':'Draft'}"></span>${e(config.categories.find(item=>item.id===row.category)?.label||'Document')}</p></div><span data-internal-options></span>`;host.append(entry);entry.querySelector('[data-internal-edit]').onclick=()=>openSaved(row).catch(error=>notify(error.message));
+    bindRecordOptions({host:entry,before:entry.querySelector('[data-internal-options]'),icon,title:config.title,triggerLabel:'More',actions:[
+     {label:config.labels.edit,icon:config.icons.edit,run:()=>openSaved(row)},
+     {label:config.labels.preview,icon:config.icons.document,run:()=>openSaved(row,{pdf:true})},
+     {label:config.labels.download,icon:config.icons.download,run:async()=>download((await read(row.id)).content)},
+     {label:config.labels.print,icon:config.icons.print,run:async()=>{let url;try{await printAgreementPdf(async()=>url=URL.createObjectURL(new Blob([await internalDocumentPdf((await read(row.id)).content)],{type:'application/pdf'})),row.title);}finally{if(url)URL.revokeObjectURL(url);}}},
+     {label:config.labels.duplicate,icon:profileConfig.icons.add,run:async()=>{const source=await read(row.id);if(isActive())open({content:{...source.content,title:source.content.title+' copy'},revision:0});}},
+     {label:config.labels.archive,icon:config.icons.archive,run:async()=>{if(!confirm(config.labels.archiveConfirm))return;await owner();const result=await client.rpc('control_center_internal_document_archive',{target:row.id,expected_revision:row.revision});if(result.error)throw Error('The document changed. Refresh before archiving it.');await load();}}
+    ]});entry.querySelector('[data-internal-options]').remove();
+   }
+   if(rows.length===50){const more=host.ownerDocument.createElement('button');more.type='button';more.className='control-center-inline-action';more.dataset.internalMore='';more.textContent='Load more';more.onclick=()=>load(true);host.append(more);}
+   host.insertAdjacentHTML('beforeend',profileAddAction(config.add,'data-internal-add',e));host.querySelector('[data-internal-add]').onclick=()=>open({content:defaults(),revision:0});
+  }catch(error){if(isActive()){progress?.finish();host.replaceChildren();const message=host.ownerDocument.createElement('p');message.setAttribute('role','status');message.textContent=error.message;host.append(message);}}
+  finally{loading=false;}
+ }
+ async function openSaved(row,options){const source=await read(row.id);if(isActive())open(source,options);}
+ async function download(value){const url=URL.createObjectURL(new Blob([await internalDocumentPdf(normalizeInternalDocument(value))],{type:'application/pdf'})),link=host.ownerDocument.createElement('a');link.href=url;link.download=(value.title||'Document').replace(/[\\/\u0000-\u001f]/g,'').slice(0,180)+'.pdf';link.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
+ function open(initial={},options={}){
+  const document=host.ownerDocument,root=host.closest('.control-center-cv')||host,value=normalizeInternalDocument(initial.content),dialog=document.createElement('dialog');let record={...initial,id:initial.id||crypto.randomUUID()},busy=false,ready=false,signatureReader,previewController,previewGeneration=0,pendingExport;
+  const urls=new Set();dialog.className='agreement-focus control-center-internal-document';dialog.setAttribute('aria-label',config.labels.editor);
+  dialog.innerHTML=`<header class="control-center-dialog-header"><h2>${e(value.title||config.labels.editor)}</h2><button type="button" class="global-close-button" aria-label="${e(config.labels.close)}"></button></header><div class="control-center-internal-document-body"><div class="agreement-document-toolbar"><label><input type="checkbox" role="switch" data-internal-pdf>${e(config.labels.pdf)}</label>${['download','print'].map(action=>`<button type="button" class="ui-icon-button ui-hover-tooltip" aria-label="${e(config.labels[action])}" data-label="${e(config.labels[action])}" data-tooltip-position="top" data-internal-${action}>${icon(config.icons[action])}</button>`).join('')}<button type="button" class="ui-button" data-internal-save data-save-state="unchanged">${icon(config.icons.save)}<span>${e(config.labels.save)}</span></button></div><form class="control-center-cv-output" data-internal-form><div data-internal-tabs></div></form><section class="agreement-pdf-preview" data-internal-preview hidden></section></div>`;root.append(dialog);window.NeuroartanCloseButtons?.initCloseButtonPrimitive(dialog);
+  const form=dialog.querySelector('form'),saveButton=dialog.querySelector('[data-internal-save]'),pdfToggle=dialog.querySelector('[data-internal-pdf]'),preview=dialog.querySelector('[data-internal-preview]'),panels=new Map();
+  const tabs=mountWorkspaceTabs({host:form.querySelector('[data-internal-tabs]'),id:'internal-'+crypto.randomUUID(),label:config.labels.editor,items:config.tabs,selected:'content',e,icon,onSelect:(id,panel)=>panels.set(id,panel)});
+  for(const item of config.tabs)panels.set(item.id,form.querySelector(`[data-workspace-panel="${item.id}"]`));
+  for(const field of config.fields){
+   const label=document.createElement('label'),caption=document.createElement('span'),input=document.createElement(field.type==='textarea'?'textarea':field.type==='category'?'select':'input');label.dataset.internalField=field.id;caption.className='control-center-field-label';caption.textContent=field.label;input.name=field.id;if(field.type==='category')for(const category of config.categories){const option=document.createElement('option');option.value=category.id;option.textContent=category.label;input.append(option);}else{if(field.type==='textarea')input.rows=field.rows;else input.type=field.type||'text';input.maxLength=config.limits[field.id]||200;}input.required=Boolean(field.required);input.value=value[field.id];label.append(caption,input);panels.get(field.tab).append(label);
+  }
+  const logo=document.createElement('section');logo.className='control-center-cv-branding';logo.dataset.branding='logoData';logo.innerHTML=`<h3>${e(config.labels.logo)}</h3><button type="button" class="control-center-inline-action" data-internal-logo>${icon(profileConfig.icons.logo)}${e(config.labels.logo)}</button><img alt="${e(config.labels.logo)}" hidden><button type="button" class="control-center-inline-action" data-internal-logo-remove>${icon(profileConfig.icons.remove)}${e(config.labels.removeLogo)}</button><input type="file" hidden>`;panels.get('header').append(logo);
+  bindCvLogoSource({field:logo,choose:logo.querySelector('[data-internal-logo]'),input:logo.querySelector('input'),entry:form,icon,defaultRole:'wordmark',onSelectFile:async(file,selection)=>{value.logo=await encodeCvLogo(file,{role:'wordmark',existing:selection.existing,document});syncConditional();markChanged();}});logo.querySelector('[data-internal-logo-remove]').onclick=()=>{value.logo='';syncConditional();markChanged();};
+  const signatureControls=document.createElement('section');signatureControls.innerHTML='<label>Signature<input type="file" name="signature"></label>';panels.get('signature').append(signatureControls);
+  signatureReader=signatureInput(form,{client,libraryLabels:signingConfig.signatureLibrary,selectionOnly:true,initialSignature:value.signature,icons:{clear:icon('core/actions/reset/reset.svg'),add:icon(profileConfig.icons.add),edit:icon(profileConfig.optionIcons.layout),save:icon(profileConfig.icons.save),use:icon('core/legal/contracts/signature.svg'),default:icon('core/actions/favorite/favorite.svg'),archive:icon('core/actions/delete/delete.svg')}});
+  for(const [field,panel]of [['showDate','header'],['includeSignature','signature']]){const toggle=createSwitchControl({document,label:config.labels[field],checked:value[field],onChange:checked=>{value[field]=checked;syncConditional();markChanged();}});panels.get(panel).prepend(toggle.row);}
+  for(const [field,[minimum,maximum]]of Object.entries(config.ranges)){const label=document.createElement('label');label.innerHTML=`<span class="control-center-field-label">${e(config.layoutLabels[field])}</span><div class="control-center-proficiency"><input type="range" class="ui-slider" name="layout:${field}" aria-label="${e(config.layoutLabels[field])}" min="${minimum}" max="${maximum}" step="1" value="${value.layout[field]}"><output>${value.layout[field]} pt</output></div>`;label.dataset.internalLayout=field;panels.get('layout').append(label);}
+  for(const field of ['font','headerAlignment','footerAlignment']){const label=document.createElement('label'),select=document.createElement('select'),caption=document.createElement('span');caption.className='control-center-field-label';caption.textContent=config.labels[field];select.name='layout:'+field;for(const choice of field==='font'?profileConfig.presentation.fonts:config.alignments){const option=document.createElement('option');option.value=choice.id;option.textContent=choice.label;select.append(option);}select.value=value.layout[field];label.append(caption,select);panels.get('layout').append(label);}
+  const numbers=createSwitchControl({document,label:config.labels.pageNumbers,checked:value.layout.pageNumbers,onChange:checked=>{value.layout.pageNumbers=checked;markChanged();}});panels.get('layout').append(numbers.row);
+  function snapshot(){const source={...value,layout:{...value.layout}};for(const field of config.fields)source[field.id]=form.elements[field.id].value;for(const field of [...Object.keys(config.ranges),'font','headerAlignment','footerAlignment'])source.layout[field]=config.ranges[field]?Number(form.elements['layout:'+field].value):form.elements['layout:'+field].value;if(source.includeSignature)source.signature=signatureReader?.prepared()||value.signature;return normalizeInternalDocument(source);}
+  let baseline=JSON.stringify(value);
+  const dirty=()=>Boolean(pendingExport)||JSON.stringify(snapshot())!==baseline;
+  function markChanged(){if(!ready)return;saveButton.dataset.saveState=dirty()?'unsaved':'unchanged';dialog.querySelector('h2').textContent=form.elements.title.value.trim()||config.labels.editor;if(pdfToggle.checked)refreshPreview();}
+  function syncConditional(){const image=logo.querySelector(':scope > img');image.hidden=!value.logo;if(value.logo)image.src=value.logo;else image.removeAttribute('src');logo.querySelector('[data-internal-logo-remove]').hidden=!value.logo;form.querySelector('[data-internal-field=date]').hidden=!value.showDate;signatureControls.hidden=!value.includeSignature;form.querySelector('[data-internal-field=signerName]').hidden=!value.includeSignature;form.querySelector('[data-internal-layout=signatureHeight]').hidden=!value.includeSignature;form.querySelector('[data-internal-layout=logoHeight]').hidden=!value.logo;}
+  async function current(){await signatureReader.ready;if(!isCurrent()||!dialog.isConnected)throw Error('The document editor was closed.');const source=snapshot();if(source.showDate&&!source.date)throw Error(config.labels.missingDate);if(source.includeSignature){source.signature=await signatureReader();if(!source.signature)throw Error(config.labels.missingSignature);}return source;}
+  async function pdfUrl(){const source=await current(),url=URL.createObjectURL(new Blob([await internalDocumentPdf(source)],{type:'application/pdf'}));urls.add(url);return url;}
+  async function refreshPreview(){const generation=++previewGeneration;previewController?.abort();previewController=new AbortController();const {signal}=previewController;preview.hidden=false;form.hidden=true;showLoading(preview,'Loading document');try{const url=await pdfUrl();if(generation!==previewGeneration||signal.aborted||!dialog.isConnected)return;await renderAgreementPdf(preview,url,{signal});}catch(error){if(!signal.aborted&&dialog.isConnected){pdfToggle.checked=false;preview.hidden=true;form.hidden=false;notify(error.message,dialog);}}}
+  pdfToggle.onchange=()=>{if(pdfToggle.checked)refreshPreview();else{previewGeneration++;previewController?.abort();preview.hidden=true;form.hidden=false;}};
+  form.addEventListener('input',event=>{if(event.target.type==='range')event.target.nextElementSibling.textContent=event.target.value+' pt';markChanged();});form.addEventListener('change',markChanged);form.addEventListener('signaturechange',markChanged);form.onsubmit=event=>{event.preventDefault();save();};
+  async function saveSource(source){
+   const expected=record.revision||0,result=await client.rpc('control_center_internal_document_save',{target:record.id,value:source,expected_revision:expected});
+   if(!result.error&&result.data)return result.data;
+   const confirmed=await read(record.id).catch(()=>null);
+   if(confirmed?.revision===expected+1&&JSON.stringify(normalizeInternalDocument(confirmed.content))===JSON.stringify(source))return confirmed;
+   throw Error(result.error?.code==='40001'?'This document changed elsewhere. Your edit remains open; reopen the saved version before replacing it.':'Your document was not saved. Keep this editor open and try again.');
+  }
+  async function finishExport(){
+   const pending=pendingExport,result=await client.rpc('control_center_internal_document_export',{target:record.id,file_id:pending.id,expected_revision:pending.revision});
+   const confirmed=!result.error&&result.data?result.data:await read(record.id).catch(()=>null);
+   if(confirmed?.export_file_id!==pending.id||confirmed.export_revision!==pending.revision)throw Error('The PDF could not be linked to this document version. Try Save again.');
+   pendingExport=null;
+   if(confirmed.revision!==record.revision)throw Object.assign(Error('The PDF was saved, but this document has since changed. Reopen its latest version.'),{exportSaved:true});
+   record=confirmed;
+  }
+  async function save(){
+   if(busy)return false;if(!form.checkValidity()){pdfToggle.checked=false;preview.hidden=true;form.hidden=false;const invalid=form.querySelector(':invalid');tabs.select(invalid?.closest('[data-workspace-panel]')?.dataset.workspacePanel||'content');form.reportValidity();return false;}busy=true;saveButton.disabled=true;form.inert=true;saveButton.setAttribute('aria-busy','true');let sourceSaved=false,newFile;
+   try{
+    await owner();if(pendingExport)await finishExport();const source=await current();if(!record.revision||JSON.stringify(source)!==baseline){record=await saveSource(source);baseline=JSON.stringify(source);Object.assign(value,source,{layout:{...source.layout}});}sourceSaved=true;
+    if(!record.export_file_id||record.export_revision!==record.revision){
+     const blob=new Blob([await internalDocumentPdf(source)],{type:'application/pdf'});if(blob.size>10485760)throw Error('This PDF exceeds the Library size limit.');await owner();const filename=source.title.replace(/[\\/\u0000-\u001f]/g,'').slice(0,170)+' - v'+record.revision+'.pdf';
+     const added=await client.from('control_center_cv_files').insert({account_id:user.id,filename,description:source.subject,asset_kind:'documents',category:source.category,mime_type:'application/pdf',byte_size:blob.size}).select('id').single();if(added.error)throw Error('The Library record could not be created.');newFile=added.data.id;await owner();const uploaded=await client.storage.from(bucket).upload(user.id+'/'+newFile,blob,{contentType:'application/pdf',upsert:false});if(uploaded.error)throw Error('The PDF could not be uploaded.');await owner();
+     // Keep an uncertain export intact; retries reconcile the same private file.
+     pendingExport={id:newFile,revision:record.revision};newFile=null;await finishExport();
+    }
+    saveButton.dataset.saveState='saved';notify(config.labels.sourceSaved,dialog);host.closest('.control-center-cv')?.dispatchEvent(new CustomEvent('control-center:library-changed'));await load();return true;
+   }catch(error){
+    if(newFile){try{await owner();await client.storage.from(bucket).remove([user.id+'/'+newFile]);await client.from('control_center_cv_files').delete().eq('id',newFile).eq('account_id',user.id);}catch{}}
+    saveButton.dataset.saveState='unsaved';notify(sourceSaved&&!error.exportSaved?config.labels.sourceOnly+' '+error.message:error.message,dialog);return false;
+   }finally{busy=false;saveButton.disabled=false;form.inert=false;saveButton.removeAttribute('aria-busy');}
+  }
+  saveButton.onclick=save;dialog.querySelector('[data-internal-download]').onclick=async()=>{try{await download(await current());}catch(error){notify(error.message,dialog);}};dialog.querySelector('[data-internal-print]').onclick=()=>printAgreementPdf(pdfUrl,form.elements.title.value||'Document').catch(error=>notify(error.message,dialog));
+  const requestClose=()=>{if(busy)return;if(dirty()&&!confirm(config.labels.discard))return;dialog.close();};dialog.querySelector('[aria-label="'+config.labels.close+'"]').onclick=requestClose;dialog.addEventListener('cancel',event=>{event.preventDefault();requestClose();});
+  const leaving=event=>{if(dirty()||busy){event.preventDefault();event.returnValue='';}};window.addEventListener('beforeunload',leaving);dialog.addEventListener('close',()=>{previewController?.abort();for(const url of urls)URL.revokeObjectURL(url);window.removeEventListener('beforeunload',leaving);dialog.remove();},{once:true});
+  syncConditional();dialog.showModal();Promise.resolve(signatureReader.ready).then(()=>{ready=true;if(options.pdf){pdfToggle.checked=true;refreshPreview();}});
+ }
+ return {load,open};
+}

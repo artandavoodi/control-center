@@ -52793,7 +52793,6 @@
       ],
       "source": "registry/tokens/manifests/runtime-tokens.json",
       "brands": [
-        "control-center",
         "neuroartan",
         "store",
         "artanrecords",
@@ -104266,9 +104265,16 @@
       "hasArtwork": false,
       "sha256": "e12059ce8e2de342f5d92213581641c5021c69effc241edc3eae4e30bf835c57",
       "brands": [
+        "control-center",
         "artist"
       ],
       "usage": [
+        {
+          "brand": "control-center",
+          "evidence": [
+            "assets/js/layers/control-center/operations/dist.js"
+          ]
+        },
         {
           "brand": "artist",
           "evidence": [
@@ -106744,9 +106750,16 @@
       "hasArtwork": true,
       "sha256": "7a98e0540d9843c1dff73a46d8e9ed11a19deb2d2b17b9b619fb145c184204e7",
       "brands": [
+        "control-center",
         "neuroartan"
       ],
       "usage": [
+        {
+          "brand": "control-center",
+          "evidence": [
+            "assets/js/layers/control-center/operations/dist.js"
+          ]
+        },
         {
           "brand": "neuroartan",
           "evidence": [
@@ -115132,8 +115145,8 @@
           "brand": "control-center",
           "evidence": [
             "assets/data/control-center/agreements.json",
-            "assets/js/layers/control-center/operations/agreement-editor.js",
-            "assets/js/layers/control-center/operations/agreement-issuance.js"
+            "assets/data/control-center/cv.json",
+            "assets/js/layers/control-center/operations/agreement-editor.js"
           ]
         },
         {
@@ -134238,6 +134251,84 @@
       ]
     },
     {
+      "id": "system/cv/footer",
+      "path": "system/cv/footer.svg",
+      "publicPath": "/registry/icons/public/assets/system/cv/footer.svg",
+      "source": "registry/icons/source/system/cv/footer.svg",
+      "tags": [
+        "system",
+        "cv",
+        "footer"
+      ],
+      "category": "system/cv",
+      "hasArtwork": false,
+      "sha256": "f0f046a6dc89f8c70da1f120080d69c219bfcf48d0448b0bcef3186dbeb45944",
+      "brands": [
+        "control-center"
+      ],
+      "usage": [
+        {
+          "brand": "control-center",
+          "evidence": [
+            "assets/js/layers/control-center/operations/dist.js"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "system/cv/header",
+      "path": "system/cv/header.svg",
+      "publicPath": "/registry/icons/public/assets/system/cv/header.svg",
+      "source": "registry/icons/source/system/cv/header.svg",
+      "tags": [
+        "system",
+        "cv",
+        "header"
+      ],
+      "category": "system/cv",
+      "hasArtwork": false,
+      "sha256": "f0f046a6dc89f8c70da1f120080d69c219bfcf48d0448b0bcef3186dbeb45944",
+      "brands": [
+        "control-center"
+      ],
+      "usage": [
+        {
+          "brand": "control-center",
+          "evidence": [
+            "assets/js/layers/control-center/operations/dist.js"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "system/cv/internal-document",
+      "path": "system/cv/internal-document.svg",
+      "publicPath": "/registry/icons/public/assets/system/cv/internal-document.svg",
+      "source": "registry/icons/source/system/cv/internal-document.svg",
+      "tags": [
+        "system",
+        "cv",
+        "internal",
+        "document"
+      ],
+      "category": "system/cv",
+      "hasArtwork": false,
+      "sha256": "f0f046a6dc89f8c70da1f120080d69c219bfcf48d0448b0bcef3186dbeb45944",
+      "brands": [
+        "control-center"
+      ],
+      "usage": [
+        {
+          "brand": "control-center",
+          "evidence": [
+            "assets/data/control-center/cv.json",
+            "assets/js/layers/control-center/operations/dist.js",
+            "assets/js/layers/control-center/operations/public-cv.dist.js"
+          ]
+        }
+      ]
+    },
+    {
       "id": "system/cv/languages",
       "path": "system/cv/languages.svg",
       "publicPath": "/registry/icons/public/assets/system/cv/languages.svg",
@@ -134250,6 +134341,62 @@
       "category": "system/cv",
       "hasArtwork": true,
       "sha256": "58dda772f07ad1f17aa83e5a42d00783e852886013773b1d1952dae6897202ef",
+      "brands": [
+        "control-center"
+      ],
+      "usage": [
+        {
+          "brand": "control-center",
+          "evidence": [
+            "assets/data/control-center/cv.json",
+            "assets/js/layers/control-center/operations/dist.js",
+            "assets/js/layers/control-center/operations/public-cv.dist.js"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "system/cv/library-icons",
+      "path": "system/cv/library-icons.svg",
+      "publicPath": "/registry/icons/public/assets/system/cv/library-icons.svg",
+      "source": "registry/icons/source/system/cv/library-icons.svg",
+      "tags": [
+        "system",
+        "cv",
+        "library",
+        "icons"
+      ],
+      "category": "system/cv",
+      "hasArtwork": false,
+      "sha256": "f0f046a6dc89f8c70da1f120080d69c219bfcf48d0448b0bcef3186dbeb45944",
+      "brands": [
+        "control-center"
+      ],
+      "usage": [
+        {
+          "brand": "control-center",
+          "evidence": [
+            "assets/data/control-center/cv.json",
+            "assets/js/layers/control-center/operations/dist.js",
+            "assets/js/layers/control-center/operations/public-cv.dist.js"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "system/cv/library-logos",
+      "path": "system/cv/library-logos.svg",
+      "publicPath": "/registry/icons/public/assets/system/cv/library-logos.svg",
+      "source": "registry/icons/source/system/cv/library-logos.svg",
+      "tags": [
+        "system",
+        "cv",
+        "library",
+        "logos"
+      ],
+      "category": "system/cv",
+      "hasArtwork": false,
+      "sha256": "f0f046a6dc89f8c70da1f120080d69c219bfcf48d0448b0bcef3186dbeb45944",
       "brands": [
         "control-center"
       ],

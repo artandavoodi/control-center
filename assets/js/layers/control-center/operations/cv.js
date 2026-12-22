@@ -78,7 +78,7 @@ export async function mountCv({content,client,user,staff,e,icon,isCurrent}){
  const sections=mountWorkspaceTabs({host:form.querySelector('[data-cv-section-nav]'),id:'cv-section',label:config.sectionsLabel,items,selected:readView('cv-section','personal'),e,icon,onSelect:id=>{writeView('cv-section',id);if(id==='graphics')refreshGraphics();if(id==='library')refreshLibrary();}});
  for(const part of parts)form.querySelector(`[data-workspace-panel="${part.dataset.cvPart}"]`).append(part);
  let synchronizeLibrary=async()=>{};
- refreshLibrary=bindCvLibrary({host:form.querySelector('[data-cv-library]'),client,user,e,icon,isCurrent,synchronize:()=>synchronizeLibrary()});
+ refreshLibrary=bindCvLibrary({host:form.querySelector('[data-cv-library]'),client,user,e,icon,isCurrent,synchronize:()=>synchronizeLibrary(),documentDefaults:()=>({sender:[profile.first_name,profile.last_name].filter(Boolean).join(' '),signerName:[profile.first_name,profile.last_name].filter(Boolean).join(' ')})});
  const linksEditor=bindCvLinks({host:form.querySelector('[data-cv-links]'),cv,e,icon,changed,status});
  const documents=bindProfileDocuments({host,client,user,initial:cv,changed,e,icon,isCurrent});
  const photoReady=bindProfilePhoto({content:host,client,user,isCurrent,status,readOnly:true,allowLayoutEditing:true,onChange:async()=>{changed();await save({notify:false,automatic:true});refreshGraphics();openLayout?.refresh();}});
