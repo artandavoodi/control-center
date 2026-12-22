@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {createServer} from 'node:http';
 import {build} from 'esbuild';
 import {chromium} from '@playwright/test';
-import {PDFDocument,PDFName,PDFRawStream} from 'pdf-lib';
+import {PDFDocument,PDFName,PDFRawStream,decodePDFRawStream} from 'pdf-lib';
 import config from '../assets/data/control-center/internal-documents.json' with {type:'json'};
 import profileConfig from '../assets/data/control-center/cv.json' with {type:'json'};
 
@@ -43,6 +43,10 @@ const image='iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwM
 const subtypes=async bytes=>{
  const pdf=await PDFDocument.load(Uint8Array.from(bytes));return pdf.context.enumerateIndirectObjects().filter(([,object])=>object instanceof PDFRawStream).map(([,object])=>object.dict.get(PDFName.of('Subtype'))?.toString());
 };
+const content=(pdf,index=0)=>{
+ const streams=pdf.getPages()[index].node.Contents();let result='';for(let i=0;i<streams.size();i++)result+=new TextDecoder().decode(decodePDFRawStream(pdf.context.lookup(streams.get(i))).decode());return result;
+};
+const rules=(pdf,index=0)=>[...content(pdf,index).matchAll(/([\d.+-]+) ([\d.+-]+) m\s+([\d.+-]+) ([\d.+-]+) l\s+S/g)].map(match=>({left:Number(match[1]),y:Number(match[2]),right:Number(match[3]),endY:Number(match[4])}));
 
 test('model projects exact content/layout keys and returns independent configuration defaults',async()=>{
  const expected={...Object.fromEntries(Object.keys(config.limits).map(key=>[key,''])),category:config.categories[0].id,date:'',showDate:false,logo:'',includeSignature:false,signature:'',layout:config.defaults};
@@ -76,6 +80,9 @@ test('model clamps numeric ranges and accepts only registered fonts, alignments 
  for(const alignment of ['left','center','right'])for(const field of ['headerAlignment','footerAlignment'])assert.equal((await normalize({layout:{[field]:alignment}})).layout[field],alignment);
  const invalid=await normalize({layout:{headerAlignment:'justify',footerAlignment:'LEFT',pageNumbers:'false'}});assert.equal(invalid.layout.headerAlignment,config.defaults.headerAlignment);assert.equal(invalid.layout.footerAlignment,config.defaults.footerAlignment);assert.equal(invalid.layout.pageNumbers,config.defaults.pageNumbers);
  assert.equal((await normalize({layout:{pageNumbers:false}})).layout.pageNumbers,false);
+ for(const logoPosition of ['left','center','right'])assert.equal((await normalize({layout:{logoPosition,headerAlignment:'right'}})).layout.logoPosition,logoPosition);
+ for(const logoPosition of [undefined,null,'invalid'])assert.equal((await normalize({layout:{logoPosition,headerAlignment:'right'}})).layout.logoPosition,'right');
+ for(const field of ['headerDivider','footerDivider']){assert.equal((await normalize({layout:{[field]:true}})).layout[field],true);for(const invalid of ['true',1,null])assert.equal((await normalize({layout:{[field]:invalid}})).layout[field],config.defaults[field]);}
 });
 
 test('model rejects PNG-looking strings, malformed headers and oversized signature dimensions',async()=>{
@@ -176,4 +183,32 @@ test('signature image stays inside margins and on the same page as its signer na
  const multiline=await generate({...value,signerName:'First name\nSecond name\nThird name'}),signaturePage=multiline.images.findIndex(images=>images.length);
  for(const name of ['First name','Second name','Third name'])assert(multiline.pages[signaturePage].some(item=>item.text===name));
  await assert.rejects(generate({...value,signerName:'N\n'.repeat(90)}),/exceeds the available page height/);
+});
+
+test('PNG and SVG logo positions are independent of header alignment and remain within margins',async()=>{
+ const svg='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 30"><path d="M0 0H120V30H0Z"/></svg>';
+ for(const logo of ['data:image/png;base64,'+image,'data:image/svg+xml;base64,'+Buffer.from(svg).toString('base64')])for(const logoPosition of ['left','center','right']){
+  const {bytes,pages}=await generate({logo,sender:'Aligned sender',body:'Body stays left.',layout:{logoPosition,headerAlignment:'right',marginLeft:60,marginRight:64}}),pdf=await PDFDocument.load(Uint8Array.from(bytes));
+  const transform=content(pdf).match(/1 0 0 1 ([\d.+-]+) ([\d.+-]+) cm/);assert(transform,'Logo placement must use the shared artwork translation');
+  const x=Number(transform[1]),y=Number(transform[2]),height=config.defaults.logoHeight,logoWidth=logo.includes('svg+xml')?height*4:height,usable=config.page.width-60-64;
+  const expected=60+(logoPosition==='right'?usable-logoWidth:logoPosition==='center'?(usable-logoWidth)/2:0);assert(Math.abs(x-expected)<.01);assert(x>=60);assert(x+logoWidth<=config.page.width-64+.01);assert(y>=config.defaults.marginBottom);assert(y+height<=config.page.height-config.defaults.marginTop+.01);
+  const sender=pages.flat().find(item=>item.text==='Aligned sender');assert(Math.abs(sender.x+sender.width-(config.page.width-64))<.1);assert.equal(pages.flat().find(item=>item.text==='Body stays left.').x,60);
+ }
+});
+
+test('optional header and footer dividers use configured width/opacity and preserve multipage content margins',async()=>{
+ const body=Array.from({length:110},(_,i)=>'Divider body line '+(i+1)).join('\n'),footer='First footer row\nSecond footer row',subject='Header metadata';
+ const value={body,footer,subject,layout:{headerDivider:true,footerDivider:true,marginTop:72,marginBottom:72,marginLeft:60,marginRight:64}};
+ const {bytes,pages}=await generate(value),pdf=await PDFDocument.load(Uint8Array.from(bytes));assert(pages.length>1);assert(pages.flat().some(item=>item.text==='Divider body line 110'));
+ pages.forEach((items,index)=>{
+  const lines=rules(pdf,index);assert.equal(lines.length,index===0?2:1);
+  for(const line of lines){assert.equal(line.left,60);assert.equal(line.right,config.page.width-64);assert.equal(line.y,line.endY);assert(line.y-config.spacing.dividerWidth/2>=72);assert(line.y+config.spacing.dividerWidth/2<=config.page.height-72);}
+  const footerRule=lines.at(-1),footerText=items.filter(item=>/footer row|^\d+ \/ \d+$/.test(item.text));assert.equal(footerText.length,3);assert(footerRule.y>Math.max(...footerText.map(item=>item.y+item.height)));
+  for(const item of items.filter(item=>/^Divider body line/.test(item.text))){assert(item.y>footerRule.y+config.spacing.dividerGap);assert(item.x>=60);assert(item.x+item.width<=config.page.width-64+.1);}
+  if(index===0){assert(items.find(item=>item.text===subject).y>lines[0].y);assert(items.find(item=>item.text==='Divider body line 1').y<lines[0].y);}
+  assert(content(pdf,index).includes(config.spacing.dividerWidth+' w'));
+  const states=pdf.getPages()[index].node.Resources().lookup(PDFName.of('ExtGState'));assert(states.keys().some(key=>states.lookup(key).lookup(PDFName.of('CA'))?.asNumber()===config.spacing.dividerOpacity));
+ });
+ const plain=await generate({...value,layout:{...value.layout,headerDivider:false,footerDivider:false}}),plainPdf=await PDFDocument.load(Uint8Array.from(plain.bytes));for(let i=0;i<plainPdf.getPageCount();i++)assert.equal(rules(plainPdf,i).length,0);
+ const emptyFooter=await generate({body:'No footer text',layout:{footerDivider:true,pageNumbers:false}});assert.equal(rules(await PDFDocument.load(Uint8Array.from(emptyFooter.bytes))).length,1);
 });

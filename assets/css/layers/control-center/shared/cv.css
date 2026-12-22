@@ -11,7 +11,7 @@
 .control-center-cv-library-entry { display:flex; align-items:center; justify-content:space-between; gap:var(--spacing-lg); padding-block:var(--spacing-md); }
 .control-center-cv-library-entry > div { min-inline-size:0; overflow-wrap:anywhere; }
 .control-center-cv-library-entry > div:first-of-type { flex:1; }
-.control-center-cv-asset-thumbnail { display:inline-flex; align-items:center; justify-content:center; flex:0 0 var(--avatar-size); inline-size:var(--avatar-size); block-size:var(--avatar-size); overflow:hidden; border-radius:var(--radius-circle); background:var(--bg-color); }
+:is(button,span).control-center-cv-asset-thumbnail { display:inline-flex; align-items:center; justify-content:center; flex:0 0 calc(var(--avatar-size) / 2); inline-size:calc(var(--avatar-size) / 2); block-size:calc(var(--avatar-size) / 2); min-block-size:0; overflow:hidden; border-radius:var(--radius-circle); background:var(--bg-color); }
 .control-center-cv-asset-thumbnail img { inline-size:100%; block-size:100%; object-fit:contain; }
 .control-center-cv-asset-thumbnail[data-asset-kind=photos] img { object-fit:cover; }
 .control-center-cv-file-content { inline-size:min(var(--site-max-width),calc(100% - var(--spacing-xl) * 2)); margin:var(--spacing-lg) auto; }

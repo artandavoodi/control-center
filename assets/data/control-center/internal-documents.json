@@ -9,9 +9,10 @@
   "categories":[{"id":"motivation","label":"Motivation letter"},{"id":"reference","label":"Reference letter"},{"id":"proposal","label":"Proposal"},{"id":"contract","label":"Contract draft"},{"id":"meeting-notes","label":"Meeting notes"},{"id":"portfolio","label":"Portfolio document"},{"id":"document","label":"Other document"}],
   "tabs":[{"id":"content","label":"Content","icon":"core/files/document/document.svg"},{"id":"header","label":"Header","icon":"system/cv/header.svg"},{"id":"footer","label":"Footer","icon":"system/cv/footer.svg"},{"id":"signature","label":"Signature","icon":"core/legal/contracts/signature.svg"},{"id":"layout","label":"Layout","icon":"core/actions/edit/edit.svg"}],
   "page":{"width":595.28,"height":841.89},
-  "defaults":{"marginLeft":42,"marginRight":42,"marginTop":42,"marginBottom":42,"font":"noto","fontSize":11,"headerAlignment":"left","footerAlignment":"center","logoHeight":32,"signatureHeight":48,"pageNumbers":true},
+  "defaults":{"marginLeft":42,"marginRight":42,"marginTop":42,"marginBottom":42,"font":"noto","fontSize":11,"headerAlignment":"left","footerAlignment":"center","logoHeight":32,"signatureHeight":48,"pageNumbers":true,"logoPosition":"left","headerDivider":false,"footerDivider":false},
+  "headerLayout":{"logoPosition":"Logo position","headerDivider":"Header divider","footerDivider":"Footer divider"},
   "ranges":{"marginLeft":[24,72],"marginRight":[24,72],"marginTop":[24,90],"marginBottom":[24,90],"fontSize":[9,16],"logoHeight":[16,64],"signatureHeight":[20,80]},
   "alignments":[{"id":"left","label":"Left"},{"id":"center","label":"Center"},{"id":"right","label":"Right"}],
-  "spacing":{"lineHeight":1.5,"paragraph":12,"section":24,"small":6,"footerSize":9},
+  "spacing":{"lineHeight":1.5,"paragraph":12,"section":24,"small":6,"footerSize":9,"dividerWidth":0.5,"dividerGap":12,"dividerOpacity":0.25},
   "icons":{"document":"core/files/document/document.svg","add":"core/actions/create/plus.svg","edit":"core/actions/edit/edit.svg","save":"core/actions/save/save.svg","download":"core/actions/download/download.svg","print":"core/actions/print/print.svg","more":"core/actions/more/more.svg","refresh":"core/actions/refresh/refresh.svg","archive":"core/actions/archive/archive.svg"}
 }

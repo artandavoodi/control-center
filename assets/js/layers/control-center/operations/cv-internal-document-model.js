@@ -23,6 +23,7 @@ export function normalizeInternalDocument(value={}){
  for(const [field,[minimum,maximum]]of Object.entries(config.ranges))if(Number.isFinite(layout[field]))result.layout[field]=Math.max(minimum,Math.min(maximum,layout[field]));
  if(profileConfig.presentation.fonts.some(font=>font.id===layout.font))result.layout.font=layout.font;
  for(const field of ['headerAlignment','footerAlignment'])if(['left','center','right'].includes(layout[field]))result.layout[field]=layout[field];
- if(typeof layout.pageNumbers==='boolean')result.layout.pageNumbers=layout.pageNumbers;
+ result.layout.logoPosition=['left','center','right'].includes(layout.logoPosition)?layout.logoPosition:result.layout.headerAlignment;
+ for(const field of ['pageNumbers','headerDivider','footerDivider'])if(typeof layout[field]==='boolean')result.layout[field]=layout[field];
  return result;
 }

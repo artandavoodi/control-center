@@ -1,7 +1,15 @@
 /* Internal source editing uses the same workspace and document primitives. */
-.control-center-internal-document { background:var(--bg-color); }
+.control-center-internal-document[open] { background:var(--bg-color); }
 .control-center-internal-document-body { inline-size:min(var(--reading-width-md),calc(100% - var(--spacing-xl) * 2)); margin-inline:auto; padding-block:var(--spacing-lg); }
-.control-center-internal-document-body > form { margin-block-start:var(--spacing-lg); }
+.control-center-internal-document-editor { margin-block-start:var(--spacing-lg); }
+.control-center-internal-document > .control-center-dialog-header { margin:0; }
+.control-center-internal-document[data-layout-open=true] { display:grid; grid-template-rows:auto minmax(0,1fr); overflow:hidden; }
+.control-center-internal-document[data-layout-open=true] .control-center-internal-document-body { display:grid; grid-template-rows:auto minmax(0,1fr); inline-size:100%; min-block-size:0; margin:0; padding:0; }
+.control-center-internal-document[data-layout-open=true] .agreement-document-toolbar { margin:0; padding:var(--spacing-lg); }
+.control-center-internal-document[data-layout-open=true] .control-center-internal-document-editor { margin:0; }
+.control-center-internal-document [data-layout-preview] { align-content:start; }
+.control-center-internal-document[data-layout-open=true] [data-layout-preview] > .agreement-loading-status { min-block-size:100%; }
+.control-center-internal-document [data-internal-preview-feedback] { display:grid; place-items:center; min-block-size:100%; margin:0; padding:var(--spacing-lg); text-align:center; }
 .control-center-internal-document [data-workspace-panel] { display:grid; gap:var(--spacing-xl); }
 .control-center-internal-document [data-workspace-panel][hidden] { display:none; }
 .control-center-internal-document input,.control-center-internal-document select,.control-center-internal-document textarea { box-sizing:border-box; max-inline-size:100%; }

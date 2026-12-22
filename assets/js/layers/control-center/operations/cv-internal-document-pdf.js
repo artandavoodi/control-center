@@ -49,7 +49,8 @@ export async function internalDocumentPdf(value={}){
  const footer=text(value.footer),footerLines=footer?wrap(footer,spacing.footerSize):[];
  const footerRows=footerLines.length+(layout.pageNumbers?1:0);
  const footerTop=layout.marginBottom+(footerRows?ascent(spacing.footerSize)+descent(spacing.footerSize)+(footerRows-1)*footerLineHeight:0);
- const floor=footerRows?footerTop+spacing.section:layout.marginBottom;
+ const footerBoundary=layout.footerDivider?footerTop+spacing.dividerGap+spacing.dividerWidth:footerTop;
+ const floor=footerRows||layout.footerDivider?footerBoundary+spacing.section:layout.marginBottom;
  const top=height-layout.marginTop;
  if(top-floor<lineHeight)throw Error('The footer leaves no room for document content.');
  let page,y;
@@ -64,22 +65,24 @@ export async function internalDocumentPdf(value={}){
   for(const line of wrap(value,layout.fontSize)){ensure(lineHeight);draw(line,layout.fontSize,alignment);y-=lineHeight;}
   y-=gap;
  }
- function artwork(image,maxHeight,vector=false,followingHeight=0){
+ function artwork(image,maxHeight,vector=false,followingHeight=0,alignment=layout.headerAlignment){
   const scale=Math.min(maxHeight/image.height,usable/image.width),w=image.width*scale,h=image.height*scale;
-  ensure(h+followingHeight);const x=layout.marginLeft+(layout.headerAlignment==='center'?(usable-w)/2:layout.headerAlignment==='right'?usable-w:0);
+  ensure(h+followingHeight);const x=layout.marginLeft+(alignment==='center'?(usable-w)/2:alignment==='right'?usable-w:0);
   page[vector?'drawPage':'drawImage'](image,{x,y:y-h,width:w,height:h});y-=h+spacing.paragraph;
  }
+ function divider(sheet,baseline){sheet.drawLine({start:{x:layout.marginLeft,y:baseline},end:{x:width-layout.marginRight,y:baseline},thickness:spacing.dividerWidth,opacity:spacing.dividerOpacity});}
  pdf.setTitle(text(value.title));pdf.setSubject(text(value.subject)||text(value.category));
  next();
  if(value.logo){
-  if(/^data:image\/svg\+xml;base64,/.test(value.logo))artwork(await embedVectorLogo(pdf,value.logo),layout.logoHeight,true);
-  else if(/^data:image\/png;base64,/.test(value.logo))artwork(await pdf.embedPng(value.logo),layout.logoHeight);
+  if(/^data:image\/svg\+xml;base64,/.test(value.logo))artwork(await embedVectorLogo(pdf,value.logo),layout.logoHeight,true,0,layout.logoPosition);
+  else if(/^data:image\/png;base64,/.test(value.logo))artwork(await pdf.embedPng(value.logo),layout.logoHeight,false,0,layout.logoPosition);
   else throw Error('The document logo must be a PNG or SVG data URL.');
  }
  if(value.showDate===true){
   block(value.date,{alignment:layout.headerAlignment});
  }
  for(const key of ['sender','recipient','title','subject'])block(value[key],{alignment:layout.headerAlignment});
+ if(layout.headerDivider){ensure(spacing.dividerWidth+spacing.dividerGap+lineHeight);divider(page,y-spacing.dividerWidth/2);y-=spacing.dividerWidth+spacing.dividerGap;}
  block(value.body,{gap:spacing.section});
  if(value.includeSignature===true){
   if(value.signature){
@@ -92,6 +95,7 @@ export async function internalDocumentPdf(value={}){
  }
  const pages=pdf.getPages();
  pages.forEach((sheet,index)=>{
+  if(layout.footerDivider)divider(sheet,footerTop+spacing.dividerGap+spacing.dividerWidth/2);
   const lines=[...footerLines,...(layout.pageNumbers?[`${index+1} / ${pages.length}`]:[])];
   lines.forEach((line,row)=>draw(line,spacing.footerSize,layout.footerAlignment,sheet,layout.marginBottom+descent(spacing.footerSize)+(lines.length-1-row)*footerLineHeight));
  });
