@@ -104744,8 +104744,8 @@
         "drawer"
       ],
       "category": "core/actions",
-      "hasArtwork": false,
-      "sha256": "e12059ce8e2de342f5d92213581641c5021c69effc241edc3eae4e30bf835c57",
+      "hasArtwork": true,
+      "sha256": "4dd7077be43406fa96a91b0e24694a1acdd804472837fdec9224c62c2c670876",
       "brands": [],
       "usage": []
     },
@@ -115753,7 +115753,7 @@
       ],
       "category": "core/media",
       "hasArtwork": false,
-      "sha256": "aba720e7f29cfeee3d0e16cf574ab4ba75ec1cbc93234561480766cb73b00cbe",
+      "sha256": "f4d359eef082d04125eb2542783e4e5a16ee95596031787a02a90716e89c8c10",
       "brands": [
         "control-center"
       ],
@@ -115812,7 +115812,7 @@
       ],
       "category": "core/media",
       "hasArtwork": false,
-      "sha256": "445ce413170fb6325307cdbeb87945cd4c4f9137b5167b39d42a864da1d861a1",
+      "sha256": "9b1ba7b99d8a6e53f1ba71d8b43e62464a7ebceed165a471783770083c051d24",
       "brands": [
         "control-center"
       ],
@@ -134626,7 +134626,7 @@
       ],
       "category": "system/reviews",
       "hasArtwork": false,
-      "sha256": "f0f046a6dc89f8c70da1f120080d69c219bfcf48d0448b0bcef3186dbeb45944",
+      "sha256": "3995098c367d00c1fb2ee690fb53a3e1a749d392756766f2477f3aca8f13163e",
       "brands": [
         "control-center"
       ],
@@ -134652,7 +134652,7 @@
       ],
       "category": "system/reviews",
       "hasArtwork": false,
-      "sha256": "f0f046a6dc89f8c70da1f120080d69c219bfcf48d0448b0bcef3186dbeb45944",
+      "sha256": "0a94f5432628483b0318195559718818545cc72ac10d4f294f1f03271e9d7af6",
       "brands": [
         "control-center"
       ],
@@ -134678,7 +134678,7 @@
       ],
       "category": "system/reviews",
       "hasArtwork": false,
-      "sha256": "f0f046a6dc89f8c70da1f120080d69c219bfcf48d0448b0bcef3186dbeb45944",
+      "sha256": "bcf585c7dd5ac5c41880488ab3ea33c34ff1001d2b04cebd9137fe7443bf4727",
       "brands": [
         "control-center"
       ],
@@ -134704,7 +134704,7 @@
       ],
       "category": "system/reviews",
       "hasArtwork": false,
-      "sha256": "f0f046a6dc89f8c70da1f120080d69c219bfcf48d0448b0bcef3186dbeb45944",
+      "sha256": "89283bbe62d26197de550fa87ec3e2c14974a68ed4b574f17f3bae3829d0f749",
       "brands": [
         "control-center"
       ],
@@ -134730,7 +134730,7 @@
       ],
       "category": "system/reviews",
       "hasArtwork": false,
-      "sha256": "f0f046a6dc89f8c70da1f120080d69c219bfcf48d0448b0bcef3186dbeb45944",
+      "sha256": "2c3eaef0c1d3b94cc106996a732732a6788700e5b9c84db328da1600987d62f2",
       "brands": [
         "control-center"
       ],
@@ -135733,7 +135733,7 @@
       ],
       "category": "system/updates",
       "hasArtwork": false,
-      "sha256": "f0f046a6dc89f8c70da1f120080d69c219bfcf48d0448b0bcef3186dbeb45944",
+      "sha256": "0176cc5a0bc6e7d79d7d67ee1d2460f6641edd5b2bfcdfef68073de779471ebf",
       "brands": [
         "control-center"
       ],
@@ -135759,7 +135759,7 @@
       ],
       "category": "system/updates",
       "hasArtwork": false,
-      "sha256": "f0f046a6dc89f8c70da1f120080d69c219bfcf48d0448b0bcef3186dbeb45944",
+      "sha256": "0a1911cb1ccc62c58e07b22b9ddc379fd3afeb888c330ab759b63e1d6c0e6332",
       "brands": [
         "control-center"
       ],
