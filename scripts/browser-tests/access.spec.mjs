@@ -533,7 +533,7 @@ test('CV branding and palette save independently and Studio device previews fit 
  page.once('dialog',dialog=>dialog.accept());await editor.getByRole('button',{name:'Publish',exact:true}).click();await expect(editor).toBeVisible();await expect(editor.locator('[data-layout-publish]')).toHaveAttribute('data-publish-state','published');await editor.getByRole('button',{name:'Close layout editor',exact:true}).click();expect(saved.publicPresentation).toMatchObject({photoScale:125,tabsPosition:'bottom',logoPosition:'header-left',headerBlur:true,headerFade:true});expect(saved.publicPresentation.headerData).toMatch(/^data:image\/jpeg/);await expect(page.locator('[data-cv-sharing] a')).toHaveAttribute('href',/\/profile\/\?name=.*&ref=[a-f0-9]{16}$/);
 });
 test('Account owns identity, security is separate and sidebar replaces the footer',async({page})=>{
- await enter(page,['artists.read']);await expect(page.locator('.control-center-app > footer')).toHaveCount(0);await expect(page.locator('#workspace-navigation [aria-label="Account menu"]')).toBeVisible();
+ await enter(page,['artists.read']);await expect(page.locator('.control-center-app > footer')).toHaveCount(0);await expect(page.locator('#workspace-navigation').getByRole('button',{name:'Account menu',exact:true})).toBeVisible();
  await page.getByRole('button',{name:'Account menu',exact:true}).click();await page.getByRole('menuitem',{name:'My account',exact:true}).click();
  await expect(page.getByRole('tab',{name:'Security',exact:true})).toBeVisible();await expect(page.getByRole('button',{name:'Change email',exact:true})).toBeVisible();
  const form=page.locator('[data-personal-profile]');await form.locator('[name=first_name]').fill('Legal');await form.locator('[name=last_name]').fill('Person');await form.locator('[name=display_name]').fill('Professional Name');await page.getByRole('button',{name:'Save profile',exact:true}).click();await expect(page.locator('[data-profile-status]')).toHaveText('Profile saved.');await expect(page.locator('[data-account-name]')).toHaveText('Professional Name');
@@ -1089,6 +1089,7 @@ test('the last contract section opens review without issuing and arrows stay too
 test('notifications use the global close control and account actions align left',async({page})=>{
  await enter(page,['documents.read','artists.read']);await page.route('**/rest/v1/studio_artist_handles*',route=>route.fulfill({json:[{requested_username:'fixture.artist',updated_at:'2026-11-14T10:00:00Z'}]}));await page.getByRole('button',{name:'Account menu',exact:true}).click();
  const menu=page.locator('.control-center-account-popover');for(const button of await menu.locator('button').all())expect(await button.evaluate(node=>getComputedStyle(node).justifyContent)).not.toBe('center');
+ await page.keyboard.press('Escape');await expect(page.getByRole('button',{name:'Account menu',exact:true})).toHaveAttribute('aria-expanded','false');
  await page.getByRole('button',{name:/Notifications/}).click();
  const notificationDialog=page.getByRole('dialog',{name:'Notifications',exact:true});
  const modal=await notificationDialog.evaluate(dialog=>{
