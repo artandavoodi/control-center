@@ -1,0 +1,31 @@
+import {bindCvLibrary} from './cv-library.js';
+import {assetLibraryContext,synchronizeProfileAssets,retainPhotoAsset,verifyAssetOwner} from './cv-asset-library.js';
+
+export async function mountAccountLibrary({content,client,user,e,icon,isCurrent}){
+ const [saved,identity]=await Promise.all([
+  client.from('control_center_cvs').select('content,published_content').eq('account_id',user.id).maybeSingle(),
+  client.from('control_center_profiles').select('first_name,last_name').eq('account_id',user.id).maybeSingle()
+ ]);
+ if(!isCurrent())return;
+ if(saved.error||identity.error)throw Error('Your Library could not be loaded.');
+ content.innerHTML='<section class="control-center-cv control-center-profile" data-account-library><div data-cv-library></div></section>';
+ const host=content.firstElementChild,profile=saved.data?.content||{},published=saved.data?.published_content,details=identity.data||{};
+ let photo;
+ async function accountPhoto(){
+  await verifyAssetOwner(context);
+  if(photo!==undefined)return photo;
+  const result=await client.storage.from('control-center-photos').download(user.id+'/photo');
+  await verifyAssetOwner(context);
+  if(result.error){if(String(result.error.statusCode||result.error.status)==='404'||/not found/i.test(result.error.message||'')){photo=null;return null;}throw Error('Your account photo could not be checked. Try Refresh.');}
+  photo=result.data||null;return photo;
+ }
+ async function synchronize(){
+  const original=await accountPhoto();
+  if(original)await retainPhotoAsset(context,new File([original],'Profile photo.'+(original.type==='image/png'?'png':original.type==='image/webp'?'webp':'jpeg'),{type:original.type}));
+  await synchronizeProfileAssets(context,profile,{portrait:!original});
+ }
+ const refresh=bindCvLibrary({host:host.firstElementChild,client,user,e,icon,isCurrent,synchronize,documentDefaults:()=>({sender:[details.first_name,details.last_name].filter(Boolean).join(' '),signerName:[details.first_name,details.last_name].filter(Boolean).join(' ')})});
+ const context=assetLibraryContext(host);
+ context.readProfile=()=>profile;context.readProfiles=()=>[profile,published];context.readAccountPhoto=accountPhoto;
+ await refresh();
+}

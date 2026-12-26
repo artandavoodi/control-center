@@ -49,3 +49,67 @@ test('Signature editor uses the shared rounded dialog token',async({page})=>{
 test('Showing a date requires it and validation opens its Header tab',async({page})=>{
  const dialog=await create(page);await dialog.getByRole('tab',{name:'Header',exact:true}).click();await dialog.getByRole('switch',{name:'Show date',exact:true}).check();await dialog.getByRole('tab',{name:'Footer',exact:true}).click();await save(dialog);await expect(dialog.getByRole('tab',{name:'Header',exact:true})).toHaveAttribute('aria-selected','true');await expect(dialog.locator('[name=date]')).toBeFocused();expect(await page.evaluate(()=>window.internalFixture.sources.size)).toBe(0);
 });
+async function savedSharingMenu(page){
+ const editor=await create(page);await save(editor);await expect(editor.locator('[data-internal-save]')).toHaveAttribute('data-save-state','saved');
+ await editor.getByRole('button',{name:'Close document',exact:true}).click();
+ await page.evaluate(()=>{
+  const f=window.internalFixture,base=f.client.rpc.bind(f.client);f.visibilityCalls=[];
+  f.client.rpc=(name,args)=>{if(name==='control_center_set_cv_file_visibility')f.visibilityCalls.push(structuredClone(args));return base(name,args);};
+ });
+ await page.locator('[data-internal-document]').getByRole('button',{name:'More',exact:true}).click();
+ const menu=page.getByRole('dialog',{name:'Internal documents',exact:true});await expect(menu).toBeVisible();return menu;
+}
+test('Current internal PDF sharing confirms opt-in and uses the file revision without publishing the source',async({page})=>{
+ const menu=await savedSharingMenu(page),toggle=menu.getByRole('switch',{name:'Show on public profile',exact:true});
+ await expect(toggle).not.toBeChecked();
+ const before=await page.evaluate(()=>{const f=window.internalFixture;return {sources:[...f.sources.values()],files:f.rows.map(row=>({...row})),objects:f.objects.size};});
+ page.once('dialog',dialog=>dialog.dismiss());await toggle.click();await expect(toggle).not.toBeChecked();expect(await page.evaluate(()=>window.internalFixture.visibilityCalls.length)).toBe(0);
+ page.once('dialog',dialog=>{expect(dialog.message()).toContain('when it is linked in a published profile');dialog.accept();});await toggle.click();await expect(toggle).toBeChecked();
+ await toggle.click();await expect(toggle).not.toBeChecked();
+ const after=await page.evaluate(()=>{const f=window.internalFixture;return {sources:[...f.sources.values()],files:f.rows,objects:f.objects.size,calls:f.visibilityCalls};});
+ expect(after.sources).toEqual(before.sources);expect(after.objects).toBe(before.objects);expect(after.files).toHaveLength(1);expect(after.files[0].public_visible).toBe(false);expect(after.files[0].revision).toBe(3);
+ expect(after.calls).toEqual([{target:before.files[0].id,visible:true,expected_revision:1},{target:before.files[0].id,visible:false,expected_revision:2}]);
+});
+test('A source without a current saved export has no PDF sharing switch',async({page})=>{
+ await page.evaluate(async()=>{
+  const f=window.internalFixture,value={title:'Draft only',body:'Private draft body',category:'document',layout:{}};
+  await f.client.rpc('control_center_internal_document_save',{target:'96260500-0000-0000-0000-000000000031',value,expected_revision:0});
+ });
+ await page.getByRole('tab',{name:'Documents',exact:true}).click();await page.getByRole('tab',{name:'Internal documents',exact:true}).click();
+ await page.locator('[data-internal-document]').getByRole('button',{name:'More',exact:true}).click();
+ const menu=page.getByRole('dialog',{name:'Internal documents',exact:true});await expect(menu.getByRole('button',{name:'Edit',exact:true})).toBeVisible();await expect(menu.getByRole('switch',{name:'Show on public profile',exact:true})).toHaveCount(0);
+});
+test('Sharing a newer PDF never changes an older export or historical picker links',async({page})=>{
+ const editor=await create(page);await save(editor);await expect(editor.locator('[data-internal-save]')).toHaveAttribute('data-save-state','saved');
+ const first=await page.evaluate(()=>[...window.internalFixture.sources.values()][0].export_file_id);
+ await editor.getByRole('textbox',{name:'Body',exact:true}).fill('Second private revision.');await save(editor);await expect(editor.locator('[data-internal-save]')).toHaveAttribute('data-save-state','saved');await editor.getByRole('button',{name:'Close document',exact:true}).click();
+ await page.locator('[data-internal-document]').getByRole('button',{name:'More',exact:true}).click();const menu=page.getByRole('dialog',{name:'Internal documents',exact:true});const toggle=menu.getByRole('switch',{name:'Show on public profile',exact:true});await expect(toggle).toBeVisible();page.once('dialog',dialog=>dialog.accept());await toggle.click();await expect(toggle).toBeChecked();
+ const result=await page.evaluate(first=>{const f=window.internalFixture;return {old:f.rows.find(row=>row.id===first),latest:f.rows.find(row=>row.id===[...f.sources.values()][0].export_file_id),history:f.exports.size,objects:f.objects.size};},first);
+ expect(result.old.public_visible).toBe(false);expect(result.latest.public_visible).toBe(true);expect(result.history).toBe(2);expect(result.objects).toBe(2);
+ await menu.getByRole('button',{name:'Close internal documents',exact:true}).click();await page.getByRole('button',{name:'Link document',exact:true}).click();const picker=page.getByRole('dialog',{name:'Choose documents',exact:true});await expect(picker.getByRole('checkbox',{name:/Motivation letter - v1.pdf/})).toBeVisible();await expect(picker.getByRole('checkbox',{name:/Motivation letter - v2.pdf/})).toBeVisible();
+});
+test('A changed source export is not silently shared through a stale menu',async({page})=>{
+ const menu=await savedSharingMenu(page),toggle=menu.getByRole('switch',{name:'Show on public profile',exact:true});await expect(toggle).toBeVisible();
+ await page.evaluate(()=>{const source=[...window.internalFixture.sources.values()][0];source.revision++;source.export_file_id='96260500-0000-0000-0000-000000000099';source.export_revision=source.revision;});
+ page.once('dialog',dialog=>dialog.accept());await toggle.click();await expect(menu.getByRole('status')).toContainText('document changed');await expect(toggle).toHaveCount(0);expect(await page.evaluate(()=>window.internalFixture.visibilityCalls.length)).toBe(0);
+});
+test('A stale file revision leaves PDF sharing unchanged and reports the conflict',async({page})=>{
+ const menu=await savedSharingMenu(page),toggle=menu.getByRole('switch',{name:'Show on public profile',exact:true});await expect(toggle).toBeVisible();await page.evaluate(()=>window.internalFixture.rows[0].revision++);
+ page.once('dialog',dialog=>dialog.accept());await toggle.click();await expect(toggle).not.toBeChecked();await expect(menu.getByRole('status')).toContainText('Refresh and try again');expect(await page.evaluate(()=>window.internalFixture.rows[0].public_visible)).toBe(false);
+});
+test('Closing and reopening More discards old asynchronous metadata results',async({page})=>{
+ const menu=await savedSharingMenu(page);await expect(menu.getByRole('switch',{name:'Show on public profile',exact:true})).toBeVisible();await menu.getByRole('button',{name:'Close internal documents',exact:true}).click();
+ await page.evaluate(()=>{
+  const f=window.internalFixture,base=f.client.from.bind(f.client);window.pendingSharingReads=[];
+  f.client.from=table=>{const query=base(table);if(table==='control_center_cv_files'){const read=query.maybeSingle;query.maybeSingle=async()=>{const result=structuredClone(await read());return new Promise(resolve=>window.pendingSharingReads.push(()=>resolve(result)));};}return query;};
+ });
+ await page.locator('[data-internal-document]').getByRole('button',{name:'More',exact:true}).click();await expect.poll(()=>page.evaluate(()=>window.pendingSharingReads.length)).toBe(1);await menu.getByRole('button',{name:'Close internal documents',exact:true}).click();
+ await page.locator('[data-internal-document]').getByRole('button',{name:'More',exact:true}).click();await expect.poll(()=>page.evaluate(()=>window.pendingSharingReads.length)).toBe(2);
+ await page.evaluate(()=>window.pendingSharingReads[0]());await expect(menu.getByRole('switch',{name:'Show on public profile',exact:true})).toHaveCount(0);
+ await page.evaluate(()=>window.pendingSharingReads[1]());await expect(menu.getByRole('switch',{name:'Show on public profile',exact:true})).toHaveCount(1);expect(await page.evaluate(()=>window.internalFixture.visibilityCalls.length)).toBe(0);
+});
+test('An account change after metadata loading blocks PDF sharing writes',async({page})=>{
+ const menu=await savedSharingMenu(page),toggle=menu.getByRole('switch',{name:'Show on public profile',exact:true});await expect(toggle).toBeVisible();
+ await page.evaluate(()=>window.internalFixture.session.user={id:'96260500-0000-0000-0000-000000000098'});
+ page.once('dialog',dialog=>dialog.accept());await toggle.click();await expect(toggle).not.toBeChecked();await expect(menu.getByRole('status')).not.toBeEmpty();expect(await page.evaluate(()=>window.internalFixture.visibilityCalls.length)).toBe(0);
+});

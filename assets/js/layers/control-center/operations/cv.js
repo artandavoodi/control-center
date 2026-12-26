@@ -15,13 +15,12 @@ import {percentageRing,percentageValue,percentageRingTokens} from './shared/perc
 import {bindUrlField} from './shared/url-field.js';
 import {bindCvLogo,entryLogos} from './cv-logo.js';
 import {bindLanguageField} from './profile-languages.js';
-import {applyCvPresentation,renderCvLayoutControls,bindCvLayoutEditor} from './cv-layout.js';
+import {applyCvPresentation,renderCvLayoutControls,bindCvLayoutEditor,bindCvLinksPresentation} from './cv-layout.js';
 import {normalizeCvPresentation} from './cv-presentation.js';
 import {cvDocument} from './cv-document.js';
 import {mountCvPublicProfile} from './cv-public-profile.js';
 import {applyCvProfileTheme} from './cv-theme.js';
-import {bindCvLibrary} from './cv-library.js';
-import {assetLibraryContext,synchronizeProfileAssets,retainPhotoAsset} from './cv-asset-library.js';
+import {registerAssetLibrary,assetLibraryContext,synchronizeProfileAssets,retainPhotoAsset} from './cv-asset-library.js';
 import {bindCvLinks} from './cv-links.js';
 import {showSaveConfirmation} from './shared/toast.js';
 import {profileAddAction} from './cv-actions.js';
@@ -67,18 +66,18 @@ export async function mountCv({content,client,user,staff,e,icon,isCurrent}){
  <form data-cv-form data-draft-save><div data-cv-section-nav></div><section data-cv-part="personal">${profilePhotoMarkup(icon)}<div class="control-center-field-pair">${config.fields.filter(field=>!config.socialLinks.some(link=>link.id===field.id)).map(field=>config.accountFields.includes(field.id)?`<div class="control-center-cv-identity"><span>${e(field.label)}</span><p data-cv-identity="${e(field.id)}"></p></div>`:`<label>${e(field.label)}<input name="${e(field.id)}" type="${field.type||'text'}" maxlength="${field.maxlength||200}"${field.autocomplete?` autocomplete="${e(field.autocomplete)}"`:''}${field.required?' required':''}></label>`).join('')}</div>
  <label>Profile<textarea name="summary" rows="4" maxlength="5000"></textarea></label></section>
  ${config.sections.map(section=>`<section data-cv-part="${section.id}" class="control-center-cv-section"><div class="control-center-cv-list-head" data-cv-head="${section.id}" hidden><span>${e(section.titleLabel)}</span><span>${e(section.organizationLabel)}</span></div><div data-cv-rows="${section.id}"></div>${profileAddAction(section.addLabel,`data-cv-add="${section.id}"`,e)}</section>`).join('')}
- <section data-cv-part="links" class="control-center-cv-section" data-cv-links></section><section data-cv-part="library" class="control-center-cv-section" data-cv-library></section>
+ <section data-cv-part="links" class="control-center-cv-section" data-cv-links></section>
  <section data-cv-part="graphics" class="control-center-cv-output" data-cv-graphics></section>
  <section data-cv-part="sharing" class="control-center-cv-section"><label class="control-center-operation-check"><input type="checkbox" data-profile-internal>Share with internal recruiters</label><p class="control-center-field-note">Only authorized recruiters in your branch can read your saved profile. Public publishing is separate.</p><div class="control-center-action-row"><button type="button" class="ui-button" data-cv-revoke hidden>Unpublish</button></div><div data-cv-sharing></div></section>
  <div class="control-center-action-row control-center-cv-save"><button class="ui-button" type="submit" data-cv-save>${monochromeIcon(config.icons.save)}<span>Save</span></button><button type="button" class="ui-button" data-cv-share>${monochromeIcon(config.icons.share)}<span>Publish profile</span></button></div><p role="status" data-cv-status></p></form></div></section>`;
- const host=content.firstElementChild;host.style.setProperty('--studio-brand-primary1',brandPrimary);const form=host.querySelector('form'),status=host.querySelector('[data-cv-status]');let refreshGraphics=()=>{},refreshLibrary=()=>{};
+ const host=content.firstElementChild;host.style.setProperty('--studio-brand-primary1',brandPrimary);const form=host.querySelector('form'),status=host.querySelector('[data-cv-status]');let refreshGraphics=()=>{},refreshLinks=()=>{};
  const personal=form.querySelector('[data-cv-part=personal] > .control-center-field-pair');for(const field of personalDetailItems(profile)){const row=document.createElement('div'),label=document.createElement('span'),value=document.createElement('p');row.className='control-center-cv-identity';label.textContent=field.label;value.textContent=field.value;row.append(label,value);personal.append(row);}
  form.noValidate=true;
- const parts=[...form.querySelectorAll('[data-cv-part]')],items=[{id:'personal',label:config.personalLabel},...config.sections.map(({id,label})=>({id,label})),{id:'links',label:config.linksLabel},{id:'library',label:config.library.label},{id:'graphics',label:'Graphics'},{id:'sharing',label:config.sharingLabel}].map(item=>({...item,icon:item.id==='library'?config.library.icon:config.sectionIcons[item.id]}));
- const sections=mountWorkspaceTabs({host:form.querySelector('[data-cv-section-nav]'),id:'cv-section',label:config.sectionsLabel,items,selected:readView('cv-section','personal'),e,icon,onSelect:id=>{writeView('cv-section',id);if(id==='graphics')refreshGraphics();if(id==='library')refreshLibrary();}});
+ const parts=[...form.querySelectorAll('[data-cv-part]')],items=[{id:'personal',label:config.personalLabel},...config.sections.map(({id,label})=>({id,label})),{id:'links',label:config.linksLabel},{id:'graphics',label:'Graphics'},{id:'sharing',label:config.sharingLabel}].map(item=>({...item,icon:config.sectionIcons[item.id]}));
+ const sections=mountWorkspaceTabs({host:form.querySelector('[data-cv-section-nav]'),id:'cv-section',label:config.sectionsLabel,items,selected:readView('cv-section','personal'),e,icon,onSelect:id=>{writeView('cv-section',id);if(id==='graphics')refreshGraphics();if(id==='links')refreshLinks();}});
  for(const part of parts)form.querySelector(`[data-workspace-panel="${part.dataset.cvPart}"]`).append(part);
  let synchronizeLibrary=async()=>{};
- refreshLibrary=bindCvLibrary({host:form.querySelector('[data-cv-library]'),client,user,e,icon,isCurrent,synchronize:()=>synchronizeLibrary(),documentDefaults:()=>({sender:[profile.first_name,profile.last_name].filter(Boolean).join(' '),signerName:[profile.first_name,profile.last_name].filter(Boolean).join(' ')})});
+ registerAssetLibrary(host,{host,client,user,isCurrent,synchronize:()=>synchronizeLibrary()});
  const linksEditor=bindCvLinks({host:form.querySelector('[data-cv-links]'),cv,e,icon,changed,status});
  const documents=bindProfileDocuments({host,client,user,initial:cv,changed,e,icon,isCurrent});
  const photoReady=bindProfilePhoto({content:host,client,user,isCurrent,status,readOnly:true,allowLayoutEditing:true,onChange:async()=>{changed();await save({notify:false,automatic:true});refreshGraphics();openLayout?.refresh();}});
@@ -142,9 +141,10 @@ export async function mountCv({content,client,user,staff,e,icon,isCurrent}){
  addEventListener('beforeunload',event=>{if(isCurrent()&&dirty){event.preventDefault();event.returnValue='';}});
  bindCvImport({host,current:snapshot,apply:value=>{fill(normalizeCv(value));changed();},e,icon});
  let publicLink=publicProfileLink(saved.data?.share_token,cv.display_name);
- let openLayout;const output=bindCvOutput({host,icon,e,accountId:user.id,photoReady,initial:cv.presentation,initialPublic:cv.publicPresentation,publicUrl:()=>publicLink,onChange:()=>{changed();refreshGraphics();},onEdit:()=>openLayout(),restore:()=>{if(confirm('Discard unsaved profile changes?')){fill(cv);output.update(cv.presentation||{},'pdf');output.update(cv.publicPresentation||cv.presentation||{},'public');baseline=fingerprint();dirty=false;saveState('unchanged');status.textContent='';}}});
+ let openLayout;const output=bindCvOutput({host,icon,e,accountId:user.id,photoReady,initial:cv.presentation,initialPublic:cv.publicPresentation,publicUrl:()=>publicLink,onChange:()=>{changed();refreshGraphics();if(!form.querySelector('[data-cv-links]').contains(host.ownerDocument.activeElement))refreshLinks();},onEdit:()=>openLayout(),restore:()=>{if(confirm('Discard unsaved profile changes?')){fill(cv);output.update(cv.presentation||{},'pdf');output.update(cv.publicPresentation||cv.presentation||{},'public');baseline=fingerprint();dirty=false;saveState('unchanged');status.textContent='';}}});
  const viewSnapshot=()=>({...snapshot(),personal_details:publicPersonalDetails(profile,output.preferences('public')),pdf_personal_details:publicPersonalDetails(profile,output.preferences('pdf'))});
  const pdfSnapshot=()=>{const value=viewSnapshot();return {...value,personal_details:value.pdf_personal_details};};
+ refreshLinks=bindCvLinksPresentation({host:form.querySelector('[data-cv-links]'),output,profile:()=>documents.project(viewSnapshot()),e,icon});
  openLayout=bindCvLayoutEditor({host,output,editPortrait:()=>photoReady.edit(),pdfDocument:pdfSnapshot,render:p=>cvDocument({...pdfSnapshot(),presentation:p},e),renderPublic:(target,p)=>mountCvPublicProfile({host:target,cv:{...documents.project(viewSnapshot()),publicPresentation:p},e,icon,documents:false,previewActions:[{label:'View as PDF',icon:config.icons.document,run:()=>host.querySelector('[data-layout-channels] [data-workspace-tab=pdf]').click()},{label:'Download PDF',icon:config.icons.download,run:()=>host.querySelector('[data-cv-download]').click()},{label:'Print',icon:config.icons.print,run:()=>host.querySelector('[data-cv-print]').click()}]}),icon,e,onSave:save,onPublish:publish,isPublished:()=>Boolean(publicLink)});
  const editLayout=document.createElement('button');editLayout.type='button';editLayout.className='ui-icon-button ui-hover-tooltip';editLayout.setAttribute('aria-label','Edit layout');editLayout.dataset.label='Edit layout';editLayout.dataset.tooltipPosition='top';editLayout.innerHTML=icon(config.optionIcons.layout);editLayout.onclick=()=>openLayout();host.querySelector('.agreement-document-toolbar [data-document-options]').before(editLayout);
  const graphics=host.querySelector('[data-cv-graphics]');
@@ -162,7 +162,6 @@ export async function mountCv({content,client,user,staff,e,icon,isCurrent}){
  const libraryContext=assetLibraryContext(host);libraryContext.readProfile=()=>({...snapshot(),presentation:output.preferences('pdf'),publicPresentation:output.preferences('public')});
  libraryContext.readProfiles=()=>[libraryContext.readProfile(),cv,publishedAssets];
  libraryContext.readAccountPhoto=async()=>{await photoReady;const image=host.querySelector('[data-profile-photo]');if(!image||image.hidden||!image.naturalWidth||/^https:\/\/[^/]+\.googleusercontent\.com\//.test(image.src))return null;const original=await client.storage.from('control-center-photos').download(user.id+'/photo');if(original.error)throw Error('Your current photo could not be checked. Try Refresh.');return original.data;};
- if(readView('cv-section','personal')==='library')refreshLibrary();
  try{const draft=JSON.parse(sessionStorage.getItem(draftKey));if(draft?.revision===revision&&Date.now()-draft.at<86400000&&draft.content){fill(normalizeCv(draft.content));output.update(draft.content.presentation||{},'pdf');output.update(draft.content.publicPresentation||{},'public');changed();showSaveConfirmation('Unsaved changes restored.');}}catch{}
  async function sharing(token){
   publicLink=publicProfileLink(token,snapshot().display_name);

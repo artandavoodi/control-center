@@ -1,3 +1,7 @@
+import labels from '../../../../data/control-center/preview-actions.json' with {type:'json'};
+import {bindRecordOptions} from './shared/record-options.js';
+import {monochromeIcon} from './assets.js';
+
 const legacyKey='control-center.preview-private-origin';
 export function privatePreviewOrigin(value){
  if(!value)return '';
@@ -18,8 +22,10 @@ export function requestBrowserConsent(){return new Promise(resolve=>{
  const mount=document.querySelector('.control-center-app'),trigger=document.activeElement;
  if(!mount){resolve(null);return;}
  const dialog=document.createElement('dialog');dialog.className='control-center-context-dialog';dialog.setAttribute('aria-label','Use your private Mac connection');
- dialog.innerHTML='<form class="control-center-context-form"><header><h2>Use your private Mac connection?</h2><button type="button" class="global-close-button" aria-label="Close connection confirmation"></button></header><p>Only continue on a browser you control. This lets Control Center contact your saved Mac after sign-in. It does not verify this device or replace owner permissions and private-network access.</p><label class="control-center-confirm-choice"><input name="remember" type="checkbox">Remember this browser</label><div class="control-center-organization-actions"><button type="button" data-cancel>Not now</button><button type="submit">Continue</button></div></form>';
- const finish=value=>{dialog.close();dialog.remove();if(trigger?.isConnected)trigger.focus();resolve(value);};
+ dialog.innerHTML='<form class="control-center-context-form"><header><h2>Use your private Mac connection?</h2><button type="button" class="global-close-button" aria-label="Close connection confirmation"></button></header><p></p><label class="control-center-confirm-choice"><input name="remember" type="checkbox">Remember this browser</label><div class="control-center-organization-actions"><button type="button" data-cancel>Not now</button><button type="submit">Continue</button></div></form>';
+ dialog.querySelector('form > p').textContent=labels.help.connection.summary;
+ const helpAnchor=dialog.querySelector('header .global-close-button'),help=bindLocalDevelopmentHelp({host:dialog,before:helpAnchor});
+ const finish=value=>{if(help.panel.open)help.panel.close();dialog.close();dialog.remove();if(trigger?.isConnected)trigger.focus();resolve(value);};
  dialog.querySelector('.global-close-button').addEventListener('click',()=>finish(null));dialog.querySelector('[data-cancel]').addEventListener('click',()=>finish(null));dialog.addEventListener('cancel',event=>{event.preventDefault();finish(null);});
  dialog.querySelector('form').addEventListener('submit',event=>{event.preventDefault();finish({remember:dialog.querySelector('input').checked});});
  mount.append(dialog);window.NeuroartanCloseButtons?.initCloseButtonPrimitive(dialog);dialog.showModal();
@@ -47,4 +53,10 @@ export async function forgetMacBrowser(client){
  const id=await identity(client),prefix='control-center.mac-consent:'+id+':';
  try{for(const storage of [localStorage,sessionStorage])for(let index=storage.length-1;index>=0;index--){const key=storage.key(index);if(key?.startsWith(prefix))storage.removeItem(key);}}
  catch{throw Error('This browser preference could not be removed.');}
+}
+export function bindLocalDevelopmentHelp({host,before,topic='connection',icon=monochromeIcon}){
+ const copy=labels.help[topic],help=bindRecordOptions({host,before,icon,title:copy.title,triggerLabel:copy.title,renderContent:body=>{
+  for(const text of copy.body){const paragraph=host.ownerDocument.createElement('p');paragraph.textContent=text;body.append(paragraph);}
+ }});
+ help.trigger.innerHTML=icon(labels.icons.help);return help;
 }

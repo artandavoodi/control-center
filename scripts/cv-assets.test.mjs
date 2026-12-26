@@ -220,3 +220,29 @@ test('delete usage check recognizes derived SVG in draft, saved and published pr
   const linked=await a.profileAssetInUse(fixture.context,row);profiles=[{},{}];const unlinked=await a.profileAssetInUse(fixture.context,row);return {linked,unlinked,files:fixture.objects.size};
  },svg);assert.deepEqual(result,{linked:true,unlinked:false,files:1});
 });
+test('uploaded inventory pages exclude mapped exports and retain all four Library asset kinds',async()=>{
+ await page.evaluate(async()=>{
+  const fixture=window.createCvAssetFixture(document.querySelector('.control-center-cv')),{client,user,rows}=fixture,baseFrom=client.from.bind(client),exports=new Set();
+  for(let i=0;i<57;i++){
+   const id=crypto.randomUUID();if(i>=51)exports.add(id);
+   rows.push({id,account_id:user.id,filename:'Motivation-'+i+'.pdf',asset_kind:'documents',category:'motivation',mime_type:'application/pdf',byte_size:10,revision:1,public_visible:false});
+  }
+  for(const kind of ['photos','icons','logos'])rows.push({id:crypto.randomUUID(),account_id:user.id,filename:kind+'.png',asset_kind:kind,category:'document',mime_type:'image/png',byte_size:10,revision:1,public_visible:false});
+  window.inventoryFixture={...fixture,exports,calls:[]};
+  client.from=table=>{window.inventoryFixture.calls.push(table);return table==='control_center_cv_library_inventory'?baseFrom('control_center_cv_files').in('id',rows.filter(row=>!exports.has(row.id)).map(row=>row.id)):baseFrom(table);};
+  const load=window.assets.bindCvLibrary({host:document.querySelector('#library'),client,user,isCurrent:()=>true,e:String,icon:()=>''});await load();
+ });
+ await page.waitForFunction(()=>document.querySelectorAll('[data-library-list] .control-center-cv-library-entry').length===50);
+ await page.locator('[data-library-next]').click();await page.waitForFunction(()=>document.querySelectorAll('[data-library-list] .control-center-cv-library-entry').length===51);
+ assert.equal(await page.locator('[data-library-next]').isHidden(),true);
+ for(const kind of ['photos','icons','logos']){
+  await page.locator(`[data-workspace-tab="${kind}"]`).click();
+  await page.waitForFunction(kind=>document.querySelectorAll('[data-library-list] .control-center-cv-library-entry').length===1&&document.querySelector('[data-library-list]').textContent.includes(kind+'.png'),kind);
+ }
+ await page.getByRole('tab',{name:'Documents',exact:true}).click();await page.waitForFunction(()=>document.querySelectorAll('[data-library-list] .control-center-cv-library-entry').length===50);
+ const result=await page.evaluate(async()=>{
+  const fixture=window.inventoryFixture,linked=await fixture.client.from('control_center_cv_files').select('id').in('id',[...fixture.exports]);
+  return {files:fixture.rows.length,exports:linked.data.length,inventoryReads:fixture.calls.filter(table=>table==='control_center_cv_library_inventory').length,status:document.querySelector('[data-library-status]').textContent};
+ });
+ assert.equal(result.files,60);assert.equal(result.exports,6);assert.ok(result.inventoryReads>=6);assert.equal(result.status,'');
+});

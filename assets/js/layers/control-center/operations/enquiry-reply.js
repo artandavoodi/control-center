@@ -1,5 +1,6 @@
 import {composeReply} from './communications.js';
 import {bindICloudReplies} from './icloud-replies.js';
+import {showSaveConfirmation} from './shared/toast.js';
 
 export function bindEnquiryReply({article,row,macros,e,icon,onNavigate,canReadTemplates,error,client,staff}){
  const opener=article.querySelector('[data-reply-open]'),dialog=article.querySelector('[data-reply-dialog]'),decision=article.querySelector('[data-enquiry-decision]');
@@ -15,5 +16,5 @@ export function bindEnquiryReply({article,row,macros,e,icon,onNavigate,canReadTe
  decision?.addEventListener('change',()=>{if(prepared)status.textContent='The review decision changed. Choose the matching template if you want to replace this draft.';});
  dialog.querySelector('[data-reply-close]').onclick=()=>dialog.close();dialog.addEventListener('close',()=>opener.focus());
  dialog.querySelector('[data-manage-templates]')?.addEventListener('click',()=>{dialog.close();onNavigate('communications');});
- dialog.querySelector('[data-copy-reply]').onclick=async()=>{try{await navigator.clipboard.writeText('To: '+row.reply_email+'\nSubject: '+subject.value+'\n\n'+body.value);status.textContent='Reply copied. No email has been sent.';}catch{status.textContent='Copy unavailable. Select the message to copy it.';}};
+ dialog.querySelector('[data-copy-reply]').onclick=async()=>{try{await navigator.clipboard.writeText('To: '+row.reply_email+'\nSubject: '+subject.value+'\n\n'+body.value);if(!dialog.open)return;if(status.textContent==='Copy unavailable. Select the message to copy it.')status.textContent='';showSaveConfirmation('Copied!',dialog);}catch{status.textContent='Copy unavailable. Select the message to copy it.';}};
 }

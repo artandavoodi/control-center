@@ -20,6 +20,41 @@ export function bindInternalDocuments({host,client,user,e,icon,isCurrent,isActiv
  const owner=()=>verifyAssetOwner(context);
  const notify=(message,target=host)=>showSaveConfirmation(message,target.closest('dialog[open]')||target.ownerDocument.body);
  async function read(id){await owner();const result=await client.rpc('control_center_internal_document_read',{target:id});if(result.error||!result.data)throw Error('The internal document could not be opened.');await owner();return result.data;}
+ function exportSharing(row,entry){
+  let generation=0;
+  return (menu,feedback)=>{
+   const request=++generation,panel=menu.closest('dialog');
+   const active=()=>request===generation&&entry.isConnected&&panel?.open&&isActive();
+   menu.className='control-center-document-menu';feedback.textContent='';
+   for(const button of menu.querySelectorAll('[role=menuitem]'))button.removeAttribute('role');
+   // The shared renderer is synchronous and runs before showModal, including at mount.
+   queueMicrotask(async()=>{
+    if(!active())return;
+    try{
+     const source=await read(row.id);if(!active())return;
+     if(!source.export_file_id||source.export_revision!==source.revision)return;
+     const result=await client.from('control_center_cv_files').select('id,account_id,revision,public_visible,asset_kind,mime_type')
+      .eq('id',source.export_file_id).eq('account_id',user.id).eq('asset_kind','documents').eq('mime_type','application/pdf').maybeSingle();
+     await owner();if(!active())return;
+     const file=result.data?{...result.data}:null;
+     if(result.error||!file||file.id!==source.export_file_id||file.account_id!==user.id||!Number.isSafeInteger(file.revision)||file.revision<1||typeof file.public_visible!=='boolean')throw Error('The saved PDF could not be loaded. Refresh and try again.');
+     const toggle=createSwitchControl({document:entry.ownerDocument,label:'Show on public profile',checked:file.public_visible,onChange:async checked=>{
+      if(!active())return false;
+      if(checked&&!confirm('Allow this file to be opened publicly when it is linked in a published profile?'))return false;
+      const current=await read(row.id);if(!active())return false;
+      if(current.export_file_id!==source.export_file_id||current.export_revision!==source.export_revision||current.revision!==source.revision){toggle.row.remove();throw Error('The document changed. Refresh before updating PDF sharing.');}
+      const saved=await client.rpc('control_center_set_cv_file_visibility',{target:file.id,visible:checked,expected_revision:file.revision});
+      await owner();if(!active())return false;
+      if(saved.error)throw Error('Document sharing was not updated. Refresh and try again.');
+      file.public_visible=checked;file.revision=saved.data;
+      host.closest('.control-center-cv')?.dispatchEvent(new CustomEvent('control-center:library-changed'));
+      notify(checked?'Public access allowed for published links.':'Document is private.',panel);
+     },onError:error=>{if(active())feedback.textContent=error.message;}});
+     menu.append(toggle.row);
+    }catch(error){if(active())feedback.textContent=error.message;}
+   });
+  };
+ }
  async function load(append=false){
   if(loading||!isActive())return;loading=true;if(!append)offset=0;const progress=append?null:showLoading(host,'Loading internal documents');
   try{
@@ -36,7 +71,7 @@ export function bindInternalDocuments({host,client,user,e,icon,isCurrent,isActiv
      {label:config.labels.print,icon:config.icons.print,run:async()=>{let url;try{await printAgreementPdf(async()=>url=URL.createObjectURL(new Blob([await internalDocumentPdf((await read(row.id)).content)],{type:'application/pdf'})),row.title);}finally{if(url)URL.revokeObjectURL(url);}}},
      {label:config.labels.duplicate,icon:profileConfig.icons.add,run:async()=>{const source=await read(row.id);if(isActive())open({content:{...source.content,title:source.content.title+' copy'},revision:0});}},
      {label:config.labels.archive,icon:config.icons.archive,run:async()=>{if(!confirm(config.labels.archiveConfirm))return;await owner();const result=await client.rpc('control_center_internal_document_archive',{target:row.id,expected_revision:row.revision});if(result.error)throw Error('The document changed. Refresh before archiving it.');await load();}}
-    ]});entry.querySelector('[data-internal-options]').remove();
+    ],renderContent:exportSharing(row,entry)});entry.querySelector('[data-internal-options]').remove();
    }
    if(rows.length===50){const more=host.ownerDocument.createElement('button');more.type='button';more.className='control-center-inline-action';more.dataset.internalMore='';more.textContent='Load more';more.onclick=()=>load(true);host.append(more);}
    host.insertAdjacentHTML('beforeend',profileAddAction(config.add,'data-internal-add',e));host.querySelector('[data-internal-add]').onclick=()=>open({content:defaults(),revision:0});

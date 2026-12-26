@@ -3,6 +3,7 @@ import {mountComponentPreview} from './component-previews.js';
 import {readView,writeView} from './view-state.js';
 import {mountWorkspaceTabs} from './shared/workspace-tabs.js';
 import registryCategories from '../../../../data/control-center/registry-categories.json' with {type:'json'};
+import {showSaveConfirmation} from './shared/toast.js';
 export function registryReference(kind,row){return row.preview?'component:'+row.id:kind==='icons'?'icon:'+row.id:kind==='motions'&&!Object.hasOwn(row,'value')?'motion:'+row.id:'token:--'+row.id;}
 export function registryMatches(row,query){return (row.id+' '+(row.value||'')+' '+(row.tags||[]).join(' ')+' '+(row.brands||[]).join(' ')).toLowerCase().includes(query.toLowerCase());}
 export const registryKinds=Object.fromEntries(registryCategories.map(({id,label})=>[id,label]));
@@ -45,7 +46,7 @@ export async function mountRegistry({content,e,icon,isCurrent,action}){
    else if(/duration|motion/.test(row.id)&&CSS.supports('transition-duration',row.value)){node.className='control-center-motion-preview';node.style.transitionDuration=value;node.textContent='Hover to preview';node.tabIndex=0;}
   });more.hidden=limit>=rows.length;
  }
- output.addEventListener('click',async event=>{const button=event.target.closest('[data-copy]');if(!button)return;try{await navigator.clipboard.writeText(button.dataset.copy);if(isCurrent())status.textContent='Copied '+button.dataset.copy;}catch{if(isCurrent())status.textContent='Copy unavailable. Select the ID or source path to copy manually.';}});
+ output.addEventListener('click',async event=>{const button=event.target.closest('[data-copy]');if(!button)return;try{await navigator.clipboard.writeText(button.dataset.copy);if(isCurrent()){if(status.textContent==='Copy unavailable. Select the ID or source path to copy manually.')status.textContent='';showSaveConfirmation('Copied!',content.closest('dialog[open]')||content.ownerDocument.body);}}catch{if(isCurrent())status.textContent='Copy unavailable. Select the ID or source path to copy manually.';}});
  brandFilter.addEventListener('change',()=>{limit=50;draw();});artworkFilter.addEventListener('change',()=>{limit=50;draw();});field.addEventListener('input',()=>{limit=50;draw();});category.addEventListener('change',()=>{limit=50;draw();});more.addEventListener('click',()=>{limit+=50;draw();});categories();if(!action){field.value=typeof saved.query==='string'?saved.query:'';category.value=saved.category||'';artworkFilter.value=saved.artwork||'';brandFilter.value=saved.brand||'';}draw();
  const region=content.querySelector('[data-registry-content]');mountWorkspaceTabs({host:content.querySelector('[data-registry-tabs]'),id:'registry-category',label:'Registry categories',items:registryCategories,selected:kind,e,icon,onSelect:(id,panel)=>{const changed=kind!==id;kind=id;panel.append(region);if(changed){limit=50;categories();}draw();}});
 }

@@ -80,6 +80,11 @@
       "icon": "core/identity/password/password.svg"
     },
     {
+      "id": "library",
+      "label": "Library",
+      "icon": "core/navigation/library/library.svg"
+    },
+    {
       "id": "cv",
       "label": "Professional profile",
       "icon": "core/files/document/document.svg"

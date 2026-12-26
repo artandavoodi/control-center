@@ -14,7 +14,8 @@ async function fixture(page,{storageError=false}={}){
  await page.route('https://asset-fixture.invalid/**',async route=>{
   const request=route.request(),url=new URL(request.url());
   if(url.pathname==='/auth/v1/user')return route.fulfill({json:{id:account,aud:'authenticated',role:'authenticated'}});
-  if(url.pathname==='/rest/v1/control_center_cv_files'){
+  if(url.pathname==='/rest/v1/control_center_cv_files'||url.pathname==='/rest/v1/control_center_cv_library_inventory'){
+   if(url.pathname==='/rest/v1/control_center_cv_library_inventory')expect(request.method()).toBe('GET');
    if(request.method()==='POST'){const row={...request.postDataJSON(),id:identifier,revision:1,public_visible:false};expect(row.account_id).toBe(account);records.push(row);return route.fulfill({json:row});}
    if(request.method()==='DELETE'){records.splice(0);return route.fulfill({json:[]});}
    expect(url.searchParams.get('account_id')).toBe('eq.'+account);const hash=url.searchParams.get('content_sha256'),kind=url.searchParams.get('asset_kind');return route.fulfill({json:records.filter(row=>(!hash||hash==='is.null'&&!row.content_sha256||hash==='eq.'+row.content_sha256)&&(!kind||kind==='in.(logos,icons)'&&['logos','icons'].includes(row.asset_kind)||kind==='eq.'+row.asset_kind))});
