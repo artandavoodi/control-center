@@ -1,6 +1,6 @@
 # Control Center Help
 
-Version 0.1.0 · Build 18f3f31ee10da53e
+Version 0.1.0 · Build 66c517b571b1600a
 
 Generated from `assets/data/control-center/help.json`. Do not edit this document directly.
 
@@ -94,9 +94,11 @@ A saved draft or completed review is not delivery to music services. Distributio
 
 Create a motivation letter, proposal or other private document.
 
-Professional profile → Library separates uploaded Documents from editable Internal documents. Add file stores an existing file; Add document opens an editable source with its own type, content, header, footer, signature and layout settings.
+My account → Library separates uploaded Documents from editable Internal documents, alongside Photos, Icons and Logos. Add file stores an existing file; Add document opens an editable source with its own type, content, header, footer, signature and layout settings.
 
-Save keeps the editor open and creates a private PDF in Documents. Editing and saving the source creates a new PDF version without replacing an earlier exported file. Link that saved PDF using Link document in a profile section; allow public access only through the Library sharing control when intended.
+Save keeps the editor open and retains a private PDF version with the internal document. These exports do not appear as duplicate uploaded Documents. Existing versions and links remain available. Link a saved PDF using Link document in a profile section; allow public access only when intended.
+
+Layout shows a live PDF preview beside its controls on wide screens, with independently scrolling panes. Smaller screens use stacked panes. Changes are not saved merely by previewing them.
 
 A contract draft in this editor is an ordinary document, not an issued agreement or recorded contract signature. Use Agreements for the governed contract review and signing workflow.
 
