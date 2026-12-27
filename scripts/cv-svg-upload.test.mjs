@@ -17,6 +17,31 @@ before(async()=>{
 });
 after(async()=>{if(server)await new Promise(resolve=>server.close(resolve));});
 
+const iccFallback='<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 80 4"><defs><color-profile name="Adobe-RGB-1998" xlink:href="file:///System/Library/ColorSync/Profiles/AdobeRGB1998.icc" id="color-profile1"/><color-profile name="Generic-Lab-Profile" xlink:href="file:///System/Library/ColorSync/Profiles/Generic%20Lab%20Profile.icc" id="color-profile2"/><color-profile name="SMPTE-RP-431-2-2007-DCI-P3" xlink:href="file:///System/Library/ColorSync/Profiles/DCI(P3)%20RGB.icc" id="color-profile3"/></defs>'+Array.from({length:12},(_,i)=>'<path style="fill:#ffffff;stroke:none" d="M'+(i*6+1)+' 1h4v2h-4Z"/>').join('')+'</svg>';
+const iccOriginal=process.env.CV_SVG_ICC_FIXTURE?await readFile(process.env.CV_SVG_ICC_FIXTURE,'utf8'):iccFallback;
+for(const [name,engine]of [['chromium',chromium],['webkit',webkit]])test(name+': unused ICC declarations never fetch; original bytes and twelve vector paths survive',async()=>{
+ const browser=await engine.launch({headless:true});
+ try{
+  const page=await browser.newPage();await page.goto('http://127.0.0.1:'+server.address().port);await page.addScriptTag({content:script});
+  const requests=[];page.on('request',request=>{if(/^(?:https?|file):/i.test(request.url()))requests.push(request.url());});await page.route('**/*',route=>route.abort());
+  const result=await page.evaluate(async source=>{
+   const a=window.svgUpload,file=new File([source],'Artanrecords-workmark.svg',{type:'image/svg+xml'}),f=a.createCvAssetFixture(document.querySelector('#fixture'));
+   const row=await a.retainPrivateAsset(f.context,file,'icons'),stored=f.objects.get('control-center-cv-files/'+f.user.id+'/'+row.id),data=await a.sourceLogoData(file),derived=a.svgText(data);
+   const parse=text=>new DOMParser().parseFromString(text,'image/svg+xml'),before=parse(source),after=parse(derived);
+   const paths=doc=>[...doc.querySelectorAll('path')].map(path=>path.getAttribute('d'));
+   const image=new Image();image.src=data;await image.decode();
+   const pdf=await a.PDFDocument.create(),vector=await a.embedVectorLogo(pdf,data);pdf.addPage([320,40]).drawPage(vector,{width:320,height:16});
+   return {original:await stored.text(),hash:await a.assetContentHash(stored),expectedHash:await a.assetContentHash(file),profiles:before.querySelectorAll('color-profile').length,before:paths(before),after:paths(after),fills:[...after.querySelectorAll('path')].map(path=>path.getAttribute('fill')),derived,rows:f.rows.length,uploads:f.counts.uploads,width:image.naturalWidth,pdf:[...await pdf.save()]};
+  },iccOriginal);
+  assert.equal(result.profiles,3);assert.equal(result.before.length,12);assert.deepEqual(result.after,result.before);assert.ok(result.width>0);
+  assert.equal(result.original,iccOriginal);assert.equal(result.hash,result.expectedHash);assert.equal(result.rows,1);assert.equal(result.uploads,1);
+  assert.doesNotMatch(result.derived,/color-profile|file:|\/System\/Library|\.icc|xlink:href/i);assert.ok(result.fills.every(fill=>/^(?:#fff(?:fff)?|rgb\(255, 255, 255\))$/i.test(fill)));
+  const pdf=await PDFDocument.load(Uint8Array.from(result.pdf));let images=0,forms=0,streams='';
+  for(const [,object]of pdf.context.enumerateIndirectObjects())if(object instanceof PDFRawStream){const subtype=object.dict.get(PDFName.of('Subtype'));if(subtype===PDFName.of('Image'))images++;if(subtype===PDFName.of('Form'))forms++;streams+=new TextDecoder().decode(decodePDFRawStream(object).decode());}
+  assert.equal(images,0);assert.ok(forms>0);assert.match(streams,/\b(?:m|l|re)\b/);assert.deepEqual(requests,[]);
+ }finally{await browser.close();}
+});
+
 for(const [name,engine]of [['chromium',chromium],['webkit',webkit]]){
  test(name+': invisible SVG page and opaque artwork have distinct actionable errors without changing the source',async()=>{
   const browser=await engine.launch({headless:true});

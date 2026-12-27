@@ -119,3 +119,17 @@ test('Library icon chooser keeps a regular heading and no extra list-bottom padd
 test('Library malicious SVG rejection is visible before a metadata or object write',async({page})=>{
  const {records,uploads}=await fixture(page);await page.locator('[data-library-file]').setInputFiles({name:'Unsafe.svg',mimeType:'image/svg+xml',buffer:Buffer.from(svg.replace('<path','<script>alert(1)</script><path'))});await expect(page.locator('.system-save-confirmation')).toContainText('vector shapes only');expect(records).toHaveLength(0);expect(uploads).toHaveLength(0);
 });
+test('ICC-profile wordmark enters through Add file with its untouched private original',async({page})=>{
+ const fallback='<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 80 4"><defs><color-profile name="Adobe-RGB-1998" xlink:href="file:///System/Library/ColorSync/Profiles/AdobeRGB1998.icc" id="color-profile1"/><color-profile name="Generic-Lab-Profile" xlink:href="file:///System/Library/ColorSync/Profiles/Generic%20Lab%20Profile.icc" id="color-profile2"/><color-profile name="SMPTE-RP-431-2-2007-DCI-P3" xlink:href="file:///System/Library/ColorSync/Profiles/DCI(P3)%20RGB.icc" id="color-profile3"/></defs>'+Array.from({length:12},(_,i)=>'<path style="fill:#ffffff;stroke:none" d="M'+(i*6+1)+' 1h4v2h-4Z"/>').join('')+'</svg>';
+ const source=process.env.CV_SVG_ICC_FIXTURE?await readFile(process.env.CV_SVG_ICC_FIXTURE,'utf8'):fallback,{records,uploads}=await fixture(page,{source});
+ const chooserEvent=page.waitForEvent('filechooser');await page.getByRole('button',{name:'Add file',exact:true}).click();
+ await (await chooserEvent).setFiles(process.env.CV_SVG_ICC_FIXTURE||{name:'Artanrecords-workmark.svg',mimeType:'image/svg+xml',buffer:Buffer.from(source)});
+ await expect(page.locator('.system-save-confirmation')).toHaveText('Artanrecords-workmark.svg is in your library.');await expect(page.locator('[data-library-status]')).toBeEmpty();
+ expect(records).toHaveLength(1);expect(uploads).toHaveLength(1);
+ const hash=createHash('sha256').update(source).digest('hex');
+ expect(records[0]).toMatchObject({filename:'Artanrecords-workmark.svg',mime_type:'image/svg+xml',byte_size:Buffer.byteLength(source),content_sha256:hash});
+ expect(await page.evaluate(()=>window.svgOriginals)).toEqual([{type:'image/svg+xml',size:Buffer.byteLength(source),hash}]);
+ await expect(page.locator('[data-library-list] img')).toHaveCount(1);
+ const clean=await page.locator('[data-library-list] img').evaluate(async image=>await(await fetch(image.src)).text());
+ expect(clean).not.toMatch(/color-profile|file:|\/System\/Library|\.icc|xlink:href/i);expect((clean.match(/<path\b/g)||[]).length).toBe(12);
+});
