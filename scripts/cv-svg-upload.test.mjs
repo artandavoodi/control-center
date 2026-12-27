@@ -23,7 +23,7 @@ for(const [name,engine]of [['chromium',chromium],['webkit',webkit]])test(name+':
  const browser=await engine.launch({headless:true});
  try{
   const page=await browser.newPage();await page.goto('http://127.0.0.1:'+server.address().port);await page.addScriptTag({content:script});
-  const requests=[];page.on('request',request=>{if(/^(?:https?|file):/i.test(request.url()))requests.push(request.url());});await page.route('**/*',route=>route.abort());
+  const requests=[];page.on('request',request=>{if(/^(?:https?|file):/i.test(request.url()))requests.push(request.url());});await page.route(/^(?:https?|file):/i,route=>route.abort());
   const result=await page.evaluate(async source=>{
    const a=window.svgUpload,file=new File([source],'Artanrecords-workmark.svg',{type:'image/svg+xml'}),f=a.createCvAssetFixture(document.querySelector('#fixture'));
    const row=await a.retainPrivateAsset(f.context,file,'icons'),stored=f.objects.get('control-center-cv-files/'+f.user.id+'/'+row.id),data=await a.sourceLogoData(file),derived=a.svgText(data);
