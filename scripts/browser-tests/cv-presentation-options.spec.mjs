@@ -58,7 +58,7 @@ test('Experience, education and certification entries independently retain date 
 });
 test('Age markup contains no raw birthday and uses its registered icon slot',async({page})=>{
  const markup=await page.evaluate(()=>window.birthMarkup());expect(markup).not.toContain('2000-06-15');
- await page.setContent(markup);await expect(page.getByLabel('Age',{exact:true})).toHaveText('26');await expect(page.locator('[data-registered-icon]')).toHaveAttribute('data-registered-icon','layers/website/model/overview/birth-date.svg');
+ await page.setContent(markup);await expect(page.getByLabel('Age',{exact:true})).toHaveText('26');await expect(page.locator('[data-registered-icon]')).toHaveAttribute('data-registered-icon','core/identity/profile/age.svg');
 });
 async function publicFixture(page,settings={}){
  await page.addStyleTag({content:await readFile(new URL('../../registry/tokens/manifests/tokens.css',import.meta.url),'utf8')});

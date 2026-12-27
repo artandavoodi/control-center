@@ -10,8 +10,13 @@ async function raster(path,color,document){
 }
 export async function cvPdfIcons(cv,options,document){
  const paths=new Set(Object.entries(config.contactIcons).filter(([field])=>cv[field]).map(([,path])=>path));
- for(const field of personalDetailItems(cv.pdf_personal_details??cv.personal_details,options))paths.add(field.icon);
+ const personal=personalDetailItems(cv.pdf_personal_details??cv.personal_details,options),coloured=new Set(personal.filter(field=>field.preserveColor).map(field=>field.icon));
+ for(const field of personal)paths.add(field.icon);
  for(const link of cvLinks(cv))if(!link.logo)paths.add((config.socialLinks.find(field=>field.id===link.platform)||config.socialLinks[0]).icon);
  if(config.sections.some(section=>cv[section.id]?.some(row=>row.url)))paths.add(config.icons.external);
- const color=options.iconsColor||options.textColor||'#000000';return Object.fromEntries(await Promise.all([...paths].map(async path=>[path,await raster(path,color,document)])));
+ const color=options.iconsColor||options.textColor||'#000000';return Object.fromEntries(await Promise.all([...paths].map(async path=>{
+  if(!coloured.has(path))return [path,await raster(path,color,document)];
+  const response=await document.defaultView.fetch(assetUrl('/registry/icons/public/assets/'+path));if(!response.ok)throw Error('A profile flag could not be loaded. Please try again.');
+  const bytes=new Uint8Array(await response.arrayBuffer());return [path,'data:image/svg+xml;base64,'+document.defaultView.btoa(Array.from(bytes,byte=>String.fromCharCode(byte)).join(''))];
+ })));
 }

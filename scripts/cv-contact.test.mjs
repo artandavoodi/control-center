@@ -1,9 +1,15 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import {readFile} from 'node:fs/promises';
 import {normalizeContactOverrides,profileContacts} from '../assets/js/layers/control-center/operations/cv-contact.js';
 import {normalizeCv,visibleCv} from '../assets/js/layers/control-center/operations/cv-model.js';
 import {build} from 'esbuild';
 import {chromium,webkit} from '@playwright/test';
+
+test('Contact dialogs use shared label and primary action hooks without repeated explanations',async()=>{
+ const source=await readFile(new URL('../assets/js/layers/control-center/operations/cv-contact.js',import.meta.url),'utf8'),config=JSON.parse(await readFile(new URL('../assets/data/control-center/cv-contact.json',import.meta.url),'utf8'));
+ assert.match(source,/caption\.dataset\.cvLabel=''/);assert.match(source,/menu\.className='control-center-contact-fields'/);assert.match(source,/ui-button ui-button--primary/);assert.doesNotMatch(source,/\.style|ui-button--secondary|config\.notice|config\.pendingLabel/);assert.equal(Object.hasOwn(config,'notice'),false);assert.equal(Object.hasOwn(config,'pendingLabel'),false);
+});
 
 test('Profile contact overrides preserve canonical account identity and use absent fields as defaults',()=>{
  const account={first_name:'Original',last_name:'Identity',email:'account@example.test',phone:'+358401234567'},original=structuredClone(account);
@@ -37,11 +43,12 @@ for(const [name,engine]of [['Chromium',chromium],['WebKit',webkit]])test(name+':
   for(const [field,title,toggle,value]of [['email','Profile email options','Show another email instead','public@example.test'],['phone','Profile phone options','Show another phone number instead','+4915123456789']]){
    const more=page.locator('[data-cv-identity='+field+']').locator('..').getByRole('button',{name:'More',exact:true});await more.click();const dialog=page.getByRole('dialog',{name:title,exact:true}),input=dialog.locator('input');assert.equal(await input.isDisabled(),true);
    const before=await page.evaluate(()=>window.changes);await dialog.getByRole('switch',{name:toggle,exact:true}).click();assert.equal(await input.isDisabled(),false);assert.deepEqual(await page.evaluate(()=>window.contacts.read()),{});assert.equal(await page.evaluate(()=>window.changes),before);
-   await dialog.getByRole('button',{name:'Apply',exact:true}).click();assert.deepEqual(await page.evaluate(()=>window.contacts.read()),{});assert.equal(await page.evaluate(()=>window.changes),before);
+   const apply=dialog.getByRole('button',{name:'Apply',exact:true});assert.equal(await apply.isDisabled(),true);assert.match(await apply.getAttribute('class'),/ui-button--primary/);assert.equal(await dialog.locator('[data-cv-label]').textContent(),field==='email'?'Profile email':'Profile phone number');assert.equal(await dialog.locator('.control-center-contact-fields > p').count(),0);assert.equal(await dialog.locator('[role=status]').count(),1);assert.deepEqual(await page.evaluate(()=>window.contacts.read()),{});assert.equal(await page.evaluate(()=>window.changes),before);
    await input.fill('partial');assert.equal(await page.evaluate(()=>document.querySelector('form').checkValidity()),true);await dialog.getByRole('button',{name:'Close '+title.toLowerCase(),exact:true}).click();await more.click();assert.equal(await input.inputValue(),'partial');assert.equal(await input.isDisabled(),false);assert.deepEqual(await page.evaluate(()=>window.contacts.read()),{});
-   await dialog.getByRole('button',{name:'Apply',exact:true}).click();assert.deepEqual(await page.evaluate(()=>window.contacts.read()),{});assert.equal(await page.evaluate(()=>window.changes),before);
+   await apply.click();assert.deepEqual(await page.evaluate(()=>window.contacts.read()),{});assert.equal(await page.evaluate(()=>window.changes),before);assert.notEqual(await dialog.getByRole('status').textContent(),'');
    await input.fill(value);assert.equal(await page.evaluate(()=>document.querySelector('form').checkValidity()),true);assert.deepEqual(await page.evaluate(()=>window.contacts.read()),{});await dialog.getByRole('button',{name:'Apply',exact:true}).click();assert.deepEqual(await page.evaluate(()=>window.contacts.read()),{[field]:value});
-   await dialog.getByRole('switch',{name:toggle,exact:true}).click();assert.deepEqual(await page.evaluate(()=>window.contacts.read()),{});await dialog.getByRole('button',{name:'Close '+title.toLowerCase(),exact:true}).click();
+   assert.equal(await apply.isDisabled(),true);await input.fill(' '+value+' ');assert.equal(await apply.isDisabled(),true);await input.fill('partial');assert.equal(await apply.isDisabled(),false);await input.fill(value);assert.equal(await apply.isDisabled(),true);
+   await dialog.getByRole('switch',{name:toggle,exact:true}).click();assert.equal(await apply.isDisabled(),true);assert.deepEqual(await page.evaluate(()=>window.contacts.read()),{});await dialog.getByRole('button',{name:'Close '+title.toLowerCase(),exact:true}).click();
   }
   assert.equal(await page.locator('[data-cv-identity=email]').textContent(),'account@example.test');assert.equal(await page.locator('[data-cv-identity=phone]').textContent(),'+358401234567');assert.equal(await page.evaluate(()=>window.changes),4);
  }finally{await browser.close();}

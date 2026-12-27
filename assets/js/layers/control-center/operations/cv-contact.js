@@ -29,15 +29,17 @@ export function bindCvContactOverrides({host,initial,icon,changed}){
  const resetDrafts=()=>{for(const field of config.fields)drafts[field.id]={enabled:Object.hasOwn(current,field.id),value:current[field.id]||''};};resetDrafts();
  for(const field of config.fields){
   const value=host.querySelector('[data-cv-identity="'+field.id+'"]');if(!value)continue;
-  bindRecordOptions({host:value.parentElement,before:value,icon,title:field.title,triggerLabel:config.moreLabel,renderContent:menu=>{
-   const document=host.ownerDocument,draft=drafts[field.id],label=document.createElement('label'),input=document.createElement('input'),notice=document.createElement('p'),apply=document.createElement('button'),status=document.createElement('p');
+  bindRecordOptions({host:value.parentElement,before:value,icon,title:field.title,triggerLabel:config.moreLabel,renderContent:(menu,status)=>{
+   const document=host.ownerDocument,draft=drafts[field.id],label=document.createElement('label'),caption=document.createElement('span'),input=document.createElement('input'),apply=document.createElement('button');
+   menu.className='control-center-contact-fields';status.textContent='';
    // Draft inputs must not invalidate the surrounding profile form before Apply.
-   label.textContent=field.label;input.type='text';input.inputMode=field.type==='email'?'email':'tel';input.maxLength=field.maxLength;input.autocomplete='off';input.value=draft.value;input.disabled=!draft.enabled;label.append(input);notice.className='control-center-field-note';notice.textContent=config.notice;
-   apply.type='button';apply.className='ui-button ui-button--secondary';apply.textContent=config.applyLabel;apply.disabled=!draft.enabled;status.setAttribute('role','status');
-   const toggle=createSwitchControl({document,label:field.toggle,checked:draft.enabled,onChange:checked=>{draft.enabled=checked;input.disabled=!checked;apply.disabled=!checked;status.textContent=checked?config.pendingLabel:'';if(checked)input.focus();else if(Object.hasOwn(current,field.id)){delete current[field.id];changed();}}});
-   input.oninput=()=>{draft.value=input.value;status.textContent=config.pendingLabel;};
-   apply.onclick=()=>{try{const next=normalizeContactOverrides({[field.id]:draft.value});const previous=current[field.id];current[field.id]=next[field.id];draft.value=next[field.id];input.value=draft.value;status.textContent='';if(previous!==current[field.id])changed();}catch(error){status.textContent=error.message;input.focus();}};
-   menu.append(toggle.row,label,notice,apply,status);
+   caption.dataset.cvLabel='';caption.textContent=field.label;input.type='text';input.inputMode=field.type==='email'?'email':'tel';input.maxLength=field.maxLength;input.autocomplete='off';input.value=draft.value;input.disabled=!draft.enabled;label.append(caption,input);
+   apply.type='button';apply.className='ui-button ui-button--primary';apply.textContent=config.applyLabel;
+   const syncApply=()=>{apply.disabled=!draft.enabled||!draft.value.trim()||draft.value.trim()===current[field.id];};syncApply();
+   const toggle=createSwitchControl({document,label:field.toggle,checked:draft.enabled,onChange:checked=>{draft.enabled=checked;input.disabled=!checked;status.textContent='';if(checked)input.focus();else if(Object.hasOwn(current,field.id)){delete current[field.id];changed();}syncApply();}});
+   input.oninput=()=>{draft.value=input.value;status.textContent='';syncApply();};
+   apply.onclick=()=>{if(apply.disabled)return;try{const next=normalizeContactOverrides({[field.id]:draft.value});const previous=current[field.id];current[field.id]=next[field.id];draft.value=next[field.id];input.value=draft.value;status.textContent='';syncApply();if(previous!==current[field.id])changed();}catch(error){status.textContent=error.message;input.focus();}};
+   menu.append(toggle.row,label,apply);
   }});
  }
  return {read:()=>normalizeContactOverrides(current),fill:value=>{current=normalizeContactOverrides(value);resetDrafts();}};

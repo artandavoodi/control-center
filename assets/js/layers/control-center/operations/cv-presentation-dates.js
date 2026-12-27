@@ -55,6 +55,6 @@ export function birthDetailItem(details,display,today){
  if(value.date_of_birth)return {...field,value:formatProfileDate(value.date_of_birth)};
  if(value.birth_month)return {...field,value:formatProfileDate(value.birth_month,'month-year')};
  if(value.birth_year)return {...field,label:'Birth year',type:'text',value:value.birth_year};
- if(value.birth_age!==undefined)return {...field,label:'Age',type:'text',value:String(value.birth_age)};
+ if(value.birth_age!==undefined)return {...field,icon:personal.ageIcon,label:'Age',type:'text',value:String(value.birth_age)};
  return null;
 }

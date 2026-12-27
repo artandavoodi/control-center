@@ -47,6 +47,14 @@ test('full profile PDF renders SVG name and entry logos without rasterization',a
  assert.equal(download.suggestedFilename(),'Vector-profile.pdf');
  const pdf=await PDFDocument.load(Buffer.concat(chunks));let forms=0,images=0;for(const [,object]of pdf.context.enumerateIndirectObjects())if(object instanceof PDFRawStream){if(object.dict.get(PDFName.of('Subtype'))===PDFName.of('Image'))images++;if(object.dict.get(PDFName.of('Subtype'))===PDFName.of('Form'))forms++;}assert.ok(forms>0);assert.equal(images,0);
 });
+test('Profile PDF preserves the historical nationality flag as coloured vector artwork',async()=>{
+ const path='core/identity/profile/iran-lion-sun.svg',source=await readFile(new URL('../registry/icons/source/'+path,import.meta.url),'utf8');
+ const bytes=await page.evaluate(async({path,source})=>Array.from(await window.assets.cvPdf({display_name:'Nationality',pdf_personal_details:{nationality:'IR'}},[],{iconImages:{[path]:'data:image/svg+xml;base64,'+btoa(source)}})),{path,source});
+ const pdf=await PDFDocument.load(Uint8Array.from(bytes));let images=0,forms=0,streams='';
+ for(const [,object]of pdf.context.enumerateIndirectObjects())if(object instanceof PDFRawStream){if(object.dict.get(PDFName.of('Subtype'))===PDFName.of('Image'))images++;if(object.dict.get(PDFName.of('Subtype'))===PDFName.of('Form'))forms++;streams+=new TextDecoder().decode(decodePDFRawStream(object).decode());}
+ assert.equal(images,0);assert.ok(forms>0);assert.match(streams,/0\.192156\d* 0\.607843\d* 0\.258823\d* (?:scn|rg)/);
+ const pages=await page.evaluate(bytes=>window.inspectAssetPdf(bytes),bytes);assert.ok(pages.flat().some(item=>item.text==='Iranian'));
+});
 test('assigned branding colour preserves vector paths and leaves reused entry artwork unchanged',async()=>{
  const bytes=await page.evaluate(async svg=>{const a=window.assets,data=await a.sourceLogoData(new File([svg],'logo.svg',{type:'image/svg+xml'}));return Array.from(await a.cvPdf({display_name:'Tint test',presentation:{logoData:data,brandLogos:{wordmark:data},useNameLogo:true,nameLogoRole:'wordmark',logoColor:'#123456'},experience:[{title:'Designer',organization:'Company',logos:{icon:data}}]},[{id:'experience',label:'Experience'}]));},svg);
  const pdf=await PDFDocument.load(Uint8Array.from(bytes));let images=0,streams='';for(const [,object]of pdf.context.enumerateIndirectObjects())if(object instanceof PDFRawStream){if(object.dict.get(PDFName.of('Subtype'))===PDFName.of('Image'))images++;streams+=new TextDecoder().decode(decodePDFRawStream(object).decode());}

@@ -8,6 +8,12 @@ import {entryOptions} from '../assets/js/layers/control-center/operations/cv-ent
 import config from '../assets/data/control-center/cv.json' with {type:'json'};
 const e=value=>String(value).replaceAll('&','&amp;').replaceAll('"','&quot;').replaceAll('<','&lt;');
 
+test('Profile nationality uses its display name and local historical flag without changing country codes',()=>{
+ const items=personalDetailItems({nationality:'IR'});assert.equal(items[0].value,'Iranian');assert.equal(items[0].icon,'core/identity/profile/iran-lion-sun.svg');assert.equal(items[0].preserveColor,true);
+ const markup=personalDetailsMarkup({nationality:'IR'},e,()=>'<svg></svg>');assert.match(markup,/control-center-nationality-flag/);assert.doesNotMatch(markup,/Islamic Republic|🇮🇷/);
+ assert.notEqual(personalDetailItems({birth_age:34},{dobDisplay:'age'})[0].icon,personalDetailItems({date_of_birth:'1992-10-07'})[0].icon);
+});
+
 test('Skills and language layouts retain bounded compact view preferences',()=>{
  for(const meterView of ['default','compact','custom'])assert.equal(normalizeCvPresentation({meterView}).meterView,meterView);
  assert.equal(normalizeCvPresentation({meterView:'invalid'}).meterView,'default');
@@ -75,8 +81,8 @@ test('Personal details support minimized DTOs, with pending birthday artwork',()
  assert.equal(personalDetailItems({birth_age:26})[0].value,'26');
  assert.equal(personalDetailItems({birth_year:'2000'})[0].value,'2000');
  assert.equal(personalDetailItems({birth_month:'2000-06'})[0].value,'Jun 2000');
- const html=personalDetailsMarkup({date_of_birth:'2000-06-15'},e,path=>{assert.equal(path,'layers/website/model/overview/birth-date.svg');return `<span data-icon="${path}"></span>`;},{dobDisplay:'age'},'2026-12-13');
- assert.match(html,/data-icon="layers\/website\/model\/overview\/birth-date.svg"/);assert.doesNotMatch(html,/<circle/);assert.match(html,/aria-label="Age"/);assert.ok(!html.includes('2000-06-15'));
+ const html=personalDetailsMarkup({date_of_birth:'2000-06-15'},e,path=>{assert.equal(path,'core/identity/profile/age.svg');return `<span data-icon="${path}"></span>`;},{dobDisplay:'age'},'2026-12-13');
+ assert.match(html,/data-icon="core\/identity\/profile\/age.svg"/);assert.doesNotMatch(html,/<circle/);assert.match(html,/aria-label="Age"/);assert.ok(!html.includes('2000-06-15'));
 });
 test('Link mode helper opts in explicitly without tooltip attributes in opacity mode',()=>{
  assert.equal(profileLinkTooltipClass({}),'ui-hover-tooltip');
