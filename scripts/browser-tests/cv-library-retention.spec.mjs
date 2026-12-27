@@ -119,6 +119,18 @@ test('Library icon chooser keeps a regular heading and no extra list-bottom padd
 test('Library malicious SVG rejection is visible before a metadata or object write',async({page})=>{
  const {records,uploads}=await fixture(page);await page.locator('[data-library-file]').setInputFiles({name:'Unsafe.svg',mimeType:'image/svg+xml',buffer:Buffer.from(svg.replace('<path','<script>alert(1)</script><path'))});await expect(page.locator('.system-save-confirmation')).toContainText('vector shapes only');expect(records).toHaveLength(0);expect(uploads).toHaveLength(0);
 });
+test('Icon previews share one height and natural width in Library and chooser while photos remain circular',async({page})=>{
+ await fixture(page);await page.addStyleTag({url:'/registry/tokens/manifests/tokens.css'});await page.addStyleTag({url:'/assets/css/layers/control-center/operations.css'});
+ await page.locator('[data-library-file]').setInputFiles({name:'Preview.svg',mimeType:'image/svg+xml',buffer:Buffer.from(svg)});
+ const thumbnail=page.locator('[data-library-list] .control-center-cv-asset-thumbnail');await expect(thumbnail).toHaveAttribute('data-thumbnail-state','ready');
+ const check=async node=>{await expect(node).toHaveCSS('height','24px');await expect(node).toHaveCSS('border-radius','0px');const image=node.locator('img');await expect(image).toHaveCSS('object-fit','contain');const size=await image.evaluate(image=>({width:image.getBoundingClientRect().width,height:image.getBoundingClientRect().height,ratio:image.naturalWidth/image.naturalHeight}));expect(size.height).toBeCloseTo(24,2);expect(Math.abs(size.width-size.height*size.ratio)).toBeLessThan(1);};
+ await check(thumbnail);
+ await page.getByRole('button',{name:'Logo',exact:true}).click();await page.getByRole('button',{name:'Add from library',exact:true}).click();
+ const chooser=page.getByRole('dialog',{name:'Choose an icon',exact:true}).locator('.control-center-cv-asset-thumbnail');await expect(chooser).toHaveAttribute('data-thumbnail-state','ready');await check(chooser);
+ await page.getByRole('button',{name:'Close logo chooser',exact:true}).click();
+ await page.locator('#entry').evaluate(node=>node.insertAdjacentHTML('beforeend','<span class="control-center-cv-asset-thumbnail" data-asset-kind="photos"><img src="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%2224%22 height=%2224%22/%3E" alt="Photo test"></span>'));
+ const photo=page.locator('[data-asset-kind=photos]');const bounds=await photo.boundingBox();expect(Math.abs(bounds.width-bounds.height)).toBeLessThan(1);await expect(photo).not.toHaveCSS('border-radius','0px');await expect(photo.locator('img')).toHaveCSS('object-fit','cover');
+});
 test('ICC-profile wordmark enters through Add file with its untouched private original',async({page})=>{
  const fallback='<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 80 4"><defs><color-profile name="Adobe-RGB-1998" xlink:href="file:///System/Library/ColorSync/Profiles/AdobeRGB1998.icc" id="color-profile1"/><color-profile name="Generic-Lab-Profile" xlink:href="file:///System/Library/ColorSync/Profiles/Generic%20Lab%20Profile.icc" id="color-profile2"/><color-profile name="SMPTE-RP-431-2-2007-DCI-P3" xlink:href="file:///System/Library/ColorSync/Profiles/DCI(P3)%20RGB.icc" id="color-profile3"/></defs>'+Array.from({length:12},(_,i)=>'<path style="fill:#ffffff;stroke:none" d="M'+(i*6+1)+' 1h4v2h-4Z"/>').join('')+'</svg>';
  const source=process.env.CV_SVG_ICC_FIXTURE?await readFile(process.env.CV_SVG_ICC_FIXTURE,'utf8'):fallback,{records,uploads}=await fixture(page,{source});
@@ -132,4 +144,11 @@ test('ICC-profile wordmark enters through Add file with its untouched private or
  await expect(page.locator('[data-library-list] img')).toHaveCount(1);
  const clean=await page.locator('[data-library-list] img').evaluate(async image=>await(await fetch(image.src)).text());
  expect(clean).not.toMatch(/color-profile|file:|\/System\/Library|\.icc|xlink:href/i);expect((clean.match(/<path\b/g)||[]).length).toBe(12);
+});
+test('Wide vector previews fit narrow screens without cropping or horizontal overflow',async({page})=>{
+ const source=svg.replace('0 0 120 40','0 0 800 40');await fixture(page,{source});await page.addStyleTag({url:'/registry/tokens/manifests/tokens.css'});await page.addStyleTag({url:'/assets/css/layers/control-center/operations.css'});
+ await page.locator('[data-library-file]').setInputFiles({name:'Wide.svg',mimeType:'image/svg+xml',buffer:Buffer.from(source)});
+ const thumbnail=page.locator('[data-library-list] .control-center-cv-asset-thumbnail');await expect(thumbnail).toHaveAttribute('data-thumbnail-state','ready');await expect(thumbnail).toHaveCSS('height','24px');await expect(thumbnail.locator('img')).toHaveCSS('object-fit','contain');
+ const bounds=await thumbnail.boundingBox();expect(bounds.width).toBeLessThanOrEqual(73);const imageBounds=await thumbnail.locator('img').boundingBox();expect(imageBounds.width).toBeLessThanOrEqual(73);
+ expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
 });
