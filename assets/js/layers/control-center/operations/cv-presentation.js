@@ -2,6 +2,7 @@ import config from '../../../../data/control-center/cv.json' with {type:'json'};
 import {profileSectionOrder} from './cv-section-order.js';
 import {dobDisplayField,normalizeDobDisplay} from './cv-presentation-dates.js';
 import {readLogoData} from './cv-asset-codec.js';
+import {normalizeCvMotion} from './cv-motion-model.js';
 export const cvPresentationDefaults={photo:true,photoPosition:'left',photoShape:'square',qr:false,qrPlacement:'header',qrPosition:'right',namePosition:'left',biographyPosition:'left',biographyFont:'noto',nameScale:100,bodyScale:100,photoScale:100,separator:true,entrySeparators:true,nameFont:'noto',bodyFont:'noto',...Object.fromEntries([...config.publicLayout.selects,...config.publicLayout.effects,...config.entryLayout.selects,...config.entryLayout.effects].map(field=>[field.id,field.default]))};
 export function layoutFieldVisible(field,values,channel){
  if(field?.channels&&!field.channels.includes(channel))return false;
@@ -9,7 +10,7 @@ export function layoutFieldVisible(field,values,channel){
  return !conditions||conditions.some(condition=>Object.entries(condition).every(([key,expected])=>typeof expected==='boolean'?Boolean(values[key])===expected:Array.isArray(values[key])?values[key].includes(expected):values[key]===expected));
 }
 export function normalizeCvPresentation(value={}, {channel='pdf'}={}){
- const result={...cvPresentationDefaults,dobDisplay:dobDisplayField.default};if(!value||typeof value!=='object')return result;
+ const result={...cvPresentationDefaults,dobDisplay:dobDisplayField.default};if(channel==='public')result.motion=normalizeCvMotion(value?.motion);if(!value||typeof value!=='object')return result;
  result.dobDisplay=normalizeDobDisplay(value.dobDisplay);
  for(const field of config.presentation.selects||[])result[field.id]=field.options.some(option=>option.id===value[field.id])?value[field.id]:field.default;
  result.sectionOrder=profileSectionOrder(value.sectionOrder,channel);

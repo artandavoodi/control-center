@@ -1,7 +1,6 @@
 import config from '../../../../data/control-center/cv.json' with {type:'json'};
 import {bindReorderList} from './shared/reorder-list.js';
 import {createSwitchControl} from './shared/switch-control.js';
-import {bindCvLinksPlacement} from './cv-links-placement.js';
 
 export function profileSectionOrder(value,channel='public'){
  const allowed=[...config.sections.map(section=>section.id),...(channel==='public'?['links']:[])],chosen=Array.isArray(value)?value.filter(id=>allowed.includes(id)):[];return [...new Set([...chosen,...allowed])];
@@ -17,7 +16,6 @@ export function bindSectionOrder(host,{read,update,channel,e,icon,profile}){
    const toggle=createSwitchControl({document,label:config.sectionOrder.visibilityLabel.replace('{section}',name),checked:!preferences.hiddenSections?.includes(id),onChange:checked=>{const current=read(target),hidden=new Set(current.hiddenSections);if(checked)hidden.delete(id);else hidden.add(id);update({...current,hiddenSections:[...hidden]},target);}});toggle.row.querySelector('span').classList.add('sr-only');row.append(label,toggle.row);
    if(draggable){handle.type='button';handle.dataset.reorderHandle='';handle.setAttribute('aria-label','Reorder '+name);handle.innerHTML=icon(config.sectionOrder.icon);row.append(handle);}order.append(row);
   }
-  const placement=document.createElement('div');placement.dataset.cvLinksPlacement='';list.append(placement);bindCvLinksPlacement(placement,{read,update,channel:()=>target,profile,onChange:render});
   const notice=document.createElement('p');notice.className='control-center-field-note';notice.textContent=config.sectionOrder.layoutNotice;list.append(notice);
   bindReorderList(order,{rowSelector:'[data-reorder-id]',handleSelector:'[data-reorder-handle]',onChange:rows=>update({...read(target),sectionOrder:rows.map(row=>row.dataset.reorderId)},target)});
  }

@@ -10,7 +10,7 @@ export function personalDetailItems(value={},presentation={},today){return confi
 export function personalDetailsMarkup(value,e,icon,presentation={},today){
  return personalDetailItems(value,presentation,today).map(field=>{
   const country=field.id==='nationality'?countries.find(row=>row.code===value[field.id]):null;
-  const artwork=country?`<span aria-hidden="true">${country.flag}</span>`:field.artworkStatus==='pending'?'<svg class="control-center-operation-icon" aria-hidden="true" data-artwork-status="pending" viewBox="0 0 24 24"><circle cx="12" cy="12" r="2" fill="currentColor"/></svg>':icon(field.icon);
+  const artwork=country?`<span aria-hidden="true">${country.flag}</span>`:icon(field.icon);
   return `<div class="control-center-inline-action" data-personal-field="${e(field.id)}" aria-label="${e(field.label)}">${artwork}<span>${e(field.value)}</span></div>`;
  }).join('');
 }

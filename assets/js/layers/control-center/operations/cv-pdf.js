@@ -37,10 +37,10 @@ export async function cvPdf(cv,sections,output={}){
  const annotate=(href,x,baseline,w,size)=>{if(!href)return;const annotation=pdf.context.obj({Type:'Annot',Subtype:'Link',Contents:PDFString.of(href),Rect:[x,baseline-size/4,x+w,baseline+size],Border:[0,0,0],A:{Type:'Action',S:'URI',URI:PDFString.of(href)}});page.node.addAnnot(pdf.context.register(annotation));};
  const draw=(value,x,baseline,{size=bodySize,opacity=1,paint=textColor,type=font,href}={})=>{page.drawText(value,{x,y:baseline,size,font:type,color:paint,opacity});annotate(href,x,baseline,type.widthOfTextAtSize(value,size),size);};
  function wrap(value,maximum,size=bodySize,type=font){
-  const lines=[];let current='';
+  const lines=[],tolerance=Number.EPSILON*Math.max(width,Math.abs(maximum))*8;let current='';
   for(const word of String(value||'').split(/\s+/)){
-   const pieces=[];let piece='';for(const character of word){if(piece&&type.widthOfTextAtSize(piece+character,size)>maximum){pieces.push(piece);piece='';}piece+=character;}pieces.push(piece);
-   for(const chunk of pieces){const candidate=current?current+' '+chunk:chunk;if(current&&type.widthOfTextAtSize(candidate,size)>maximum){lines.push(current);current=chunk;}else current=candidate;}
+   const pieces=[];let piece='';for(const character of word){if(piece&&type.widthOfTextAtSize(piece+character,size)>maximum+tolerance){pieces.push(piece);piece='';}piece+=character;}pieces.push(piece);
+   for(const chunk of pieces){const candidate=current?current+' '+chunk:chunk;if(current&&type.widthOfTextAtSize(candidate,size)>maximum+tolerance){lines.push(current);current=chunk;}else current=candidate;}
   }
   if(current)lines.push(current);return lines;
  }
@@ -92,11 +92,13 @@ export async function cvPdf(cv,sections,output={}){
   if(['skills','languages'].includes(section.id)){
    const blocks=cvBlocks({...cv,publicPresentation:p},[section]).slice(1+(cv.summary?1:0));
    for(const block of blocks){
-    const label=block.label||rows[blocks.indexOf(block)]?.title||'',rowLogo=Boolean(block.logo||block.languageCode&&p.languageIcons),rowAsset=block.logo?await image(block.logo):null,logoBox=rowAsset?logoDimensions(rowAsset,block.logoRole):{width:layout.iconSize*2,height:layout.iconSize*2},x=left+(rowLogo?logoBox.width+companyGap:0),lines=wrap(label,right-x-layout.iconSize*2-gap),nameAsset=block.nameLogo?await image(block.nameLogo):null,nameBox=nameAsset?logoDimensions(nameAsset,block.nameLogoRole,layout.iconSize*2,right-x-layout.iconSize*2-gap):null,height=Math.max(rowLogo?logoBox.height:0,nameBox?.height||lines.length*bodySize*layout.lineHeight,layout.iconSize*2);
-    ensureEntry(height+small);if(rowAsset)drawAsset(rowAsset,{x:left,y:y-(height+logoBox.height)/2,width:logoBox.width,height:logoBox.height});
+    const label=block.label||rows[blocks.indexOf(block)]?.title||'',rowLogo=Boolean(block.logo||block.languageCode&&p.languageIcons),rowAsset=block.logo?await image(block.logo):null,logoBox=rowAsset?logoDimensions(rowAsset,block.logoRole):{width:layout.iconSize*2,height:layout.iconSize*2},nameAsset=block.nameLogo?await image(block.nameLogo):null;
+    const compact=p.meterView==='compact'||p.meterView==='custom',meterGap=p.meterView==='custom'?p.meterGap:gap,logoWidth=rowLogo?logoBox.width+companyGap:0,nameBox=nameAsset?logoDimensions(nameAsset,block.nameLogoRole,layout.iconSize*2,width-logoWidth-24-meterGap):null;
+    const rowWidth=compact?Math.min(width,logoWidth+(nameBox?.width||font.widthOfTextAtSize(label,bodySize))+meterGap+24):width,rowLeft=left+(width-rowWidth)/2,ringX=rowLeft+rowWidth-24,x=rowLeft+logoWidth,lines=wrap(label,Math.max(bodySize,ringX-x-meterGap)),height=Math.max(rowLogo?logoBox.height:0,nameBox?.height||lines.length*bodySize*layout.lineHeight,layout.iconSize*2);
+    ensureEntry(height+small);if(rowAsset)drawAsset(rowAsset,{x:rowLeft,y:y-(height+logoBox.height)/2,width:logoBox.width,height:logoBox.height});
     if(nameAsset)drawAsset(nameAsset,{x,y:y-(height+nameBox.height)/2,width:nameBox.width,height:nameBox.height});else lines.forEach((line,index)=>draw(line,x,y-(height-lines.length*bodySize*layout.lineHeight)/2-font.heightAtSize(bodySize,{descender:false})-index*bodySize*layout.lineHeight));
-    if(!block.logo&&block.languageCode&&p.languageIcons)draw(block.languageCode.toUpperCase(),left,y-(height-captionSize)/2-captionSize,{size:captionSize,opacity:quiet});
-    if(block.proficiency!==undefined){const ring=output.ring;if(!ring)throw Error('Progress indicator tokens are unavailable.');const options={x:right-24,y:y-(height-24)/2,borderColor:accent,borderWidth:ring.width,borderLineCap:LineCapStyle.Round};page.drawSvgPath(percentageRingPath(100),{...options,borderOpacity:ring.opacity});if(block.proficiency)page.drawSvgPath(percentageRingPath(block.proficiency),{...options,borderOpacity:1});}
+    if(!block.logo&&block.languageCode&&p.languageIcons)draw(block.languageCode.toUpperCase(),rowLeft,y-(height-captionSize)/2-captionSize,{size:captionSize,opacity:quiet});
+    if(block.proficiency!==undefined){const ring=output.ring;if(!ring)throw Error('Progress indicator tokens are unavailable.');const options={x:ringX,y:y-(height-24)/2,borderColor:accent,borderWidth:ring.width,borderLineCap:LineCapStyle.Round};page.drawSvgPath(percentageRingPath(100),{...options,borderOpacity:ring.opacity});if(block.proficiency)page.drawSvgPath(percentageRingPath(block.proficiency),{...options,borderOpacity:1});}
     else if(rows[blocks.indexOf(block)]?.organization)draw(rows[blocks.indexOf(block)].organization,right-font.widthOfTextAtSize(rows[blocks.indexOf(block)].organization,captionSize),y-bodySize,{size:captionSize,opacity:quiet});
     y-=height;if(block.description){y-=detailGap;paragraph(block.description);}if(block.sources?.length){y-=detailGap;paragraph(block.sources.join(' · '),{size:captionSize,opacity:quiet});}y-=entryGap;
    }finishSectionGuide(y+entryGap);sectionGuide=null;y-=sectionSpacing.after??0;continue;

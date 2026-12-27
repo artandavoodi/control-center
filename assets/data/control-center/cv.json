@@ -132,7 +132,9 @@
   },
   "logoRoles":[{"id":"icon","label":"Icon"},{"id":"symbol","label":"Symbol"},{"id":"wordmark","label":"Wordmark"},{"id":"favicon","label":"Favicon"}],
   "layoutGroups":[{"id":"personal","label":"Personal details","fields":["dobDisplay"]},{"id":"logoSizes","label":"Logo sizes","fields":["iconLogoScale","symbolLogoScale","wordmarkLogoScale","faviconLogoScale"]},{"id":"pageSpacing","label":"Page spacing","fields":["publicSideMargin","footerGap","bottomSpacing"]},{"id":"photo","label":"Profile photo","fields":["photo","photoPosition","photoShape","photoScale","photoBorderWidth"]},{"id":"name","label":"Name","fields":["useNameLogo","nameLogoRole","nameLogoScale","nameFont","namePosition","nameScale","identityGap","logoNameGap"]},{"id":"title","label":"Professional title","fields":["headlineScale","headlineGap"]},{"id":"biography","label":"Biography","fields":["biographyFont","biographyPosition","biographyScale"]},{"id":"body","label":"Body text","fields":["bodyFont","bodyScale"]},{"id":"sectionStyle","label":"PDF sections","fields":["sectionHeadingScale","sectionHeadingGap","sectionMarker","sectionMarkerSize","sectionGuideWidth"]},{"id":"entries","label":"Entries","fields":["entryLogoRole","logoCompanyGap","datePosition","metadataPosition","metadataOpacity","entryGap","languageIcons","entrySeparators","separator","sectionGap","separatorGap"]},{"id":"links","label":"Links","fields":["publicLinksPlacement","linksPlacement","linksPosition","linksStyle","linksDirection"]},{"id":"interaction","label":"Hover behaviour","fields":["linkInteraction","tooltipContent"]},{"id":"navigation","label":"Navigation","fields":["tabsPosition","tabsAlignment"]},{"id":"qr","label":"PDF QR code","fields":["qr","qrPlacement","qrPosition","qrSize","qrCaptionVisible","qrCaption","qrCaptionPosition","qrCaptionScale"]}],
+  "meterLayout":{"id":"meters","label":"Skills and languages","fields":["meterView","meterGap"]},
   "layoutConditions":{
+    "meterGap":[{"meterView":"custom"}],
     "tooltipContent":[{"linkInteraction":"tooltip"}],
     "sectionMarkerSize":[{"sectionMarker":"dot"},{"sectionMarker":"guide"}],"sectionGuideWidth":[{"sectionMarker":"guide"}],
     "nameFont":[{"useNameLogo":false}],"nameScale":[{"useNameLogo":false}],
@@ -245,7 +247,9 @@
     "previewTitles":{"documents":"Document preview","photos":"Photo preview","icons":"Icon preview","logos":"Logo preview"},
     "optionsTitles":{"documents":"Document options","photos":"Photo options","icons":"Icon options","logos":"Logo options"},
     "brandAssets":[{"id":"neuroartan-symbol","label":"Neuroartan symbol","path":"core/identity/brand/neuroartan/logo-plain.svg","available":true},{"id":"neuroartan-wordmark","label":"Neuroartan wordmark","path":"core/identity/brand/neuroartan/logo-typo.svg","available":true},{"id":"linkedin","label":"LinkedIn","path":"system/social/linkedin.svg","available":true},{"id":"github","label":"GitHub","path":"system/social/github.svg","available":true},{"id":"brand-wordmark-pending","label":"Brand wordmark (awaiting artwork)","path":"system/brand/wordmark.svg","available":false}],
-    "assetSections":[{"id":"documents","label":"Documents","icon":"core/files/document/document.svg"},{"id":"photos","label":"Photos","icon":"core/media/image/image.svg"},{"id":"icons","label":"Icons","icon":"system/cv/library-icons.svg"},{"id":"logos","label":"Logos","icon":"system/cv/library-logos.svg"},{"id":"internal","label":"Internal documents","icon":"system/cv/internal-document.svg"}],
+    "assetSections":[{"id":"documents","label":"Documents","icon":"core/files/document/document.svg"},{"id":"photos","label":"Photos","icon":"core/media/image/image.svg"},{"id":"icons","label":"Icons","icon":"system/cv/library-icons.svg","kinds":["icons","logos"]},{"id":"internal","label":"Internal documents","icon":"system/cv/internal-document.svg"}],
+    "defaultCategory":"document",
+    "chooser":{"title":"Choose an icon","add":"Add from library","registered":"Registered artwork","back":"Back to logo options","loading":"Loading icons","more":"Load more","empty":"No icons yet. Add an icon in Library.","vector":"Vector SVG","raster":"Raster PNG","icons":{"library":"core/navigation/library/library.svg","registered":"core/media/image/image.svg","back":"core/navigation/direction/back.svg"}},
     "label": "Library",
     "icon": "core/navigation/library/library.svg",
     "refreshIcon": "core/actions/refresh/refresh.svg",
@@ -312,7 +316,7 @@
   },
   "presentation": {
     "photoAction":{"label":"Edit profile photo","icon":"core/media/camera/camera.svg"},
-    "selects":[{"id":"linkInteraction","label":"Link interaction","default":"tooltip","channels":["public"],"options":[{"id":"tooltip","label":"Tooltip"},{"id":"opacity","label":"Muted, full opacity on hover"}]},{"id":"tooltipContent","label":"Tooltip content","default":"url","channels":["public"],"options":[{"id":"url","label":"Link address"},{"id":"label","label":"Label only"}]},{"id":"sectionMarker","label":"Section marker","default":"plain","channels":["pdf"],"options":[{"id":"plain","label":"Plain"},{"id":"dot","label":"Dot"},{"id":"guide","label":"Dot and vertical guide"}]}],
+    "selects":[{"id":"meterView","label":"Skills and languages view","default":"default","options":[{"id":"default","label":"Full width"},{"id":"compact","label":"Compact"},{"id":"custom","label":"Custom gap"}]},{"id":"linkInteraction","label":"Link interaction","default":"tooltip","channels":["public"],"options":[{"id":"tooltip","label":"Tooltip"},{"id":"opacity","label":"Muted, full opacity on hover"}]},{"id":"tooltipContent","label":"Tooltip content","default":"url","channels":["public"],"options":[{"id":"url","label":"Link address"},{"id":"label","label":"Label only"}]},{"id":"sectionMarker","label":"Section marker","default":"plain","channels":["pdf"],"options":[{"id":"plain","label":"Plain"},{"id":"dot","label":"Dot"},{"id":"guide","label":"Dot and vertical guide"}]}],
     "textFields":[{"id":"qrCaption","label":"QR caption text","maxLength":100,"default":"Scan to view profile","channels":["pdf"]}],
     "fonts": [
       {
@@ -452,6 +456,7 @@
       }
     ],
     "scales": [
+      {"id":"meterGap","label":"Label and indicator gap","min":4,"max":96,"step":2,"default":16,"unit":"pt","measurement":"distance","css":"--cv-meter-gap"},
       {"id":"sectionHeadingScale","label":"Section heading size","min":75,"max":175,"step":5,"default":100,"channels":["pdf"]},
       {"id":"sectionHeadingGap","label":"Heading to first entry","min":0,"max":36,"step":1,"default":6,"unit":"pt","measurement":"distance","channels":["pdf"]},
       {"id":"sectionMarkerSize","label":"Section dot size","min":2,"max":8,"step":0.5,"default":4,"unit":"pt","measurement":"distance","channels":["pdf"]},

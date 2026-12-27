@@ -1,0 +1,29 @@
+{
+ "version":1,
+ "title":"Motion",
+ "icon":"system/registry/motions.svg",
+ "iconAvailable":false,
+ "notice":"Motion applies to the public profile only, never its PDF. Reduced-motion preferences show content immediately.",
+ "replay":"Replay preview",
+ "inherit":"Use global motion",
+ "scope":"Motion section",
+ "global":"All sections",
+ "sharedTiming":"Shared timing",
+ "labels":{"effect":"Effect","duration":"Duration (ms)","direction":"Direction","fade":"Fade","scale":"Starting scale (%)","exit":"Animate More panel exit","exitEffect":"Exit effect","exitDuration":"Exit duration (ms)","exitDirection":"Exit direction","exitFade":"Exit fade","exitScale":"Exit scale (%)"},
+ "effects":[{"id":"none","label":"None"},{"id":"reveal","label":"Reveal"}],
+ "directions":[{"id":"none","label":"None"},{"id":"up","label":"Up"},{"id":"down","label":"Down"},{"id":"left","label":"Left"},{"id":"right","label":"Right"}],
+ "defaults":{"effect":"none","duration":null,"direction":"none","fade":false,"scale":100},
+ "exitDefaults":{"exit":false,"exitEffect":"none","exitDuration":null,"exitDirection":"none","exitFade":false,"exitScale":100},
+ "limits":{"duration":[80,1200],"scale":[90,110]},
+ "tokens":{"duration":"--duration-base","easing":"--ease-standard","distance":"--spacing-sm"},
+ "targets":[
+  {"id":"portrait","label":"Portrait","selector":".control-center-cv-public-portrait"},
+  {"id":"name","label":"Name","selector":".control-center-cv-public-name > h1"},
+  {"id":"title","label":"Professional title","selector":".control-center-cv-public-name > p"},
+  {"id":"navigation","label":"Navigation","selector":"[data-public-sections] > [role=tablist]"},
+  {"id":"more","label":"More panel"},
+  {"id":"entries","label":"Section content","selector":"[data-workspace-panel] > *"},
+  {"id":"meters","label":"Meters","selector":"[data-workspace-panel] [role=meter]"}
+ ],
+ "sectionTargets":["entries","meters"]
+}

@@ -14,7 +14,9 @@ import {profileSectionOrder} from './cv-section-order.js';
 import {profileDateMarkup} from './cv-presentation-dates.js';
 import {displayedEntry} from './cv-entry-display.js';
 import {applyProfileLayoutVariables,profileLinkAttributes,profileLinkTooltipClass} from './cv-presentation-layout.js';
+import {bindCvMotion} from './cv-motion-runtime.js';
 const mountedChrome=new WeakMap();
+const mountedMotion=new WeakMap();
 
 function entryMarkup(row,e,{logoColumn=false,documents='',icon,certification=false,presentation={}}={}){
  row=displayedEntry(row);
@@ -32,6 +34,7 @@ function profileLinksMarkup(cv,p,e,icon){
 }
 
 export function mountCvPublicProfile({host,cv,e,icon,toolbar,documents=true,previewActions=[],chrome=true,themeControls=true,documentUrl}){
+ mountedMotion.get(host)?.destroy();
  cv=visibleCv(cv);
  initHoverTooltips(host.ownerDocument);
  const p=cv.publicPresentation||cv.presentation||{},nameLogo=profileNameLogo(p);
@@ -58,8 +61,10 @@ export function mountCvPublicProfile({host,cv,e,icon,toolbar,documents=true,prev
    for(const [index,entry]of [...panel.children].entries()){const logo=entry.querySelector('.control-center-cv-entry-logo'),name=entry.querySelector('.control-center-profile-name-logo');if(logo)logo.dataset.logoRole=rows[index].publicLogoRole;if(name)name.dataset.logoRole=rows[index].name_logo_role||'wordmark';}
   }else {const rows=cv[id].filter(row=>row.title||row.organization),logoColumn=rows.some(row=>row.logo);panel.innerHTML=rows.map(row=>entryMarkup(row,e,{logoColumn,icon,presentation:p,certification:id==='certifications',documents:documentLinksMarkup(row.documents,e,icon,documentUrl,p)})).join('');}
  }});
- const cached=mountedChrome.get(host);if(cached?.root===root)return cached;
- if(!chrome){root.querySelector('[data-public-theme]').remove();root.querySelector('[data-public-actions]').remove();if(!root.querySelector('.control-center-cv-public-masthead > .control-center-cv-public-logo'))root.querySelector('.control-center-cv-public-masthead').remove();return {root};}
- if(documents&&toolbar){const anchor=root.querySelector('[data-public-more-anchor]'),options=bindRecordOptions({host,before:anchor,icon,title:'Profile',triggerLabel:'More',renderContent:menu=>{toolbar.className='control-center-document-menu';for(const button of toolbar.querySelectorAll('button')){button.className='control-center-inline-action';button.removeAttribute('data-label');if(!button.querySelector('[data-action-label]')){const label=document.createElement('span');label.dataset.actionLabel='';label.textContent=button.getAttribute('aria-label');button.append(label);}}menu.append(toolbar);}});anchor.remove();if(themeControls)mountCvThemeControls(root.querySelector('[data-public-theme]'));else root.querySelector('[data-public-theme]').remove();const mounted={root,options};mountedChrome.set(host,mounted);return mounted;}
- const anchor=root.querySelector('[data-public-more-anchor]');const options=bindRecordOptions({host,before:anchor,icon,title:'Profile',triggerLabel:'More',actions:previewActions});anchor.remove();mountCvThemeControls(root.querySelector('[data-public-theme]'),{preview:true});const mounted={root,options};mountedChrome.set(host,mounted);return mounted;
+ const bindMotion=options=>{const motion=bindCvMotion({root,value:p.motion,morePanel:options?.panel});mountedMotion.set(host,motion);return motion;};
+ const cached=mountedChrome.get(host);if(cached?.root===root){cached.motion=bindMotion(cached.options);return cached;}
+ if(!chrome){root.querySelector('[data-public-theme]').remove();root.querySelector('[data-public-actions]').remove();if(!root.querySelector('.control-center-cv-public-masthead > .control-center-cv-public-logo'))root.querySelector('.control-center-cv-public-masthead').remove();return {root,motion:bindMotion()};}
+ const beforeClose=close=>mountedMotion.get(host)?.closeMore(close)??close();
+ if(documents&&toolbar){const anchor=root.querySelector('[data-public-more-anchor]'),options=bindRecordOptions({host,before:anchor,icon,title:'Profile',triggerLabel:'More',beforeClose,renderContent:menu=>{toolbar.className='control-center-document-menu';for(const button of toolbar.querySelectorAll('button')){button.className='control-center-inline-action';button.removeAttribute('data-label');if(!button.querySelector('[data-action-label]')){const label=document.createElement('span');label.dataset.actionLabel='';label.textContent=button.getAttribute('aria-label');button.append(label);}}menu.append(toolbar);}});anchor.remove();if(themeControls)mountCvThemeControls(root.querySelector('[data-public-theme]'));else root.querySelector('[data-public-theme]').remove();const mounted={root,options,motion:bindMotion(options)};mountedChrome.set(host,mounted);return mounted;}
+ const anchor=root.querySelector('[data-public-more-anchor]');const options=bindRecordOptions({host,before:anchor,icon,title:'Profile',triggerLabel:'More',actions:previewActions,beforeClose});anchor.remove();mountCvThemeControls(root.querySelector('[data-public-theme]'),{preview:true});const mounted={root,options,motion:bindMotion(options)};mountedChrome.set(host,mounted);return mounted;
 }

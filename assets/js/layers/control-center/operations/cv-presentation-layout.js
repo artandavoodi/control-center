@@ -14,6 +14,7 @@ export function applyProfileLayoutVariables(node,presentation){
   node.style.setProperty(field.css,field.measurement==='distance'?presentation[field.id]+'px':presentation[field.id]/100);
  }
  node.dataset.linkInteraction=presentation.linkInteraction||'tooltip';
+ node.dataset.meterView=presentation.meterView||'default';
 }
 
 // Renderers call this only for intentional profile, document, and career anchors.

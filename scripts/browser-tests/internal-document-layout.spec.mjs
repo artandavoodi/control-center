@@ -33,6 +33,59 @@ async function fill(page,body='Unsaved internal document text.'){
 }
 const noWrites=async page=>expect(await page.evaluate(()=>({saves:window.internalFixture.saveCalls,exports:window.internalFixture.exportCalls,files:window.internalFixture.rows.length}))).toEqual({saves:0,exports:0,files:0});
 
+test('Field More controls label only their own section and preview without saving',async({page})=>{
+ await fill(page);await dialog(page).getByRole('textbox',{name:'Subject',exact:true}).fill('Job application');await dialog(page).getByRole('textbox',{name:'Recipient',exact:true}).fill('Hiring team');
+ for(const [field,title] of [['subject','Subject'],['recipient','Recipient'],['category','Type']]){
+  await dialog(page).locator(`[data-internal-field=${field}]`).getByRole('button',{name:'More',exact:true}).click();
+  const options=page.getByRole('dialog',{name:title,exact:true});await expect(options.getByRole('switch',{name:'Show label',exact:true})).toHaveAttribute('aria-checked','false');
+  await options.getByRole('switch',{name:'Show label',exact:true}).click();await options.getByRole('button',{name:'Close '+title.toLowerCase(),exact:true}).click();
+ }
+ await layout(page);await expect(preview(page)).toHaveAttribute('data-render-state','ready',{timeout:30000});
+ const canvas=preview(page).locator('canvas').first();await expect(canvas).toContainText('Subject: Job application');await expect(canvas).toContainText('Recipient: Hiring team');await expect(canvas).toContainText('Type: Motivation letter');await noWrites(page);
+});
+
+test('Letter typography and manually entered contacts update actual PDF preview with tokenized groups',async({page},testInfo)=>{
+ test.setTimeout(60000);await fill(page,'Custom letter body remains selectable.');await dialog(page).getByRole('textbox',{name:'Subject',exact:true}).fill('Independent subject');
+ await dialog(page).getByRole('tab',{name:'Header',exact:true}).click();await dialog(page).getByRole('switch',{name:'Show date',exact:true}).click();await dialog(page).locator('[name=date]').fill('2026-12-26');
+ await dialog(page).getByRole('textbox',{name:'Contact email',exact:true}).fill('letters@example.test');await dialog(page).getByRole('textbox',{name:'Contact phone',exact:true}).fill('+385 01 234 567');await layout(page);
+ await expect(dialog(page).getByRole('group',{name:'Letter typography',exact:true})).toBeVisible();await expect(dialog(page).getByRole('group',{name:'Date typography',exact:true})).toBeVisible();
+ await expect(range(page,'Contact font size')).toBeHidden();await dialog(page).getByRole('combobox',{name:'Contact placement',exact:true}).selectOption('both');await expect(range(page,'Contact font size')).toBeVisible();
+ await setRange(page,'Title font size',25);await setRange(page,'Subject font size',18);await setRange(page,'Date font size',15);await setRange(page,'Date opacity',40);await dialog(page).getByRole('combobox',{name:'Date alignment',exact:true}).selectOption('right');await setRange(page,'Contact font size',12);await setRange(page,'Contact opacity',70);
+ await expect(range(page,'Date opacity').locator('..').locator('output')).toHaveText('40 %');await expect(preview(page)).toHaveAttribute('data-render-state','ready',{timeout:30000});await expect(preview(page).locator('canvas').first()).toContainText('letters@example.test');await expect(preview(page).locator('canvas').first()).toContainText('Independent subject');await noWrites(page);
+ await page.screenshot({path:testInfo.outputPath('internal-letter-customization.png')});
+ await dialog(page).getByRole('combobox',{name:'Contact placement',exact:true}).selectOption('none');await expect(range(page,'Contact font size')).toBeHidden();await expect(preview(page)).toHaveAttribute('data-render-state','ready',{timeout:30000});await expect(preview(page).locator('canvas').first()).not.toContainText('letters@example.test');await noWrites(page);
+});
+
+test('Opening legacy sources and changing tabs does not materialize custom defaults or add revisions',async({page})=>{
+ await fill(page);await dialog(page).locator('[data-internal-save]').click();await expect(dialog(page).locator('[data-internal-save]')).toHaveAttribute('data-save-state','saved',{timeout:30000});
+ const before=await page.evaluate(()=>({content:structuredClone([...window.internalFixture.sources.values()][0].content),saves:window.internalFixture.saveCalls,exports:window.internalFixture.exportCalls,files:window.internalFixture.rows.length}));
+ expect(before.content).not.toHaveProperty('showCategoryLabel');expect(before.content).not.toHaveProperty('contactEmail');expect(before.content.layout).not.toHaveProperty('titleFontSize');
+ await dialog(page).getByRole('button',{name:'Close document',exact:true}).click();await page.getByRole('button',{name:'Live layout',exact:true}).click();await layout(page);
+ await expect(dialog(page).getByRole('group',{name:'Date typography',exact:true})).toBeHidden();await expect(preview(page)).toHaveAttribute('data-render-state','ready',{timeout:30000});await expect(dialog(page).locator('[data-internal-save]')).toHaveAttribute('data-save-state','unchanged');
+ await dialog(page).locator('[data-internal-save]').click();await expect(dialog(page).locator('[data-internal-save]')).toHaveAttribute('data-save-state','saved');
+ expect(await page.evaluate(()=>({content:[...window.internalFixture.sources.values()][0].content,saves:window.internalFixture.saveCalls,exports:window.internalFixture.exportCalls,files:window.internalFixture.rows.length}))).toEqual(before);
+});
+
+test('Custom letter settings survive saving and reopening without changing the prior export',async({page})=>{
+ test.setTimeout(60000);await fill(page);await dialog(page).locator('[data-internal-save]').click();await expect(dialog(page).locator('[data-internal-save]')).toHaveAttribute('data-save-state','saved');
+ const first=await page.evaluate(async()=>{const f=window.internalFixture,row=[...f.sources.values()][0],key='control-center-cv-files/'+f.user.id+'/'+row.export_file_id;return {id:row.export_file_id,bytes:Array.from(new Uint8Array(await f.objects.get(key).arrayBuffer()))};});
+ await dialog(page).locator('[data-internal-field=subject]').getByRole('button',{name:'More',exact:true}).click();const options=page.getByRole('dialog',{name:'Subject',exact:true});await options.getByRole('switch',{name:'Show label',exact:true}).click();await options.getByRole('button',{name:'Close subject',exact:true}).click();
+ await dialog(page).getByRole('tab',{name:'Header',exact:true}).click();await dialog(page).getByRole('textbox',{name:'Contact email',exact:true}).fill('synthetic@example.test');await layout(page);
+ await dialog(page).getByRole('combobox',{name:'Contact placement',exact:true}).selectOption('footer');await dialog(page).getByRole('combobox',{name:'Title font',exact:true}).selectOption('noto-serif');await setRange(page,'Title font size',24);await setRange(page,'Subject font size',17);
+ await dialog(page).locator('[data-internal-save]').click();await expect(dialog(page).locator('[data-internal-save]')).toHaveAttribute('data-save-state','saved');
+ const saved=await page.evaluate(async first=>{const f=window.internalFixture,row=[...f.sources.values()][0],key='control-center-cv-files/'+f.user.id+'/'+first.id;return {row,files:f.rows.length,oldBytes:Array.from(new Uint8Array(await f.objects.get(key).arrayBuffer())),saves:f.saveCalls,exports:f.exportCalls};},first);
+ expect(saved.row.revision).toBe(2);expect(saved.row.export_file_id).not.toBe(first.id);expect(saved.files).toBe(2);expect(saved.oldBytes).toEqual(first.bytes);expect(saved.row.content).toMatchObject({showSubjectLabel:true,contactEmail:'synthetic@example.test',layout:{contactPlacement:'footer',titleFont:'noto-serif',titleFontSize:24,subjectFontSize:17}});
+ await dialog(page).getByRole('button',{name:'Close document',exact:true}).click();await page.getByRole('button',{name:'Live layout',exact:true}).click();await layout(page);
+ await expect(dialog(page).getByRole('combobox',{name:'Title font',exact:true})).toHaveValue('noto-serif');await expect(range(page,'Title font size')).toHaveValue('24');await expect(range(page,'Subject font size')).toHaveValue('17');await expect(dialog(page).getByRole('combobox',{name:'Contact placement',exact:true})).toHaveValue('footer');await expect(dialog(page).locator('[data-internal-save]')).toHaveAttribute('data-save-state','unchanged');
+ await dialog(page).locator('[data-internal-save]').click();await expect(dialog(page).locator('[data-internal-save]')).toHaveAttribute('data-save-state','saved');expect(await page.evaluate(()=>({saves:window.internalFixture.saveCalls,exports:window.internalFixture.exportCalls}))).toEqual({saves:saved.saves,exports:saved.exports});
+});
+
+test('Unchanged typography inherits body controls until explicitly customized',async({page})=>{
+ await fill(page);await layout(page);await setRange(page,'Body font size',14);await dialog(page).getByRole('combobox',{name:'Body font',exact:true}).selectOption('noto-serif');
+ await expect(range(page,'Title font size')).toHaveValue('14');await expect(range(page,'Subject font size')).toHaveValue('14');await expect(dialog(page).getByRole('combobox',{name:'Title font',exact:true})).toHaveValue('noto-serif');
+ await setRange(page,'Title font size',24);await setRange(page,'Body font size',12);await expect(range(page,'Title font size')).toHaveValue('24');await expect(range(page,'Subject font size')).toHaveValue('12');await noWrites(page);
+});
+
 test('Layout renders a live multipage PDF beside controls and retains unsaved source across tabs and PDF mode',async({page},testInfo)=>{
  test.setTimeout(90000);const body=Array.from({length:90},(_,i)=>`Layout line ${i+1}: complete selectable content.`).join('\n');await fill(page,body);await layout(page);
  await expect(dialog(page)).toHaveAttribute('data-layout-open','true');await expect(dialog(page).locator('[data-internal-form]')).toBeVisible();await expect(preview(page)).toBeVisible();

@@ -7,6 +7,7 @@ import {cvLinks} from './cv-links.js';
 import {synchronizeCertificationSkills,certificationSkillNames,certificationSources} from './cv-certification-skills.js';
 import {profileDocuments} from './cv-document-links.js';
 import {projectBirthDetails,normalizeDatePrecision} from './cv-presentation-dates.js';
+import {normalizeContactOverrides,profileContacts} from './cv-contact.js';
 export const cvSections=config.sections.map(section=>section.id);
 const text=(value,max=200)=>String(value??'').trim().slice(0,max);
 export function normalizeCv(value={}){
@@ -15,6 +16,7 @@ export function normalizeCv(value={}){
  cv.display_name=[cv.first_name,cv.last_name].filter(Boolean).join(' ')||text(value.display_name);
  cv.summary=text(value.summary,5000);
  cv.documents=profileDocuments(value.documents);
+ if(value.contact_overrides!==undefined)cv.contact_overrides=normalizeContactOverrides(value.contact_overrides);
  if(value.personal_details&&typeof value.personal_details==='object')cv.personal_details=projectBirthDetails(value.personal_details);
  if(value.pdf_personal_details&&typeof value.pdf_personal_details==='object')cv.pdf_personal_details=projectBirthDetails(value.pdf_personal_details);
  if(value.presentation)cv.presentation=normalizeCvPresentation(value.presentation);
@@ -23,7 +25,7 @@ export function normalizeCv(value={}){
  for(const section of cvSections){const rows=section==='skills'&&typeof value.skills==='string'?value.skills.split(/[\n,]+/).filter(item=>item.trim()).map(title=>({title})):value[section];cv[section]=(Array.isArray(rows)?rows:[]).slice(0,100).map(row=>({...Object.fromEntries(['title','organization','location','start','end','description','url'].map(key=>[key,text(row?.[key],key==='description'?5000:200)])),...(/^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(row?.id||'')?{id:row.id}:{}),...(section==='certifications'?{learned_skills:certificationSkillNames(row?.learned_skills)}:{}),...(section==='skills'?{certification_sources:Array.isArray(row?.certification_sources)?row.certification_sources:[],show_sources:row?.show_sources!==false}:{}),...(['experience','education','certifications'].includes(section)?{date_precision:normalizeDatePrecision(row?.date_precision)}:{}),...(config.entryDisplay.values.includes(row?.entry_display)?{entry_display:row.entry_display}:{}),visible:row?.visible!==false,name_as_logo:row?.name_as_logo===true,name_logo_target:['organization','title'].includes(row?.name_logo_target)?row.name_logo_target:config.sections.find(item=>item.id===section)?.compact?'title':'organization',name_logo_role:config.logoRoles.some(role=>role.id===row?.name_logo_role)?row.name_logo_role:'wordmark',documents:profileDocuments(row?.documents),...(Object.keys(logoAssets(row?.logos)).length?{logos:logoAssets(row.logos)}:{}),...(section==='languages'&&recognizeLanguage(row?.title)?{language_code:recognizeLanguage(row.title)}:{}),...(cvLogo(row?.link_logo)?{link_logo:cvLogo(row.link_logo)}:{}),...(cvLogo(row?.logo)?{logo:cvLogo(row.logo)}:{})}));}
  return cv;
 }
-export function visibleCv(cv){const links=cvLinks(cv,{visibleOnly:true});return {...cv,links,...Object.fromEntries(config.socialLinks.filter(field=>!field.dynamicOnly).map(field=>[field.id,links.find(row=>row.platform===field.id)?.url||''])),...Object.fromEntries(cvSections.map(section=>[section,(cv[section]||[]).filter(row=>row.visible!==false)]))};}
+export function visibleCv(cv){const links=cvLinks(cv,{visibleOnly:true});return {...profileContacts(cv,cv.contact_overrides),links,...Object.fromEntries(config.socialLinks.filter(field=>!field.dynamicOnly).map(field=>[field.id,links.find(row=>row.platform===field.id)?.url||''])),...Object.fromEntries(cvSections.map(section=>[section,(cv[section]||[]).filter(row=>row.visible!==false)]))};}
 export function cvBlocks(cv,labels){
  const presentation=cv.publicPresentation||cv.presentation||{};
  const entries=labels.flatMap(section=>(cv[section.id]||[]).filter(row=>row.visible!==false&&(row.title||row.organization)).map((row,index)=>{

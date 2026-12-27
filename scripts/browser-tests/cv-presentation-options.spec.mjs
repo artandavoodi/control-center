@@ -15,7 +15,7 @@ test.beforeAll(async()=>{
    const entry=document.createElement('article');entry.innerHTML='<button class="global-close-button">Remove</button><div class="control-center-cv-logo"></div>';document.body.replaceChildren(entry);
    bindCvEntryOptions({entry,value,section:config.sections.find(section=>section.id===id),changed:()=>{window.savedEntry=entryOptions(entry);},icon:()=>'<svg aria-hidden="true"></svg>'});
   };
-  window.birthMarkup=()=>personalDetailsMarkup({date_of_birth:'2000-06-15'},String,()=>'<svg></svg>',{dobDisplay:'age'},'2026-12-13');
+  window.birthMarkup=()=>personalDetailsMarkup({date_of_birth:'2000-06-15'},String,path=>'<span data-registered-icon="'+path+'"></span>',{dobDisplay:'age'},'2026-12-13');
   window.mountPublic=(overrides={})=>{
    const escape=value=>String(value??'').replaceAll('&','&amp;').replaceAll('"','&quot;').replaceAll('<','&lt;');
    const canvas=document.createElement('canvas');canvas.width=canvas.height=32;canvas.getContext('2d').fillRect(0,0,32,32);const logo=canvas.toDataURL();
@@ -25,6 +25,7 @@ test.beforeAll(async()=>{
     experience:[{title:'Designer',organization:'Company',start:'2024-06-15',date_precision:'month-year',url:'https://example.test/career',logos:overrides.iconFixtures?{icon:logo}:{symbol:logo}}],
     education:[{title:'Degree',organization:'University',start:'2020-09-10',date_precision:'full-date'}],
     certifications:[{title:'Certificate',organization:'Institute',start:'2023-04-15',date_precision:'month-year',documents:[file]}],
+    skills:[{title:'Design',organization:'80%'}],languages:[{title:'English',organization:'Fluent'}],
     links:[{label:'Portfolio',url:'https://example.test/work',logos:{favicon:logo}}],
     publicPresentation:{photo:false,useNameLogo:true,nameLogoRole:'wordmark',brandLogos:{wordmark:logo,...(overrides.iconFixtures?{icon:logo}:{})},brandLogoRole:'wordmark',dobDisplay:'age',entryLogoRole:'wordmark',...overrides}});
    const mounted=mountCvPublicProfile({host:document.getElementById('profile-fixture'),cv,e:escape,icon:()=>'<svg class="control-center-operation-icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="2"/></svg>',chrome:false,documentUrl:file=>'https://example.test/file/'+file.id});
@@ -55,18 +56,31 @@ test('Experience, education and certification entries independently retain date 
  }
  await page.evaluate(()=>window.mountEntry('skills'));await page.getByRole('button',{name:'More',exact:true}).click();await expect(page.getByLabel('Date display',{exact:true})).toHaveCount(0);
 });
-test('Age markup contains no raw birthday and honestly marks pending artwork',async({page})=>{
+test('Age markup contains no raw birthday and uses its registered icon slot',async({page})=>{
  const markup=await page.evaluate(()=>window.birthMarkup());expect(markup).not.toContain('2000-06-15');
- await page.setContent(markup);await expect(page.getByLabel('Age',{exact:true})).toHaveText('26');await expect(page.locator('svg')).toHaveAttribute('data-artwork-status','pending');
+ await page.setContent(markup);await expect(page.getByLabel('Age',{exact:true})).toHaveText('26');await expect(page.locator('[data-registered-icon]')).toHaveAttribute('data-registered-icon','layers/website/model/overview/birth-date.svg');
 });
 async function publicFixture(page,settings={}){
  await page.addStyleTag({content:await readFile(new URL('../../registry/tokens/manifests/tokens.css',import.meta.url),'utf8')});
  await page.addStyleTag({url:'/assets/css/layers/control-center/operations.css'});
  await page.evaluate(settings=>window.mountPublic(settings),settings);
 }
+test('Compact skills and languages center their labels and indicators without overflow',async({page})=>{
+ for(const meterView of ['default','compact','custom']){
+  await publicFixture(page,{meterView,meterGap:22});
+  for(const name of ['Skills','Languages']){
+   await page.getByRole('tab',{name,exact:true}).click();
+   const row=page.locator('[data-workspace-panel]:not([hidden]) .ui-proficiency-row');
+   const bounds=await row.evaluate(node=>{const box=node.getBoundingClientRect(),parent=node.parentElement.getBoundingClientRect();return {width:box.width,parent:parent.width,center:box.left+box.width/2,parentCenter:parent.left+parent.width/2};});
+   expect(bounds.width).toBeLessThanOrEqual(bounds.parent+1);
+   if(meterView!=='default'){expect(bounds.width).toBeLessThan(bounds.parent);expect(Math.abs(bounds.center-bounds.parentCenter)).toBeLessThan(1);}
+   if(meterView==='custom')await expect(row).toHaveCSS('column-gap','22px');
+  }
+ }
+});
 test('Public profile binds DOB mode, entry date precision and library document links',async({page})=>{
  await publicFixture(page);
- await expect(page.getByLabel('Age',{exact:true})).toContainText(/^\d+$/);await expect(page.locator('[data-artwork-status=pending]')).toHaveCount(1);
+ await expect(page.getByLabel('Age',{exact:true})).toContainText(/^\d+$/);await expect(page.getByLabel('Age',{exact:true}).locator('.control-center-operation-icon')).toHaveCount(1);
  await expect(page.getByRole('link',{name:'Certificate PDF'})).toHaveAttribute('href',/\/file\/96000000/);
  await page.getByRole('tab',{name:'Experience',exact:true}).click();await expect(page.locator('time')).toHaveText('Jun 2024');await expect(page.locator('time')).toHaveAttribute('datetime','2024-06');
  await page.getByRole('tab',{name:'Education',exact:true}).click();await expect(page.locator('[data-workspace-panel=education] time')).toHaveText(/^10 Sept? 2020$/);

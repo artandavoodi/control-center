@@ -1,0 +1,10 @@
+{
+  "notice":"For this profile only. Your My account details do not change.",
+  "moreLabel":"More",
+  "applyLabel":"Apply",
+  "pendingLabel":"Apply to use these contact details in your profile.",
+  "fields":[
+    {"id":"email","title":"Profile email options","toggle":"Show another email instead","label":"Profile email","type":"email","maxLength":200,"error":"Enter a valid profile email address."},
+    {"id":"phone","title":"Profile phone options","toggle":"Show another phone number instead","label":"Profile phone number","type":"tel","maxLength":16,"error":"Enter a profile phone number with its country code, such as +358401234567."}
+  ]
+}

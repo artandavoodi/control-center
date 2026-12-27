@@ -1,0 +1,22 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {cvMotionSections,normalizeCvMotion,cvMotionRule} from '../assets/js/layers/control-center/operations/cv-motion-model.js';
+import config from '../assets/data/control-center/cv-motion.json' with {type:'json'};
+import {normalizeCvPresentation} from '../assets/js/layers/control-center/operations/cv-presentation.js';
+
+test('motion defaults to NONE and produces independent canonical values',()=>{
+ for(const value of [undefined,null,[],1,'reveal',{version:2,targets:{name:{effect:'reveal'}}}]){const result=normalizeCvMotion(value);assert.equal(result.version,1);assert.deepEqual(result.sections,{});for(const rule of Object.values(result.targets))assert.equal(rule.effect,'none');}
+ const first=normalizeCvMotion(),second=normalizeCvMotion();first.targets.name.fade=true;assert.equal(second.targets.name.fade,false);
+});
+test('motion normalizes only fixed keys and clamps finite numbers without coercion',()=>{
+ const value={version:1,targets:{name:{effect:'reveal',duration:999999,direction:'left',fade:true,scale:-40,exit:true,url:'javascript:x'},more:{effect:'reveal',duration:Infinity,direction:'bad',fade:'true',scale:'105',exit:true},unknown:{effect:'reveal'}},sections:{experience:{entries:{effect:'reveal',duration:80.6,scale:999},name:{effect:'reveal'}},untrusted:{meters:{effect:'reveal'}}},unknown:'drop'};
+ const result=normalizeCvMotion(value);assert.deepEqual(result.targets.name,{effect:'reveal',duration:1200,direction:'left',fade:true,scale:90});assert.deepEqual(result.targets.more,{effect:'reveal',duration:null,direction:'none',fade:false,scale:100,...config.exitDefaults,exit:true});assert.deepEqual(Object.keys(result.sections),['experience']);assert.deepEqual(Object.keys(result.sections.experience),['entries']);assert.equal(result.sections.experience.entries.duration,81);assert.equal(result.sections.experience.entries.scale,110);assert.equal(result.targets.unknown,undefined);assert.equal(result.unknown,undefined);assert.equal(value.targets.name.scale,-40);assert.deepEqual(normalizeCvMotion(result),result);
+});
+test('PDF channels are inert and section overrides are bounded to governed sections',()=>{
+ const value={targets:{entries:{effect:'reveal',duration:80}},sections:{skills:{meters:{effect:'reveal',fade:true}}}};
+ const pdf=normalizeCvMotion(value,{channel:'pdf'});assert.equal(pdf.targets.entries.effect,'none');assert.deepEqual(pdf.sections,{});assert.equal(cvMotionRule(value,'entries','experience').effect,'reveal');assert.equal(cvMotionRule(value,'meters','skills').fade,true);assert.ok(cvMotionSections.some(section=>section.id==='skills'));
+});
+test('presentation persists canonical motion only in the public channel',()=>{
+ const input={motion:{targets:{name:{effect:'reveal',duration:90},more:{exit:true,exitEffect:'reveal',exitDuration:700,exitDirection:'right',exitFade:true,exitScale:105}}}};
+ const value=normalizeCvPresentation(input,{channel:'public'});assert.equal(value.motion.targets.name.duration,90);assert.equal(value.motion.targets.more.duration,null);assert.equal(value.motion.targets.more.exitDuration,700);assert.equal(value.motion.targets.more.exitDirection,'right');assert.deepEqual(normalizeCvPresentation(value,{channel:'public'}),value);assert.equal(Object.hasOwn(normalizeCvPresentation(value),'motion'),false);
+});

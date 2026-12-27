@@ -8,6 +8,14 @@ import {entryOptions} from '../assets/js/layers/control-center/operations/cv-ent
 import config from '../assets/data/control-center/cv.json' with {type:'json'};
 const e=value=>String(value).replaceAll('&','&amp;').replaceAll('"','&quot;').replaceAll('<','&lt;');
 
+test('Skills and language layouts retain bounded compact view preferences',()=>{
+ for(const meterView of ['default','compact','custom'])assert.equal(normalizeCvPresentation({meterView}).meterView,meterView);
+ assert.equal(normalizeCvPresentation({meterView:'invalid'}).meterView,'default');
+ assert.equal(normalizeCvPresentation({meterGap:-1}).meterGap,4);
+ assert.equal(normalizeCvPresentation({meterGap:1000}).meterGap,96);
+ assert.equal(normalizeCvPresentation({meterGap:22}).meterGap,22);
+});
+
 test('Calendar age changes before/on/after birthday, including leap day',()=>{
  for(const [today,expected]of [['2026-06-14',25],['2026-06-15',26],['2026-06-16',26]])assert.equal(calendarAge('2000-06-15',today),expected);
  for(const [today,expected]of [['2024-02-28',23],['2024-02-29',24],['2024-03-01',24],['2025-02-28',24],['2025-03-01',25]])assert.equal(calendarAge('2000-02-29',today),expected);
@@ -67,8 +75,8 @@ test('Personal details support minimized DTOs, with pending birthday artwork',()
  assert.equal(personalDetailItems({birth_age:26})[0].value,'26');
  assert.equal(personalDetailItems({birth_year:'2000'})[0].value,'2000');
  assert.equal(personalDetailItems({birth_month:'2000-06'})[0].value,'Jun 2000');
- const html=personalDetailsMarkup({date_of_birth:'2000-06-15'},e,()=>{throw Error('Unrelated icon fallback');},{dobDisplay:'age'},'2026-12-13');
- assert.match(html,/data-artwork-status="pending"/);assert.match(html,/aria-label="Age"/);assert.ok(!html.includes('2000-06-15'));
+ const html=personalDetailsMarkup({date_of_birth:'2000-06-15'},e,path=>{assert.equal(path,'layers/website/model/overview/birth-date.svg');return `<span data-icon="${path}"></span>`;},{dobDisplay:'age'},'2026-12-13');
+ assert.match(html,/data-icon="layers\/website\/model\/overview\/birth-date.svg"/);assert.doesNotMatch(html,/<circle/);assert.match(html,/aria-label="Age"/);assert.ok(!html.includes('2000-06-15'));
 });
 test('Link mode helper opts in explicitly without tooltip attributes in opacity mode',()=>{
  assert.equal(profileLinkTooltipClass({}),'ui-hover-tooltip');

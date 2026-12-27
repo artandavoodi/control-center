@@ -10,6 +10,7 @@ test.beforeAll(async()=>{
  const result=await build({stdin:{resolveDir:fileURLToPath(new URL('../../',import.meta.url)),contents:`
   import {normalizeCv} from './assets/js/layers/control-center/operations/cv-model.js';
   import {mountCvPublicProfile} from './assets/js/layers/control-center/operations/cv-public-profile.js';
+  import {monochromeIcon} from './assets/js/layers/control-center/operations/assets.js';
   const escape=value=>String(value??'').replaceAll('&','&amp;').replaceAll('"','&quot;').replaceAll('<','&lt;');
   window.mountAlignmentProfile=(scale,record)=>{
    // A wide source detects accidental intrinsic-width use instead of a square icon box.
@@ -23,7 +24,7 @@ test.beforeAll(async()=>{
     publicPresentation:{photo:false,dobDisplay:'age',entryLogoRole:'icon',iconLogoScale:scale,publicSideMargin:32,logoCompanyGap:16}};
    document.body.dataset.cvPublic='true';document.body.innerHTML='<div class="control-center-app"><main class="control-center-cv-public"><div id="alignment-profile"></div></main></div>';
    const cv=normalizeCv(record||fixture);
-   mountCvPublicProfile({host:document.getElementById('alignment-profile'),cv,e:escape,chrome:false,icon:()=>'<svg class="control-center-operation-icon" aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="2"/></svg>'});
+   mountCvPublicProfile({host:document.getElementById('alignment-profile'),cv,e:escape,chrome:false,icon:monochromeIcon});
   };
  `},bundle:true,write:false,platform:'browser',format:'iife',logLevel:'silent'});source=result.outputFiles[0].text;
 });
@@ -43,8 +44,9 @@ async function ageOneLine(page,expected='34'){
  const geometry=await value.evaluate(node=>{const range=node.ownerDocument.createRange();range.selectNodeContents(node);return {lines:[...range.getClientRects()].filter(box=>box.width>0).map(box=>({top:box.top,height:box.height})),width:node.getBoundingClientRect().width,textWidth:range.getBoundingClientRect().width};});
  expect(new Set(geometry.lines.map(line=>Math.round(line.top)))).toHaveProperty('size',1);expect(geometry.width+1).toBeGreaterThanOrEqual(geometry.textWidth);
  await expect(value).toHaveCSS('white-space','nowrap');await expect(age).toHaveAttribute('data-personal-field','date_of_birth');await expect(age).toHaveCSS('flex-shrink','0');
- const dot=age.locator(':scope > svg');await expect(dot).toHaveAttribute('data-artwork-status','pending');await expect(dot).toHaveClass(/control-center-operation-icon/);await expect(dot).toHaveCSS('flex-shrink','0');
- const dotBox=await dot.boundingBox();expect(dotBox).not.toBeNull();expect(dotBox.width).toBeGreaterThan(0);expect(dotBox.height).toBeGreaterThan(0);
+ const artwork=age.locator(':scope > .control-center-operation-icon');await expect(artwork).toHaveAttribute('data-ui-icon-mask','');await expect(artwork).toHaveCSS('flex-shrink','0');
+ await expect(artwork).toHaveAttribute('style',/layers\/website\/model\/overview\/birth-date\.svg/);await expect(age.locator(':scope > svg')).toHaveCount(0);
+ const box=await artwork.boundingBox();expect(box).not.toBeNull();expect(box.width).toBeGreaterThan(0);expect(box.height).toBeGreaterThan(0);
 }
 
 for(const [scale,size]of [[100,24],[200,48],[300,72]]){

@@ -12,6 +12,22 @@
   "defaults":{"marginLeft":42,"marginRight":42,"marginTop":42,"marginBottom":42,"font":"noto","fontSize":11,"headerAlignment":"left","footerAlignment":"center","logoHeight":32,"signatureHeight":48,"pageNumbers":true,"logoPosition":"left","headerDivider":false,"footerDivider":false},
   "headerLayout":{"logoPosition":"Logo position","headerDivider":"Header divider","footerDivider":"Footer divider"},
   "ranges":{"marginLeft":[24,72],"marginRight":[24,72],"marginTop":[24,90],"marginBottom":[24,90],"fontSize":[9,16],"logoHeight":[16,64],"signatureHeight":[20,80]},
+  "fieldOptions":{"subject":{"flag":"showSubjectLabel","label":"Subject"},"recipient":{"flag":"showRecipientLabel","label":"Recipient"},"category":{"flag":"showCategoryLabel","label":"Type"}},
+  "fieldOptionLabels":{"more":"More","showLabel":"Show label","format":"{label}: {value}"},
+  "customization":{
+    "textLimits":{"contactEmail":320,"contactPhone":80},
+    "contactFields":[{"id":"contactEmail","label":"Contact email","type":"email"},{"id":"contactPhone","label":"Contact phone","type":"tel"}],
+    "contactNote":"Enter only the contact details you want in this document. Saved PDFs have their own Library sharing controls.",
+    "defaults":{"dateOpacity":100,"contactPlacement":"none","contactFontSize":9,"contactOpacity":100},
+    "inherit":{"dateFont":"font","dateFontSize":"fontSize","dateAlignment":"headerAlignment","titleFont":"font","titleFontSize":"fontSize","subjectFont":"font","subjectFontSize":"fontSize","contactFont":"font","contactAlignment":"footerAlignment"},
+    "ranges":{"dateFontSize":[9,24],"dateOpacity":[0,100],"titleFontSize":[9,32],"subjectFontSize":[9,24],"contactFontSize":[9,16],"contactOpacity":[0,100]},
+    "fonts":["dateFont","titleFont","subjectFont","contactFont"],
+    "alignments":["dateAlignment","contactAlignment"],
+    "labels":{"dateFont":"Date font","dateFontSize":"Date font size","dateOpacity":"Date opacity","dateAlignment":"Date alignment","titleFont":"Title font","titleFontSize":"Title font size","subjectFont":"Subject font","subjectFontSize":"Subject font size","contactPlacement":"Contact placement","contactFont":"Contact font","contactFontSize":"Contact font size","contactOpacity":"Contact opacity","contactAlignment":"Contact alignment"},
+    "placements":[{"id":"none","label":"Hidden"},{"id":"header","label":"Header"},{"id":"footer","label":"Footer"},{"id":"both","label":"Header and footer"}],
+    "groups":[{"id":"page","label":"Page","fields":["marginLeft","marginRight","marginTop","marginBottom"]},{"id":"letter","label":"Letter typography","fields":["font","fontSize","titleFont","titleFontSize","subjectFont","subjectFontSize","headerAlignment"]},{"id":"date","label":"Date typography","fields":["dateFont","dateFontSize","dateOpacity","dateAlignment"]},{"id":"artwork","label":"Artwork","fields":["logoHeight","signatureHeight"]},{"id":"contacts","label":"Contact information","fields":["contactPlacement","contactFont","contactFontSize","contactOpacity","contactAlignment"]},{"id":"footer","label":"Footer","fields":["footerAlignment","pageNumbers"]}],
+    "opacityFields":["dateOpacity","contactOpacity"]
+  },
   "alignments":[{"id":"left","label":"Left"},{"id":"center","label":"Center"},{"id":"right","label":"Right"}],
   "spacing":{"lineHeight":1.5,"paragraph":12,"section":24,"small":6,"footerSize":9,"dividerWidth":0.5,"dividerGap":12,"dividerOpacity":0.25},
   "icons":{"document":"core/files/document/document.svg","add":"core/actions/create/plus.svg","edit":"core/actions/edit/edit.svg","save":"core/actions/save/save.svg","download":"core/actions/download/download.svg","print":"core/actions/print/print.svg","more":"core/actions/more/more.svg","refresh":"core/actions/refresh/refresh.svg","archive":"core/actions/archive/archive.svg"}

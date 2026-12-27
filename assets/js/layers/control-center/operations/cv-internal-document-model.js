@@ -25,5 +25,18 @@ export function normalizeInternalDocument(value={}){
  for(const field of ['headerAlignment','footerAlignment'])if(['left','center','right'].includes(layout[field]))result.layout[field]=layout[field];
  result.layout.logoPosition=['left','center','right'].includes(layout.logoPosition)?layout.logoPosition:result.layout.headerAlignment;
  for(const field of ['pageNumbers','headerDivider','footerDivider'])if(typeof layout[field]==='boolean')result.layout[field]=layout[field];
+ // Optional extensions stay absent in legacy snapshots; defaults belong to presentation only.
+ for(const {flag} of Object.values(config.fieldOptions))if(typeof value[flag]==='boolean')result[flag]=value[flag];
+ for(const [field,max] of Object.entries(config.customization.textLimits))if(typeof value[field]==='string')result[field]=value[field].trim().slice(0,max);
+ for(const [field,[minimum,maximum]] of Object.entries(config.customization.ranges))if(Number.isFinite(layout[field]))result.layout[field]=Math.max(minimum,Math.min(maximum,layout[field]));
+ for(const field of config.customization.fonts)if(profileConfig.presentation.fonts.some(font=>font.id===layout[field]))result.layout[field]=layout[field];
+ for(const field of config.customization.alignments)if(config.alignments.some(choice=>choice.id===layout[field]))result.layout[field]=layout[field];
+ if(config.customization.placements.some(choice=>choice.id===layout.contactPlacement))result.layout.contactPlacement=layout.contactPlacement;
+ return result;
+}
+
+export function internalDocumentLayout(value={}){
+ const {layout}=normalizeInternalDocument(value),result={...config.customization.defaults,...layout};
+ for(const [field,parent] of Object.entries(config.customization.inherit))if(result[field]===undefined)result[field]=layout[parent];
  return result;
 }

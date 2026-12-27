@@ -12,7 +12,9 @@ before(async()=>{
  const bundle=await build({stdin:{resolveDir:process.cwd(),contents:`
   import {internalDocumentPdf} from './assets/js/layers/control-center/operations/cv-internal-document-pdf.js';
   import {normalizeInternalDocument} from './assets/js/layers/control-center/operations/cv-internal-document-model.js';
+  import {internalDocumentLayout} from './assets/js/layers/control-center/operations/cv-internal-document-model.js';
   window.normalizeInternalDocument=normalizeInternalDocument;
+  window.internalDocumentLayout=internalDocumentLayout;
   import {getDocument,GlobalWorkerOptions,OPS,Util} from 'pdfjs-dist/legacy/build/pdf.mjs';
   import worker from 'pdfjs-dist/legacy/build/pdf.worker.mjs';
   GlobalWorkerOptions.workerSrc=URL.createObjectURL(new Blob([worker],{type:'text/javascript'}));
@@ -47,6 +49,68 @@ const content=(pdf,index=0)=>{
  const streams=pdf.getPages()[index].node.Contents();let result='';for(let i=0;i<streams.size();i++)result+=new TextDecoder().decode(decodePDFRawStream(pdf.context.lookup(streams.get(i))).decode());return result;
 };
 const rules=(pdf,index=0)=>[...content(pdf,index).matchAll(/([\d.+-]+) ([\d.+-]+) m\s+([\d.+-]+) ([\d.+-]+) l\s+S/g)].map(match=>({left:Number(match[1]),y:Number(match[2]),right:Number(match[3]),endY:Number(match[4])}));
+
+test('optional letter customizations remain sparse, bounded and independent of legacy defaults',async()=>{
+ const legacy=await normalize({body:'Legacy',layout:{fontSize:14,headerAlignment:'right'}});
+ for(const {flag} of Object.values(config.fieldOptions))assert.equal(Object.hasOwn(legacy,flag),false);
+ for(const field of Object.keys(config.customization.textLimits))assert.equal(Object.hasOwn(legacy,field),false);
+ const derived=await page.evaluate(value=>window.internalDocumentLayout(value),legacy);
+ assert.equal(derived.titleFontSize,14);assert.equal(derived.subjectFontSize,14);assert.equal(derived.dateFontSize,14);assert.equal(derived.dateAlignment,'right');assert.equal(derived.contactPlacement,'none');
+ assert.deepEqual(await normalize(legacy),legacy);
+ for(const [field,[minimum,maximum]] of Object.entries(config.customization.ranges)){
+  assert.equal((await normalize({layout:{[field]:minimum-1}})).layout[field],minimum);
+  assert.equal((await normalize({layout:{[field]:maximum+1}})).layout[field],maximum);
+  for(const invalid of ['12',null,true,NaN])assert.equal(Object.hasOwn((await normalize({layout:{[field]:invalid}})).layout,field),false);
+ }
+ for(const {flag} of Object.values(config.fieldOptions)){
+  for(const checked of [false,true])assert.equal((await normalize({[flag]:checked}))[flag],checked);
+  assert.equal(Object.hasOwn(await normalize({[flag]:'true'}),flag),false);
+ }
+ for(const field of config.customization.fonts){
+  for(const {id} of profileConfig.presentation.fonts)assert.equal((await normalize({layout:{[field]:id}})).layout[field],id);
+  assert.equal(Object.hasOwn((await normalize({layout:{[field]:'toString'}})).layout,field),false);
+ }
+ for(const field of config.customization.alignments)for(const {id} of config.alignments)assert.equal((await normalize({layout:{[field]:id}})).layout[field],id);
+ for(const {id} of config.customization.placements)assert.equal((await normalize({layout:{contactPlacement:id}})).layout.contactPlacement,id);
+ assert.equal(Object.hasOwn((await normalize({layout:{contactPlacement:'public'}})).layout,'contactPlacement'),false);
+ for(const [field,max] of Object.entries(config.customization.textLimits))assert.equal((await normalize({[field]:'x'.repeat(max+1)}))[field].length,max);
+});
+
+test('field label switches use section-specific labels without exposing category in old letters',async()=>{
+ const value={title:'Application',body:'Letter body',subject:'New position',recipient:'Hiring manager',category:'reference',layout:{pageNumbers:false}};
+ const legacy=(await generate(value)).pages.flat().map(item=>item.text);
+ assert.ok(legacy.includes('New position'));assert.ok(legacy.includes('Hiring manager'));assert.ok(!legacy.includes('Reference letter'));
+ const labelled=(await generate({...value,showSubjectLabel:true,showRecipientLabel:true,showCategoryLabel:true})).pages.flat().map(item=>item.text);
+ assert.ok(labelled.includes('Subject: New position'));assert.ok(labelled.includes('Recipient: Hiring manager'));assert.ok(labelled.includes('Type: Reference letter'));
+ const plain=(await generate({...value,showSubjectLabel:false,showRecipientLabel:false,showCategoryLabel:false})).pages.flat().map(item=>item.text);
+ assert.ok(plain.includes('Reference letter'));assert.ok(plain.includes('New position'));assert.ok(!plain.some(line=>line.startsWith('Type:')));
+});
+
+test('letter title, subject and date use independent fonts, sizes, date alignment and opacity',async()=>{
+ const generated=await generate({title:'Application',subject:'A subject',body:'Body stays small.',showDate:true,date:'2026-12-26',layout:{titleFont:'noto',titleFontSize:25,subjectFontSize:18,dateFontSize:15,dateAlignment:'right',dateOpacity:40,fontSize:10,pageNumbers:false}});
+ const find=text=>generated.pages.flat().find(item=>item.text===text),title=find('Application'),subject=find('A subject'),date=find('2026-12-26'),body=find('Body stays small.');
+ assert.ok(title.height>subject.height);assert.ok(subject.height>body.height);assert.ok(date.height>body.height);
+ assert.ok(Math.abs(date.x+date.width-(config.page.width-config.defaults.marginRight))<0.1);assert.equal(body.x,config.defaults.marginLeft);
+ const pdf=await PDFDocument.load(Uint8Array.from(generated.bytes));
+ assert.ok(pdf.context.enumerateIndirectObjects().some(([,object])=>object.toString().includes('/ca 0.4')),'date opacity is encoded in the PDF');
+});
+
+test('manual contacts obey placement, repeat in the footer and reserve body space on every page',async()=>{
+ const value={title:'Private letter',body:Array.from({length:100},(_,i)=>'Contact layout body line '+i).join('\n'),contactEmail:'staff@example.test',contactPhone:'+385 01 234 567',footer:'Document footer',layout:{contactFontSize:16,contactAlignment:'right',contactOpacity:60}};
+ const hidden=await generate(value);assert.ok(!hidden.pages.flat().some(item=>item.text==='staff@example.test'));
+ for(const placement of ['header','footer','both']){
+  const generated=await generate({...value,layout:{...value.layout,contactPlacement:placement}});
+  for(const [index,items] of generated.pages.entries()){
+   const emails=items.filter(item=>item.text==='staff@example.test'),expected=(placement!=='header'?1:0)+(index===0&&placement!=='footer'?1:0);assert.equal(emails.length,expected);
+   for(const email of emails)assert.ok(Math.abs(email.x+email.width-(config.page.width-config.defaults.marginRight))<0.1);
+   if(placement!=='header'){
+    const footerEmail=emails.at(-1),body=items.filter(item=>item.text.startsWith('Contact layout body line'));
+    assert.ok(body.every(item=>item.y>footerEmail.y+footerEmail.height));
+   }
+  }
+ }
+ await assert.rejects(()=>generate({...value,contactEmail:'x'.repeat(321)}),/exceeds its supported length/);
+});
 
 test('model projects exact content/layout keys and returns independent configuration defaults',async()=>{
  const expected={...Object.fromEntries(Object.keys(config.limits).map(key=>[key,''])),category:config.categories[0].id,date:'',showDate:false,logo:'',includeSignature:false,signature:'',layout:config.defaults};

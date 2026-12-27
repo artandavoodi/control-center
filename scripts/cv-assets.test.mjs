@@ -88,19 +88,19 @@ test('new opaque or invisible artwork is rejected, without converting PNG to vec
   return {opaque,invisible};
  });assert.deepEqual(results,{opaque:true,invisible:true});
 });
-test('library tabs retain categories, save originals and reuse them through the shared logo chooser',async()=>{
+test('library tabs merge icons and logos, retain originals and reuse them through the focused logo chooser',async()=>{
  await page.evaluate(()=>{
   const a=window.assets,fixture=window.createCvAssetFixture(document.querySelector('.control-center-cv')),{rows,user,client}=fixture;window.assetTestFixture=fixture;
   window.assetTestRows=rows;window.openAssetLibrary=a.bindCvLibrary({host:document.querySelector('#library'),client,user,isCurrent:()=>true,e:value=>String(value).replace(/[&<>"']/g,''),icon:()=>''});window.openAssetLibrary();
   a.bindCvLogo({entry:document.querySelector('#logo'),icon:()=>'',changed:()=>{},status:document.createElement('p')});
  });
- await page.getByRole('tab',{name:'Logos',exact:true}).click();
+ await page.getByRole('tab',{name:'Icons',exact:true}).click();
  await page.locator('[data-library-file]').setInputFiles({name:'Reusable.svg',mimeType:'image/svg+xml',buffer:Buffer.from(svg)});
  await page.waitForFunction(()=>window.assetTestRows.length===1&&document.querySelector('[data-library-list]').textContent.includes('Reusable.svg'));
- await page.getByRole('button',{name:'Logo',exact:true}).click();await page.getByRole('button',{name:'Add from library',exact:true}).click();await page.getByRole('button',{name:'Reusable.svg · Vector SVG',exact:true}).click();
+ await page.getByRole('button',{name:'Logo',exact:true}).click();await page.getByRole('button',{name:'Add from library',exact:true}).click();await page.getByRole('radio',{name:'Reusable.svg · Vector SVG',exact:true}).click();
  await page.waitForFunction(()=>document.querySelector('#logo').dataset.cvLogo?.startsWith('data:image/svg+xml;'));
  assert.equal(await page.evaluate(()=>window.assetTestRows.length),1);
- assert.equal(await page.evaluate(()=>document.querySelector('[data-library-category]').options.length),config.library.categories.length);
+ assert.deepEqual(await page.getByRole('tab').allTextContents(),config.library.assetSections.map(section=>section.label));assert.equal(await page.locator('[data-library-category]').count(),0);assert.equal(config.library.defaultCategory,'document');assert.equal(await page.getByRole('radio',{name:'Reusable.svg · Vector SVG',exact:true}).getAttribute('aria-checked'),'true');
  await page.getByRole('button',{name:'Close logo chooser'}).click();
 });
 test('chooser uploads retain their original even when the selected profile codec is too large',async()=>{
@@ -161,21 +161,35 @@ test('PDF icon role follows its configured base and bounds independently of othe
  },{svg,iconLogoScale});
  assert.equal(await position(field.default),config.pdfLayout.margin+base*field.default/100);assert.equal(await position(field.min),config.pdfLayout.margin+base*field.min/100);assert.equal(await position(field.max),config.pdfLayout.margin+base*field.max/100);assert.equal(await position(field.min-50),config.pdfLayout.margin+base*field.min/100);assert.equal(await position(field.max+200),config.pdfLayout.margin+base*field.max/100);
 });
+test('PDF compact and custom meters center label/ring groups and apply the custom 22 point gap',async()=>{
+ const config=JSON.parse(await readFile(new URL('../assets/data/control-center/cv.json',import.meta.url))),positions={};
+ for(const meterView of ['default','compact','custom']){
+  const {bytes,items}=await page.evaluate(async({meterView,languageLevel})=>{const p={photo:false,separator:false,entrySeparators:false,languageIcons:false,meterView,meterGap:22},bytes=await window.assets.cvPdf({display_name:'Meter geometry',presentation:p,publicPresentation:p,skills:[{title:'Analysis',organization:'75%'}],languages:[{title:'English',organization:languageLevel}]},[{id:'skills',label:'Skills'},{id:'languages',label:'Languages'}],{ring:{width:1,opacity:.25}});return {bytes:Array.from(bytes),items:(await window.inspectAssetPdf(bytes)).flat()};},{meterView,languageLevel:config.languageScale.find(level=>level.value===75).label});
+  const pdf=await PDFDocument.load(Uint8Array.from(bytes)),streams=pdf.getPages()[0].node.Contents();let content='';for(let i=0;i<streams.size();i++)content+=new TextDecoder().decode(decodePDFRawStream(pdf.context.lookup(streams.get(i))).decode());
+  const translations=[...content.matchAll(/1 0 0 1 ([\d.+-]+) ([\d.+-]+) cm/g)].map(match=>({x:Number(match[1]),y:Number(match[2])})).filter(point=>point.x>0&&point.y>0),rings=[...new Map(translations.map(point=>[point.y,point])).values()];assert.equal(rings.length,2);
+  positions[meterView]=['Analysis','English'].map((name,index)=>{
+   const label=items.find(item=>item.text===name),right=rings[index].x+24;assert(label,JSON.stringify({meterView,name,items}));assert(label.x>=config.pdfLayout.margin);assert(right<=config.pdfLayout.width-config.pdfLayout.margin+.01);
+   if(meterView==='default')assert.equal(label.x,config.pdfLayout.margin);else{assert(Math.abs((label.x+right)/2-config.pdfLayout.width/2)<.01);assert(right-label.x<config.pdfLayout.width-2*config.pdfLayout.margin);}
+   return {left:label.x,right};
+  });
+ }
+ positions.custom.forEach((custom,index)=>{const compact=positions.compact[index],difference=22-config.pdfLayout.gap;assert(Math.abs((custom.right-custom.left)-(compact.right-compact.left)-difference)<.01);assert(Math.abs(custom.left-compact.left+difference/2)<.01);});
+});
 test('existing photos, header and PNG/SVG roles reconcile once across repeated library sessions',async()=>{
  const result=await page.evaluate(async svg=>{
   const a=window.assets,fixture=window.createCvAssetFixture(document.querySelector('.control-center-cv')),canvas=document.createElement('canvas');canvas.width=canvas.height=32;canvas.getContext('2d').fillRect(0,0,32,32);const png=canvas.toDataURL(),photo=canvas.toDataURL('image/jpeg');canvas.getContext('2d').fillStyle='red';canvas.getContext('2d').fillRect(0,0,32,32);const header=canvas.toDataURL('image/jpeg'),vector=await a.sourceLogoData(new File([svg],'Original.svg',{type:'image/svg+xml'}));
   const profile={presentation:{photoData:photo,headerData:header,brandLogos:{wordmark:png}},publicPresentation:{photoData:photo,headerData:header,brandLogos:{wordmark:png}},experience:[{title:'Designer',logos:{icon:png,symbol:vector}}],links:[{label:'Portfolio',logos:{favicon:vector}}]};
   await a.synchronizeProfileAssets(fixture.context,profile);const initial=fixture.rows.length;await a.synchronizeProfileAssets({...fixture.context},profile);await a.synchronizeProfileAssets({...fixture.context},profile);
   return {initial,count:fixture.rows.length,uploads:fixture.counts.uploads,kinds:fixture.rows.reduce((map,row)=>({...map,[row.asset_kind]:(map[row.asset_kind]||0)+1}),{}),pngs:fixture.rows.filter(row=>row.mime_type==='image/png').length,svgs:fixture.rows.filter(row=>row.mime_type==='image/svg+xml').length};
- },svg);assert.equal(result.initial,6);assert.equal(result.count,6);assert.equal(result.uploads,6);assert.deepEqual(result.kinds,{photos:2,logos:2,icons:2});assert.equal(result.pngs,2);assert.equal(result.svgs,2);
+ },svg);assert.equal(result.initial,4);assert.equal(result.count,4);assert.equal(result.uploads,4);assert.deepEqual(result.kinds,{photos:2,logos:2});assert.equal(result.pngs,1);assert.equal(result.svgs,1);
 });
-test('legacy icon classification reuses its original object without moving documents',async()=>{
+test('legacy icon use preserves its original classification without moving documents',async()=>{
  const result=await page.evaluate(async()=>{
   const a=window.assets,fixture=window.createCvAssetFixture(document.querySelector('.control-center-cv')),canvas=document.createElement('canvas');canvas.width=canvas.height=16;canvas.getContext('2d').fillRect(0,0,16,16);const data=canvas.toDataURL(),blob=await(await fetch(data)).blob(),id=crypto.randomUUID();
   fixture.rows.push({id,account_id:fixture.user.id,filename:'Legacy.png',asset_kind:'logos',mime_type:'image/png',byte_size:blob.size,revision:1,content_sha256:null},{id:crypto.randomUUID(),account_id:fixture.user.id,filename:'Document.png',asset_kind:'documents',mime_type:'image/png',byte_size:blob.size,revision:1,content_sha256:null});fixture.objects.set('control-center-cv-files/'+fixture.user.id+'/'+id,blob);
   await a.synchronizeProfileAssets(fixture.context,{skills:[{title:'Design',logo:data}]});await a.synchronizeProfileAssets(fixture.context,{skills:[{title:'Design',logo:data}]});
   const original=fixture.rows.find(row=>row.id===id);return {count:fixture.rows.length,kind:original.asset_kind,hash:original.content_sha256,uploads:fixture.counts.uploads,reclassified:fixture.counts.reclassified,document:fixture.rows.find(row=>row.asset_kind==='documents').filename};
- });assert.equal(result.count,2);assert.equal(result.kind,'icons');assert.match(result.hash,/^[a-f0-9]{64}$/);assert.equal(result.uploads,0);assert.equal(result.reclassified,1);assert.equal(result.document,'Document.png');
+ });assert.equal(result.count,2);assert.equal(result.kind,'logos');assert.match(result.hash,/^[a-f0-9]{64}$/);assert.equal(result.uploads,0);assert.equal(result.reclassified,1);assert.equal(result.document,'Document.png');
 });
 test('parallel retention coalesces identical originals and preserves original SVG bytes',async()=>{
  const result=await page.evaluate(async svg=>{
@@ -220,7 +234,7 @@ test('delete usage check recognizes derived SVG in draft, saved and published pr
   const linked=await a.profileAssetInUse(fixture.context,row);profiles=[{},{}];const unlinked=await a.profileAssetInUse(fixture.context,row);return {linked,unlinked,files:fixture.objects.size};
  },svg);assert.deepEqual(result,{linked:true,unlinked:false,files:1});
 });
-test('uploaded inventory pages exclude mapped exports and retain all four Library asset kinds',async()=>{
+test('uploaded inventory pages exclude mapped exports and retain four stored kinds across three upload tabs',async()=>{
  await page.evaluate(async()=>{
   const fixture=window.createCvAssetFixture(document.querySelector('.control-center-cv')),{client,user,rows}=fixture,baseFrom=client.from.bind(client),exports=new Set();
   for(let i=0;i<57;i++){
@@ -235,14 +249,15 @@ test('uploaded inventory pages exclude mapped exports and retain all four Librar
  await page.waitForFunction(()=>document.querySelectorAll('[data-library-list] .control-center-cv-library-entry').length===50);
  await page.locator('[data-library-next]').click();await page.waitForFunction(()=>document.querySelectorAll('[data-library-list] .control-center-cv-library-entry').length===51);
  assert.equal(await page.locator('[data-library-next]').isHidden(),true);
- for(const kind of ['photos','icons','logos']){
+ for(const kind of ['photos','icons']){
   await page.locator(`[data-workspace-tab="${kind}"]`).click();
-  await page.waitForFunction(kind=>document.querySelectorAll('[data-library-list] .control-center-cv-library-entry').length===1&&document.querySelector('[data-library-list]').textContent.includes(kind+'.png'),kind);
+  await page.waitForFunction(kind=>document.querySelectorAll('[data-library-list] .control-center-cv-library-entry').length===(kind==='icons'?2:1)&&document.querySelector('[data-library-list]').textContent.includes(kind+'.png'),kind);
+  if(kind==='icons')assert.match(await page.locator('[data-library-list]').textContent(),/logos\.png/);
  }
  await page.getByRole('tab',{name:'Documents',exact:true}).click();await page.waitForFunction(()=>document.querySelectorAll('[data-library-list] .control-center-cv-library-entry').length===50);
  const result=await page.evaluate(async()=>{
   const fixture=window.inventoryFixture,linked=await fixture.client.from('control_center_cv_files').select('id').in('id',[...fixture.exports]);
   return {files:fixture.rows.length,exports:linked.data.length,inventoryReads:fixture.calls.filter(table=>table==='control_center_cv_library_inventory').length,status:document.querySelector('[data-library-status]').textContent};
  });
- assert.equal(result.files,60);assert.equal(result.exports,6);assert.ok(result.inventoryReads>=6);assert.equal(result.status,'');
+ assert.equal(result.files,60);assert.equal(result.exports,6);assert.ok(result.inventoryReads>=5);assert.equal(result.status,'');
 });

@@ -58,14 +58,32 @@ export async function assetContentHash(file){
  return [...new Uint8Array(await crypto.subtle.digest('SHA-256',await file.arrayBuffer()))].map(byte=>byte.toString(16).padStart(2,'0')).join('');
 }
 const artworkHash=async file=>assetContentHash(file.type==='image/svg+xml'?logoSvg(await file.text()):file);
+const retentionKind=kind=>['icons','logos'].includes(kind)?'artwork':kind;
+const missingOriginal=error=>String(error?.statusCode??error?.status)==='404'||String(error?.statusCode??error?.status)==='400'&&error?.code==='NoSuchKey';
 async function findRetained(context,file,kind,hash,{existing=false}={}){
  const {client,user}=context;
  const columns='id,account_id,filename,description,mime_type,byte_size,asset_kind,revision,content_sha256';
- const found=await client.from('control_center_cv_files').select(columns).eq('account_id',user.id).eq('asset_kind',kind).eq('content_sha256',hash).maybeSingle();
+ let found=await client.from('control_center_cv_files').select(columns).eq('account_id',user.id).eq('asset_kind',kind).eq('content_sha256',hash).maybeSingle();
+ if(!found.error&&!found.data&&retentionKind(kind)==='artwork')found=await client.from('control_center_cv_files').select(columns).eq('account_id',user.id).eq('asset_kind',kind==='icons'?'logos':'icons').eq('content_sha256',hash).maybeSingle();
  if(found.error)throw Error(['PGRST204','42703'].includes(found.error.code)?'The private library needs an update before this file can be added.':'The library could not check this asset. Try Refresh.');
  if(found.data){
   if(file.type!=='image/svg+xml')return found.data;
-  const object=await client.storage.from(cvFileBucket).download(assetPath(user,found.data));if(object.error)throw Error('The saved original could not be checked. Try Refresh.');
+  const object=await client.storage.from(cvFileBucket).download(assetPath(user,found.data));
+  if(object.error){
+   await verifyAssetOwner(context);
+   if(!missingOriginal(object.error))throw Error('The saved original could not be checked. Try Refresh.');
+   // Restore only the exact validated original, without replacing an object or its record.
+   if(found.data.byte_size!==file.size||found.data.mime_type!==file.type||retentionKind(found.data.asset_kind)!==retentionKind(kind))throw Error('The saved asset metadata does not match this original. Refresh and try again.');
+   const uploaded=await client.storage.from(cvFileBucket).upload(assetPath(user,found.data),file,{contentType:file.type,upsert:false});
+   await verifyAssetOwner(context);
+   if(uploaded.error){
+    // Another session may have restored this object while the upload was in flight.
+    const restored=await client.storage.from(cvFileBucket).download(assetPath(user,found.data));await verifyAssetOwner(context);
+    if(restored.error||await assetContentHash(restored.data)!==hash)throw Error('The missing original could not be restored. Refresh and try again.');
+   }
+   context.host.dispatchEvent(new CustomEvent('control-center:library-changed',{bubbles:true}));
+   return found.data;
+  }
   const rawHash=await assetContentHash(object.data);if(rawHash===hash)return found.data;
   // Repair identities written by the earlier canonical-SVG hashing codec, never its original bytes.
   await reconcile(found.data,found.data.asset_kind,rawHash);
@@ -75,11 +93,13 @@ async function findRetained(context,file,kind,hash,{existing=false}={}){
   const legacy=await client.from('control_center_cv_files').select(columns).eq('account_id',user.id).in('asset_kind',['photos','icons','logos']).eq('mime_type',file.type).order('id').range(offset,offset+99);
   if(legacy.error)throw Error('Existing library assets could not be checked.');
   for(const row of legacy.data||[]){
-   if(row.content_sha256&&!(equivalent&&row.asset_kind===kind))continue;
-   await verifyAssetOwner(context);const object=await client.storage.from(cvFileBucket).download(assetPath(user,row));if(object.error)throw Error('An existing original could not be checked. Try Refresh.');
+   const sameKind=retentionKind(row.asset_kind)===retentionKind(kind);
+   if(row.content_sha256&&!(equivalent&&sameKind))continue;
+   await verifyAssetOwner(context);const object=await client.storage.from(cvFileBucket).download(assetPath(user,row));
+   if(object.error){await verifyAssetOwner(context);if(missingOriginal(object.error))continue;throw Error('An existing original could not be checked. Try Refresh.');}
    const original=new File([object.data],row.filename,{type:row.mime_type}),rawHash=await assetContentHash(original);
-   if(rawHash!==hash&&!(equivalent&&row.asset_kind===kind&&await artworkHash(original)===equivalent))continue;
-   return reconcile(row,kind,rawHash);
+   if(rawHash!==hash&&!(equivalent&&sameKind&&await artworkHash(original)===equivalent))continue;
+   return reconcile(row,sameKind?row.asset_kind:kind,rawHash);
   }
   if(legacy.data?.length!==100)return null;
  }
@@ -92,7 +112,7 @@ async function findRetained(context,file,kind,hash,{existing=false}={}){
 export async function retainPrivateAsset(context,file,kind,{existing=false}={}){
  if(!context)throw Error('Open the profile library before adding a logo.');
  if(kind==='photos')await validatePhotoAsset(file);else await safeLogoFile(file,{existing});
- await verifyAssetOwner(context);const hash=await assetContentHash(file),key=context.user.id+':'+kind+':'+hash;
+ await verifyAssetOwner(context);const hash=await assetContentHash(file),key=context.user.id+':'+retentionKind(kind)+':'+hash;
  let pending=retaining.get(context.client);if(!pending)retaining.set(context.client,pending=new Map());
  if(pending.has(key))return pending.get(key);
  const operation=retain();pending.set(key,operation);try{return await operation;}finally{pending.delete(key);}

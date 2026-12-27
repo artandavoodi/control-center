@@ -14,5 +14,11 @@
 .control-center-internal-document [data-workspace-panel][hidden] { display:none; }
 .control-center-internal-document input,.control-center-internal-document select,.control-center-internal-document textarea { box-sizing:border-box; max-inline-size:100%; }
 .control-center-internal-document textarea { resize:none; }
+.control-center-internal-document [data-internal-field],.control-center-internal-contact-fields { display:grid; gap:var(--spacing-md); }
+.control-center-internal-field-heading { display:flex; align-items:center; justify-content:space-between; gap:var(--spacing-md); }
+.control-center-internal-field-heading > label { margin:0; }
+.control-center-internal-document [data-internal-group] { display:grid; gap:var(--spacing-xl); min-inline-size:0; margin:0; padding:0; border:0; }
+.control-center-internal-document [data-internal-group] > legend { padding:0; margin-block-end:var(--spacing-lg); }
+.control-center-internal-document [data-internal-group][hidden],.control-center-internal-document [data-internal-field][hidden] { display:none; }
 .control-center-internal-document-state { display:inline-block; inline-size:var(--spacing-sm); block-size:var(--spacing-sm); border-radius:var(--radius-pill); background:var(--status-warning-color); margin-inline-end:var(--spacing-sm); }
 [data-export-ready=true] .control-center-internal-document-state { background:var(--status-success-color); }
