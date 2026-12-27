@@ -89,7 +89,7 @@ export function bindCvLinksPresentation({host,output,profile,e,icon}){
 }
 export function bindCvMotionTab({host,output,renderPublic,e,icon}){
  const document=host.ownerDocument;
- host.innerHTML='<div class="control-center-cv-layout-editor"><section class="control-center-cv-output" data-motion-controls></section><section class="control-center-cv-output"><div class="control-center-contract-actions" data-motion-devices></div><div data-motion-preview></div><p role="status" data-motion-status></p></section></div>';
+ host.innerHTML='<div class="control-center-cv-layout-editor control-center-motion-editor"><section class="control-center-cv-output" data-layout-controls data-motion-controls></section><section class="control-center-cv-output control-center-motion-preview-pane"><div class="control-center-contract-actions" data-motion-devices></div><div data-motion-preview></div><p role="status" data-motion-status></p></section></div>';
  const controls=host.querySelector('[data-motion-controls]'),preview=host.querySelector('[data-motion-preview]'),status=host.querySelector('[data-motion-status]'),devicePreview=bindCvDevicePreview({controls:host.querySelector('[data-motion-devices]'),host:preview,e,icon});
  let generation=0,profile;
  const motion=renderCvMotionControls(controls,{read:()=>output.preferences('public').motion,update:motion=>{output.update({...output.preferences('public'),motion},'public');},replay:section=>profile?.motion?.replay(section)});

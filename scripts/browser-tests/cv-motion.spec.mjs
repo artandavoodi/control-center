@@ -91,6 +91,14 @@ test('Motion tab edits stay focused, inherit section overrides, and use the exac
  await page.getByRole('combobox',{name:'Motion section',exact:true}).selectOption('skills');const inherit=page.locator('[data-motion-inherit=meters]');await inherit.uncheck();await motionField(page,'meters','effect').selectOption('reveal');expect(await page.evaluate(()=>window.readMotion().sections.skills.meters.effect)).toBe('reveal');await inherit.check();expect(await page.evaluate(()=>window.readMotion().sections.skills)).toBeUndefined();
  const preview=page.frameLocator('iframe[title="Public profile preview"]');await expect(preview.getByRole('heading',{name:'Motion Profile'})).toBeVisible();await preview.getByRole('tab',{name:'Skills',exact:true}).click();await expect(preview.getByRole('meter')).toHaveAttribute('aria-valuenow','80');
 });
+test('Motion preview stays inside its pane while controls scroll independently',async({page})=>{
+ await page.evaluate(()=>window.mountMotion({},true));await expect(page.locator('[data-motion-preview]')).toHaveAttribute('data-render-state','ready');
+ const canvas=page.locator('[data-motion-preview]'),frame=canvas.locator('iframe'),controls=page.locator('[data-motion-controls]');
+ const bounds=()=>canvas.evaluate(node=>{const box=node.getBoundingClientRect(),frame=node.querySelector('iframe').getBoundingClientRect();return {width:box.width,height:box.height,delta:Math.max(Math.abs(frame.left-box.left),Math.abs(frame.top-box.top)),overflow:frame.right-box.right};});
+ const initial=await bounds();expect(initial.width).toBeGreaterThan(0);expect(initial.height).toBeGreaterThan(0);expect(initial.delta).toBeLessThan(1);expect(initial.overflow).toBeLessThanOrEqual(1);
+ const before=await frame.boundingBox();await controls.evaluate(node=>{node.scrollTop=node.scrollHeight;});await expect.poll(()=>controls.evaluate(node=>node.scrollTop)).toBeGreaterThan(0);const after=await frame.boundingBox();expect(Math.abs(after.y-before.y)).toBeLessThan(1);
+ expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
+});
 test('Layout exposes Motion only for public, not PDF',async({page})=>{
  await page.evaluate(()=>window.layoutMotion('public'));await expect(page.locator('[data-cv-motion-controls]')).toBeVisible();await expect(page.locator('[name="motion:name:effect"]')).toHaveValue('none');
  await page.evaluate(()=>window.layoutMotion('pdf'));await expect(page.locator('[data-cv-motion-controls]')).toBeHidden();

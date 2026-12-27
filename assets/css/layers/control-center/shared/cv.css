@@ -263,5 +263,7 @@ body[data-cv-public] .control-center-cv-public-masthead { box-sizing:border-box;
 .control-center-cv-library-controls { display:flex; justify-content:flex-end; align-items:center; gap:var(--spacing-lg); }
 [data-colour-fields] { display:grid; gap:var(--spacing-md); margin-block:var(--spacing-lg); }
 [data-layout-preview] { overflow:auto; min-inline-size:0; min-block-size:0; overscroll-behavior:contain; }
-[data-layout-preview].studio-editor-canvas { position:relative; overflow:hidden; block-size:100%; min-block-size:0; --cv-page-bg:var(--bg-color); }
+.control-center-motion-editor { block-size:var(--cc-developer-mode-shell-viewport-height); }
+.control-center-motion-preview-pane { grid-template-rows:auto minmax(0,1fr); min-block-size:0; }
+[data-motion-status]:empty { display:none; }
 [data-layout-devices] [aria-pressed=false] { opacity:var(--state-opacity-muted); }
