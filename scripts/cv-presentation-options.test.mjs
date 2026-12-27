@@ -49,7 +49,7 @@ test('Both age layouts omit all birth date precision in independently minimized 
  const dto=publicPersonalDetails({date_of_birth:'2000-06-15',personal_visibility:{date_of_birth:'public'}},publicPresentation,'2026-12-13');
  for(const preferences of [publicPresentation,presentation,normalizeCvPresentation({dobDisplay:'full-date'})]){
   const projection=projectBirthDetails(dto,preferences.dobDisplay,'2026-12-13'),items=personalDetailItems(dto,preferences,'2026-12-13');
-  assert.deepEqual(projection,{birth_age:26});assert.equal(items[0].label,'Age');assert.equal(items[0].value,'26');assert.equal(items[0].artworkStatus,'pending');
+  assert.deepEqual(projection,{birth_age:26});assert.equal(items[0].label,'Age');assert.equal(items[0].value,'26');assert.equal(items[0].artworkStatus,'available');
   const serialized=JSON.stringify({projection,items});assert.ok(!serialized.includes('2000'));assert.ok(!serialized.includes('2000-06'));assert.ok(!('date_of_birth' in projection));assert.ok(!('birth_month' in projection));assert.ok(!('birth_year' in projection));
  }
 });
@@ -77,7 +77,7 @@ test('Entry dates preserve Present/year strings and month precision omits the da
  assert.equal(normalizeDatePrecision('age'),'full-date');assert.equal(normalizeDobDisplay('unknown'),'full-date');
  assert.equal(entryOptions({dataset:{cvDatePrecision:'month-year'}}).date_precision,'month-year');
 });
-test('Personal details support minimized DTOs, with pending birthday artwork',()=>{
+test('Personal details support minimized DTOs, with registered birthday artwork',()=>{
  assert.equal(personalDetailItems({birth_age:26})[0].value,'26');
  assert.equal(personalDetailItems({birth_year:'2000'})[0].value,'2000');
  assert.equal(personalDetailItems({birth_month:'2000-06'})[0].value,'Jun 2000');
