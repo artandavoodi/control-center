@@ -82,14 +82,14 @@ test('Successful new SVG upload does not display an unrelated historical synchro
  await expect(page.locator('[data-library-status]')).toBeEmpty();
  expect(records).toHaveLength(1);expect(uploads).toHaveLength(1);
 });
-test('Library refresh appears only when a load needs recovery',async({page})=>{
- await fixture(page);await expect(page.getByRole('button',{name:'Refresh library',exact:true})).toBeHidden();
+test('Library reloads on tab entry without a separate refresh control',async({page})=>{
+ await fixture(page);await expect(page.getByRole('button',{name:'Refresh library',exact:true})).toHaveCount(0);
  await page.evaluate(()=>{window.svgSyncError='Artwork could not be synchronized.';});
  await page.getByRole('tab',{name:'Documents',exact:true}).click();
- await expect(page.getByRole('button',{name:'Refresh library',exact:true})).toBeVisible();
+ await expect(page.locator('[data-library-status]')).toContainText('Artwork could not be synchronized.');
  await page.evaluate(()=>{window.svgSyncError='';});
- await page.getByRole('button',{name:'Refresh library',exact:true}).click();
- await expect(page.locator('[data-library-status]')).toBeEmpty();await expect(page.getByRole('button',{name:'Refresh library',exact:true})).toBeHidden();
+ await page.getByRole('tab',{name:'Icons',exact:true}).click();
+ await expect(page.locator('[data-library-status]')).toBeEmpty();await expect(page.getByRole('button',{name:'Refresh library',exact:true})).toHaveCount(0);
 });
 test('Library Add file sends an authenticated private SVG upload and reuses it without another original',async({page})=>{
  const {records,uploads,uploadStarted}=await fixture(page);await page.locator('[data-library-file]').setInputFiles({name:'Original.svg',mimeType:'image/svg+xml',buffer:Buffer.from(svg)});await uploadStarted;await expect(page.locator('[data-library-upload]')).toHaveAttribute('aria-busy','true');await expect(page.locator('.system-save-confirmation')).toContainText('Adding Original.svg');await expect(page.locator('[data-library-list]')).toContainText('Original.svg');await expect(page.locator('.system-save-confirmation')).toHaveText('Original.svg is in your library.');
