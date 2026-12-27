@@ -11,14 +11,16 @@ test.beforeAll(async()=>{
   import {normalizeCvPresentation} from './assets/js/layers/control-center/operations/cv-presentation.js';
   import {normalizeCv} from './assets/js/layers/control-center/operations/cv-model.js';
   import {openStaffProfile} from './assets/js/layers/control-center/operations/staff-profile.js';
+  import {bindCvMotion} from './assets/js/layers/control-center/operations/cv-motion-runtime.js';
+  window.bindMotionRuntime=bindCvMotion;
   const e=value=>String(value??'').replaceAll('&','&amp;').replaceAll('"','&quot;').replaceAll('<','&lt;');
   const icon=()=>'<svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="1"/></svg>';
   const original=Element.prototype.animate;window.motionCalls=[];
   Element.prototype.animate=function(frames,timing){const animation=original.call(this,frames,timing);window.motionCalls.push({node:this,frames,timing,animation});return animation;};
-  window.mountMotion=(motion={},editor=false)=>{
+  window.mountMotion=(motion={},editor=false,presentation={},content={})=>{
    window.motionCalls=[];document.body.dataset.cvPublic='true';document.body.innerHTML='<div class="control-center-app"><main class="control-center-cv-public"><div id="fixture"></div></main></div>';
    const canvas=document.createElement('canvas');canvas.width=canvas.height=8;
-   const cv=normalizeCv({first_name:'Motion',last_name:'Profile',headline:'Designer',summary:'Profile summary',skills:[{title:'Design',organization:'80%'}],experience:[{title:'Designer',organization:'Company',description:'Experience'}],publicPresentation:{photoData:canvas.toDataURL('image/jpeg'),motion}});
+   const cv=normalizeCv({first_name:'Motion',last_name:'Profile',headline:'Designer',summary:'Profile summary',skills:[{title:'Design',organization:'80%'}],experience:[{title:'Designer',organization:'Company',description:'Experience'}],links:[{platform:'website',label:'Portfolio',url:'https://example.test/portfolio'},{platform:'website',label:'Work',url:'https://example.test/work'}],...content,publicPresentation:{photoData:canvas.toDataURL('image/jpeg'),...presentation,motion}});
    const host=document.getElementById('fixture');
    const render=(host,p)=>mountCvPublicProfile({host,cv:{...cv,publicPresentation:p},e,icon,documents:false,previewActions:[{label:'Test action',run:()=>{window.actionDone=true;}}]});
    if(editor){
@@ -28,7 +30,7 @@ test.beforeAll(async()=>{
     window.openMotion=bindCvLayoutEditor({...options,mode:'motion'});window.openLayout=bindCvLayoutEditor(options);window.openMotion();
    }else{window.profile=render(host,cv.publicPresentation);window.remountMotion=()=>{window.profile=render(host,cv.publicPresentation);};}
   };
-  window.calls=()=>window.motionCalls.map(({node,frames,timing})=>({tag:node.tagName,cls:node.getAttribute('class'),frames,timing,section:node.closest('[data-workspace-panel]')?.dataset.workspacePanel}));
+  window.calls=()=>window.motionCalls.map(({node,frames,timing})=>({tag:node.tagName,cls:node.getAttribute('class'),frames,timing,section:node.closest('[data-workspace-panel]')?.dataset.workspacePanel,panel:node.matches('[data-workspace-panel]'),link:node.matches('[data-public-links-footer] a, [data-workspace-panel] a')}));
   window.layoutMotion=(channel)=>{let value=normalizeCvPresentation({}, {channel});const host=document.createElement('div');document.body.replaceChildren(host);renderCvLayoutControls(host,{read:()=>value,update:next=>{value=normalizeCvPresentation(next,{channel});},channel:()=>channel,e,icon});};
   window.mountStaffMotion=()=>{
    document.body.innerHTML='<div class="control-center-app" id="staff-fixture"></div>';window.staffCurrent=true;window.staffMotionListeners=new Set();window.fontReleases=[];
@@ -44,6 +46,53 @@ test.beforeEach(async({page})=>{
 });
 const reveal={effect:'reveal',duration:160,direction:'up',fade:true,scale:95};
 const motionField=(page,target,field)=>page.locator('dialog[open] [data-layout-controls] [name="motion:'+target+':'+field+'"]');
+
+test('Whole-tab motion replays on switches and suppresses child animations; per-tab NONE restores them',async({page})=>{
+ await page.evaluate(reveal=>window.mountMotion({targets:{panel:{...reveal,duration:1200},entries:reveal,links:reveal,meters:reveal},sections:{experience:{panel:{...reveal,duration:450}}}}),reveal);
+ await expect.poll(()=>page.evaluate(()=>window.calls().length)).toBe(1);
+ await page.getByRole('tab',{name:'Skills',exact:true}).click();await expect.poll(()=>page.evaluate(()=>window.calls().filter(call=>call.section==='skills').length)).toBe(1);
+ expect(await page.evaluate(()=>window.calls().every(call=>call.panel))).toBe(true);
+ await page.evaluate(()=>{window.previousPanel=window.motionCalls.find(call=>call.node.dataset.workspacePanel==='skills').animation;window.previousPanel.pause();});
+ await page.getByRole('tab',{name:'Experience',exact:true}).click();await expect.poll(()=>page.evaluate(()=>window.previousPanel.playState)).toBe('idle');
+ await expect.poll(()=>page.evaluate(()=>window.calls().filter(call=>call.section==='experience').map(call=>call.timing.duration))).toEqual([450]);
+ await page.getByRole('tab',{name:'Skills',exact:true}).click();await expect.poll(()=>page.evaluate(()=>window.calls().filter(call=>call.section==='skills').length)).toBe(2);
+ await page.evaluate(()=>window.profile.motion.replay('skills'));expect(await page.evaluate(()=>window.calls().filter(call=>call.section==='skills').length)).toBe(3);
+ await page.evaluate(reveal=>{window.motionCalls=[];window.profile.motion.update({targets:{panel:reveal,entries:reveal,meters:reveal},sections:{skills:{panel:{effect:'none'}}}});},reveal);
+ const calls=await page.evaluate(()=>window.calls());expect(calls).toHaveLength(3);expect(calls.every(call=>call.section==='skills'&&!call.panel)).toBe(true);await expect(page.getByRole('meter')).toHaveAttribute('aria-valuenow','80');
+});
+test('Links tab has independent per-tab link motion, not duplicated entry motion',async({page})=>{
+ await page.evaluate(reveal=>window.mountMotion({targets:{entries:reveal,links:{...reveal,duration:320}},sections:{links:{links:{...reveal,duration:240,direction:'right'}}}}),reveal);
+ await page.getByRole('tab',{name:'Links',exact:true}).click();await expect.poll(()=>page.evaluate(()=>window.calls().filter(call=>call.section==='links').length)).toBe(2);
+ const links=await page.evaluate(()=>window.calls().filter(call=>call.section==='links'));expect(links.every(call=>call.link&&call.timing.duration===240)).toBe(true);
+ await page.getByRole('tab',{name:'Skills',exact:true}).click();await page.getByRole('tab',{name:'Links',exact:true}).click();await expect.poll(()=>page.evaluate(()=>window.calls().filter(call=>call.section==='links').length)).toBe(4);
+ await page.evaluate(()=>window.profile.motion.replay('links'));expect(await page.evaluate(()=>window.calls().filter(call=>call.section==='links').length)).toBe(6);
+});
+test('Certification external link uses its tab override, replays, and stays visible with reduced motion',async({page})=>{
+ await page.evaluate(reveal=>window.mountMotion({targets:{links:reveal},sections:{certifications:{links:{...reveal,duration:340,direction:'right'}}}},false,{},
+  {certifications:[{title:'Certified designer',organization:'Institute',url:'https://example.test/certificate'}]}),reveal);
+ await page.getByRole('tab',{name:'Certifications',exact:true}).click();const link=page.locator('[data-workspace-panel=certifications] a[href="https://example.test/certificate"]');
+ await expect(link).toBeVisible();await expect.poll(()=>page.evaluate(()=>window.calls().filter(call=>call.link&&call.section==='certifications').length)).toBe(1);
+ const calls=await page.evaluate(()=>window.calls().filter(call=>call.section==='certifications'));expect(calls).toHaveLength(1);expect(calls[0].timing.duration).toBe(340);expect(parseFloat(calls[0].frames[0].translate)).toBeLessThan(0);
+ await page.getByRole('tab',{name:'Skills',exact:true}).click();await page.getByRole('tab',{name:'Certifications',exact:true}).click();await expect.poll(()=>page.evaluate(()=>window.calls().filter(call=>call.link&&call.section==='certifications').length)).toBe(2);
+ await page.emulateMedia({reducedMotion:'reduce'});await expect.poll(()=>page.evaluate(()=>document.getAnimations().length)).toBe(0);
+ await page.evaluate(()=>window.profile.motion.replay('certifications'));expect(await page.evaluate(()=>window.calls().filter(call=>call.link&&call.section==='certifications').length)).toBe(2);
+ await page.getByRole('tab',{name:'Skills',exact:true}).click();await page.getByRole('tab',{name:'Certifications',exact:true}).click();await expect(link).toBeVisible();expect(await link.evaluate(node=>getComputedStyle(node).opacity)).toBe('1');expect(await page.evaluate(()=>window.calls().filter(call=>call.link&&call.section==='certifications').length)).toBe(2);
+});
+test('Persistent footer links replay with active-tab overrides independently of whole-panel motion',async({page})=>{
+ await page.evaluate(reveal=>window.mountMotion({targets:{panel:reveal,links:{...reveal,duration:1200}},sections:{skills:{links:{...reveal,duration:90}},experience:{links:{...reveal,duration:450}}}},false,{publicLinksPlacement:'footer',publicLinksSections:['personal','skills','experience']}),reveal);
+ await expect.poll(()=>page.evaluate(()=>window.calls().filter(call=>call.link).length)).toBe(2);
+ await page.evaluate(()=>{window.oldLinks=window.motionCalls.filter(call=>call.node.closest('[data-public-links-footer]')).map(call=>call.animation);window.oldLinks.forEach(animation=>animation.pause());});
+ await page.getByRole('tab',{name:'Skills',exact:true}).click();await expect.poll(()=>page.evaluate(()=>window.calls().filter(call=>call.link).length)).toBe(4);expect(await page.evaluate(()=>window.oldLinks.every(animation=>animation.playState==='idle'))).toBe(true);
+ expect(await page.evaluate(()=>window.calls().filter(call=>call.link).slice(-2).map(call=>call.timing.duration))).toEqual([90,90]);
+ await page.getByRole('tab',{name:'Experience',exact:true}).click();await expect.poll(()=>page.evaluate(()=>window.calls().filter(call=>call.link).length)).toBe(6);expect(await page.evaluate(()=>window.calls().filter(call=>call.link).slice(-2).map(call=>call.timing.duration))).toEqual([450,450]);
+ await page.evaluate(()=>window.profile.motion.replay('experience'));expect(await page.evaluate(()=>window.calls().filter(call=>call.link).length)).toBe(8);
+});
+test('New targets are inert for reduced motion and PDF, and detach/destroy abort running playback',async({page})=>{
+ await page.emulateMedia({reducedMotion:'reduce'});await page.evaluate(reveal=>window.mountMotion({targets:{panel:reveal,links:reveal}}),reveal);await page.getByRole('tab',{name:'Links',exact:true}).click();expect(await page.evaluate(()=>window.calls())).toEqual([]);
+ await page.emulateMedia({reducedMotion:'no-preference'});await expect.poll(()=>page.evaluate(()=>window.calls().length)).toBe(1);
+ await page.evaluate(()=>{window.running=window.motionCalls.at(-1).animation;window.running.pause();document.querySelector('[data-workspace-panel=links]').remove();});await expect.poll(()=>page.evaluate(()=>window.running.playState)).toBe('idle');
+ await page.evaluate(reveal=>{const root=window.profile.root;window.profile.motion.destroy();window.motionCalls=[];window.pdfMotion=window.bindMotionRuntime({root,value:{targets:{panel:reveal,links:reveal}},channel:'pdf'});window.pdfMotion.replay();window.pdfMotion.destroy();window.pdfMotion.replay('skills');},reveal);expect(await page.evaluate(()=>window.calls())).toEqual([]);
+});
 
 test('Default NONE never hides content or creates animations',async({page})=>{
  await page.evaluate(()=>window.mountMotion());await expect(page.getByRole('heading',{name:'Motion Profile'})).toBeVisible();await page.getByRole('tab',{name:'Skills',exact:true}).click();await expect(page.getByRole('meter')).toHaveAttribute('aria-valuenow','80');expect(await page.evaluate(()=>window.calls())).toEqual([]);
@@ -92,6 +141,19 @@ test('Motion dialog edits stay focused, inherit section overrides, and use the e
  const scale=motionField(page,'name','scale');await scale.focus();await scale.evaluate(input=>{input.value='96';input.dispatchEvent(new Event('input',{bubbles:true}));});await expect(scale).toBeFocused();expect(await page.evaluate(()=>window.readMotion().targets.name.scale)).toBe(96);
  await page.getByRole('combobox',{name:'Motion section',exact:true}).selectOption('skills');const inherit=page.locator('[data-motion-inherit=meters]');await inherit.uncheck();await motionField(page,'meters','effect').selectOption('reveal');expect(await page.evaluate(()=>window.readMotion().sections.skills.meters.effect)).toBe('reveal');await inherit.check();expect(await page.evaluate(()=>window.readMotion().sections.skills)).toBeUndefined();
  const preview=page.locator('dialog[open]').frameLocator('iframe[title="Public profile preview"]');await expect(preview.getByRole('heading',{name:'Motion Profile'})).toBeVisible();await preview.getByRole('tab',{name:'Skills',exact:true}).click();await expect(preview.getByRole('meter')).toHaveAttribute('aria-valuenow','80');
+});
+test('Standalone Motion exposes independent whole-panel and link settings globally and per tab',async({page})=>{
+ await page.evaluate(()=>window.mountMotion({},true));const dialog=page.getByRole('dialog',{name:'Edit profile motion',exact:true});
+ await expect(dialog.locator('legend',{hasText:'Tab content (whole panel)'})).toHaveCount(1);await expect(dialog.locator('legend',{hasText:'Links'})).toHaveCount(1);
+ await motionField(page,'panel','effect').selectOption('reveal');await motionField(page,'panel','duration').fill('280');await motionField(page,'panel','duration').press('Tab');
+ await motionField(page,'links','effect').selectOption('reveal');await motionField(page,'links','direction').selectOption('left');
+ expect(await page.evaluate(()=>window.readMotion().targets.panel.duration)).toBe(280);expect(await page.evaluate(()=>window.readMotion().targets.links.direction)).toBe('left');
+ await page.getByRole('combobox',{name:'Motion section',exact:true}).selectOption('skills');
+ await expect(motionField(page,'panel','effect')).toBeDisabled();await expect(motionField(page,'links','effect')).toBeDisabled();
+ await dialog.locator('[data-motion-inherit=panel]').uncheck();await motionField(page,'panel','effect').selectOption('none');
+ await dialog.locator('[data-motion-inherit=links]').uncheck();await motionField(page,'links','direction').selectOption('right');
+ expect(await page.evaluate(()=>window.readMotion().sections.skills.panel.effect)).toBe('none');expect(await page.evaluate(()=>window.readMotion().sections.skills.links.direction)).toBe('right');expect(await page.evaluate(()=>window.readMotion().targets.links.direction)).toBe('left');
+ await dialog.locator('[data-motion-inherit=panel]').check();await dialog.locator('[data-motion-inherit=links]').check();expect(await page.evaluate(()=>window.readMotion().sections.skills)).toBeUndefined();
 });
 test('Motion preview stays inside its pane while controls scroll independently',async({page})=>{
  await page.evaluate(()=>window.mountMotion({},true));await expect(page.locator('dialog[open] [data-layout-preview]')).toHaveAttribute('data-render-state','ready');

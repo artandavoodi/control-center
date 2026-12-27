@@ -28,13 +28,38 @@ export function bindCvMotion({root,value,channel='public',morePanel=null}){
   if(meter){const path=node.querySelector('path:last-child:not(.ui-percentage-ring__track)');if(path&&typeof path.getTotalLength==='function'){const length=path.getTotalLength();if(length>0){const hidden={strokeDasharray:length+' '+length,strokeDashoffset:length},shown={strokeDasharray:length+' '+length,strokeDashoffset:0};animate(path,exit?[shown,hidden]:[hidden,shown]);}}}
   return results;
  }
- function rule(target,node){const section=node.closest('[data-workspace-panel]')?.dataset.workspacePanel;return preferences.sections[section]?.[target]||preferences.targets[target];}
+ const activePanel=()=>root.querySelector('[data-workspace-panel]:not([hidden])');
+ const nodes=target=>target.id==='more'?(morePanel?[morePanel]:[]):[...root.querySelectorAll(target.selector)];
+ const sectionOf=node=>node.closest('[data-workspace-panel]')?.dataset.workspacePanel||(node.closest('[data-public-links-footer]')?activePanel()?.dataset.workspacePanel:undefined);
+ function rule(target,node){return preferences.sections[sectionOf(node)]?.[target]||preferences.targets[target];}
+ function play(target,node){
+  if(!visible(node)||seen.has(node))return;
+  const panel=node.closest('[data-workspace-panel]');
+  // Whole-tab motion is exclusive inside its panel, but never suppresses footer links.
+  if(target.id!=='panel'&&panel&&rule('panel',panel).effect!=='none')return;
+  if(target.id==='entries'&&node.matches(config.targets.find(item=>item.id==='links').selector))return;
+  seen.add(node);run(node,rule(target.id,node),{meter:target.id==='meters'});
+ }
+ function invalidate(container){
+  cancel(container);
+  for(const target of config.targets)for(const node of nodes(target))if(node===container||container.contains(node))seen.delete(node);
+ }
  function refresh(){
   if(disposed||immediate()){cancel();return;}
-  for(const target of config.targets){const nodes=target.id==='more'?(morePanel?[morePanel]:[]):[...root.querySelectorAll(target.selector)];for(const node of nodes){if(!visible(node)||seen.has(node))continue;seen.add(node);run(node,rule(target.id,node),{meter:target.id==='meters'});}}
+  for(const [animation,node]of animations)if(!visible(node)){animation.cancel();animations.delete(animation);}
+  for(const target of config.targets)for(const node of nodes(target))play(target,node);
  }
  function schedule(){if(disposed||frame)return;frame=window.requestAnimationFrame(()=>{frame=0;refresh();});}
- const observer=new window.MutationObserver(records=>{if(morePanel&&!morePanel.open)seen.delete(morePanel);for(const record of records)if(record.attributeName==='hidden'){for(const target of config.targets.filter(target=>target.selector))for(const node of record.target.querySelectorAll(target.selector))seen.delete(node);if(record.target.hidden)cancel(record.target);}if(records.some(record=>record.type==='attributes'||[...record.addedNodes].some(node=>node.nodeType===1)))schedule();});
+ const observer=new window.MutationObserver(records=>{
+  if(morePanel&&!morePanel.open)seen.delete(morePanel);
+  let switched=false;
+  for(const record of records){
+   if(record.attributeName==='hidden'){invalidate(record.target);if(record.target.matches('[data-workspace-panel]'))switched=true;}
+   for(const node of record.removedNodes||[])if(node.nodeType===1)cancel(node);
+  }
+  if(switched){const footer=root.querySelector('[data-public-links-footer]');if(footer)invalidate(footer);}
+  if(records.some(record=>record.type==='attributes'||[...record.addedNodes].some(node=>node.nodeType===1)))schedule();
+ });
  function observe(){observer.observe(root,{childList:true,subtree:true,attributes:true,attributeFilter:['hidden']});if(morePanel)observer.observe(morePanel,{attributes:true,attributeFilter:['open']});}
  function motionPreference(){if(immediate()){cancel();closeNow?.();}else{seen=new WeakSet();schedule();}}
  const beforePrint=()=>{cancel();closeNow?.();};reduced.addEventListener('change',motionPreference);print.addEventListener('change',motionPreference);window.addEventListener('beforeprint',beforePrint);
@@ -51,7 +76,11 @@ export function bindCvMotion({root,value,channel='public',morePanel=null}){
  morePanel?.addEventListener('toggle',moreToggle);
  const api={
   refresh,
-  replay(section=null){cancel();seen=new WeakSet();if(section){const panel=[...root.querySelectorAll('[data-workspace-panel]')].find(node=>node.dataset.workspacePanel===section);if(panel)for(const id of config.sectionTargets){const target=config.targets.find(target=>target.id===id);for(const node of root.querySelectorAll(target.selector))if(panel.contains(node)&&visible(node)){seen.add(node);run(node,rule(id,node),{meter:id==='meters'});}}}else refresh();},
+  replay(section=null){
+   if(disposed)return;
+   if(!section){cancel();seen=new WeakSet();refresh();return;}
+   for(const id of config.sectionTargets){const target=config.targets.find(target=>target.id===id);for(const node of nodes(target))if(sectionOf(node)===section){cancel(node);seen.delete(node);play(target,node);}}
+  },
   update(value){preferences=normalizeCvMotion(value,{channel});api.replay();},
   enterMore,closeMore,
   destroy(){if(disposed)return;disposed=true;observer.disconnect();window.cancelAnimationFrame(frame);cancel();closeNow?.();reduced.removeEventListener('change',motionPreference);print.removeEventListener('change',motionPreference);window.removeEventListener('beforeprint',beforePrint);morePanel?.removeEventListener('toggle',moreToggle);if(mounted.get(root)===api)mounted.delete(root);}

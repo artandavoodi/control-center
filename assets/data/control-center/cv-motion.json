@@ -22,8 +22,11 @@
   {"id":"title","label":"Professional title","selector":".control-center-cv-public-name > p"},
   {"id":"navigation","label":"Navigation","selector":"[data-public-sections] > [role=tablist]"},
   {"id":"more","label":"More panel"},
-  {"id":"entries","label":"Section content","selector":"[data-workspace-panel] > *"},
+  {"id":"panel","label":"Tab content (whole panel)","selector":"[data-workspace-panel]"},
+  {"id":"entries","label":"Individual entries","selector":"[data-workspace-panel] > *"},
+  {"id":"links","label":"Links","selector":"[data-public-links-footer] a, [data-workspace-panel] a"},
   {"id":"meters","label":"Meters","selector":"[data-workspace-panel] [role=meter]"}
  ],
- "sectionTargets":["entries","meters"]
+ "sectionTargets":["panel","entries","links","meters"],
+ "panelNotice":"Whole-panel motion replaces entry, link and meter motion inside that tab; footer links keep their own motion."
 }

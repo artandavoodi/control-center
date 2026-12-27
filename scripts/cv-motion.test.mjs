@@ -28,3 +28,11 @@ test('presentation persists canonical motion only in the public channel',()=>{
  const input={motion:{targets:{name:{effect:'reveal',duration:90},more:{exit:true,exitEffect:'reveal',exitDuration:700,exitDirection:'right',exitFade:true,exitScale:105}}}};
  const value=normalizeCvPresentation(input,{channel:'public'});assert.equal(value.motion.targets.name.duration,90);assert.equal(value.motion.targets.more.duration,null);assert.equal(value.motion.targets.more.exitDuration,700);assert.equal(value.motion.targets.more.exitDirection,'right');assert.deepEqual(normalizeCvPresentation(value,{channel:'public'}),value);assert.equal(Object.hasOwn(normalizeCvPresentation(value),'motion'),false);
 });
+test('whole panels and links normalize independently globally and per section',()=>{
+ const value={targets:{panel:{effect:'reveal',duration:180,fade:true},links:{effect:'reveal',duration:320,direction:'left'}},sections:{skills:{panel:{effect:'none'},links:{effect:'reveal',duration:90,direction:'right'}},links:{panel:{effect:'reveal',duration:450},links:{effect:'none'}}}};
+ const normalized=normalizeCvMotion(value);
+ assert.equal(normalized.targets.panel.duration,180);assert.equal(normalized.targets.links.duration,320);
+ assert.equal(cvMotionRule(value,'panel','skills').effect,'none');assert.equal(cvMotionRule(value,'links','skills').duration,90);assert.equal(cvMotionRule(value,'links','experience').duration,320);assert.equal(cvMotionRule(value,'panel','links').duration,450);
+ assert.deepEqual(normalizeCvMotion(normalized),normalized);assert.equal(normalizeCvMotion(value,{channel:'pdf'}).targets.panel.effect,'none');assert.equal(normalizeCvMotion(value,{channel:'pdf'}).targets.links.effect,'none');
+ assert.equal(normalizeCvPresentation({motion:value}).motion,undefined);
+});
