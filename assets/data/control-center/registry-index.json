@@ -114238,8 +114238,8 @@
         "age"
       ],
       "category": "core/identity",
-      "hasArtwork": false,
-      "sha256": "73900367b883731f2f55798b8915fc702e7a989d012e4ea5a520e5f821aaf491",
+      "hasArtwork": true,
+      "sha256": "0f536c0bc9efbee66b9fe2f5edb4018842f98831b1084557be55bb7be73f6232",
       "brands": [
         "control-center"
       ],
@@ -114247,7 +114247,9 @@
         {
           "brand": "control-center",
           "evidence": [
-            "assets/data/control-center/profile-personal.json"
+            "assets/data/control-center/profile-personal.json",
+            "assets/js/layers/control-center/operations/dist.js",
+            "assets/js/layers/control-center/operations/public-cv.dist.js"
           ]
         }
       ]
@@ -114302,7 +114304,9 @@
         {
           "brand": "control-center",
           "evidence": [
-            "assets/data/control-center/profile-personal.json"
+            "assets/data/control-center/profile-personal.json",
+            "assets/js/layers/control-center/operations/dist.js",
+            "assets/js/layers/control-center/operations/public-cv.dist.js"
           ]
         }
       ]
@@ -118513,10 +118517,17 @@
       "hasArtwork": true,
       "sha256": "c8faa597f648e8fc35359d856a7c01828ed47fc95992fd38ea7dfc09ca958c13",
       "brands": [
+        "control-center",
         "studio",
         "artanrecords"
       ],
       "usage": [
+        {
+          "brand": "control-center",
+          "evidence": [
+            "assets/data/control-center/profile-personal.json"
+          ]
+        },
         {
           "brand": "studio",
           "evidence": [
@@ -126861,7 +126872,6 @@
         {
           "brand": "control-center",
           "evidence": [
-            "assets/data/control-center/profile-personal.json",
             "assets/js/layers/control-center/operations/dist.js",
             "assets/js/layers/control-center/operations/public-cv.dist.js"
           ]
