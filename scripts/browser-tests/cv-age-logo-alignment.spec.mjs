@@ -45,7 +45,7 @@ async function ageOneLine(page,expected='34'){
  expect(new Set(geometry.lines.map(line=>Math.round(line.top)))).toHaveProperty('size',1);expect(geometry.width+1).toBeGreaterThanOrEqual(geometry.textWidth);
  await expect(value).toHaveCSS('white-space','nowrap');await expect(age).toHaveAttribute('data-personal-field','date_of_birth');await expect(age).toHaveCSS('flex-shrink','0');
  const artwork=age.locator(':scope > .control-center-operation-icon');await expect(artwork).toHaveAttribute('data-ui-icon-mask','');await expect(artwork).toHaveCSS('flex-shrink','0');
- await expect(artwork).toHaveAttribute('style',/layers\/website\/model\/overview\/birth-date\.svg/);await expect(age.locator(':scope > svg')).toHaveCount(0);
+ await expect(artwork).toHaveAttribute('style',/core\/identity\/profile\/age\.svg/);await expect(age.locator(':scope > svg')).toHaveCount(0);
  const box=await artwork.boundingBox();expect(box).not.toBeNull();expect(box.width).toBeGreaterThan(0);expect(box.height).toBeGreaterThan(0);
 }
 
