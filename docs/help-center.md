@@ -1,6 +1,6 @@
 # Control Center Help
 
-Version 0.1.0 · Build 66c517b571b1600a
+Version 0.1.0 · Build 6e95c338fcc1e264
 
 Generated from `assets/data/control-center/help.json`. Do not edit this document directly.
 
@@ -90,15 +90,29 @@ A saved draft or completed review is not delivery to music services. Distributio
 
 ## Account & safety
 
+### Motion
+
+Preview optional motion for your public profile.
+
+Open Professional profile → Motion, beside Graphics. Motion starts at None and applies only to the public profile, never its PDF. Edit layout also offers Motion controls for the public format.
+
+Choose Reveal for the portrait, name, professional title, navigation, More panel, section content or meters. Each target has its own duration, direction, fade and starting scale. Leave duration empty to use shared timing. More panel exit has separate controls and is off by default.
+
+Use Motion section to override section content and meters for one section. Use global motion restores inheritance. Replay preview runs the visible selection again. The preview uses the public profile renderer and offers device sizes.
+
+Reduced-motion preferences and printing show content without these animations. Edits save privately; publish or update the public profile to share them.
+
 ### Write and reuse internal documents
 
 Create a motivation letter, proposal or other private document.
 
-My account → Library separates uploaded Documents from editable Internal documents, alongside Photos, Icons and Logos. Add file stores an existing file; Add document opens an editable source with its own type, content, header, footer, signature and layout settings.
+My account → Library separates uploaded Documents from editable Internal documents, alongside Photos and Icons, which includes logos. Add file stores an existing file; Add document opens an editable source with its own type, content, header, footer, signature and layout settings.
 
 Save keeps the editor open and retains a private PDF version with the internal document. These exports do not appear as duplicate uploaded Documents. Existing versions and links remain available. Link a saved PDF using Link document in a profile section; allow public access only when intended.
 
-Layout shows a live PDF preview beside its controls on wide screens, with independently scrolling panes. Smaller screens use stacked panes. Changes are not saved merely by previewing them.
+Layout shows a live PDF preview beside its controls on wide screens, with independently scrolling panes. Smaller screens use stacked panes. Changes are not saved merely by previewing them. Adjust body, title and subject typography separately, change logo size, and customize the date font, size, opacity and alignment.
+
+Use More beside Type, Subject or Recipient to turn Show label on or off. Enabled labels appear before their values with a colon. Enter contact email and phone details for this document, then choose Hidden, Header, Footer or Header and footer in Layout. Contact font, size, opacity and alignment are adjustable; these details do not change My account or sign-in.
 
 A contract draft in this editor is an ordinary document, not an issued agreement or recorded contract signature. Use Agreements for the governed contract review and signing workflow.
 
@@ -114,7 +128,7 @@ Choosing a signature here does not sign a contract or document. Internal documen
 
 Career information, internal sharing and optional public publishing.
 
-Open My account, then Professional profile. Names, phone, location, email and photo come from My account. Career information is edited in Professional profile; account identity and staff permissions remain separate.
+Open My account, then Professional profile. Names, phone, location, email and photo come from My account. Career information is edited in Professional profile; account identity and staff permissions remain separate. Use More beside contact email or phone to apply a different display contact; My account and sign-in stay unchanged.
 
 Additional personal information in My account includes date of birth, nationality and place of birth. Each starts as Only me. Recruiters applies only to authorized internal reviews of an internally shared profile. Choose Public profile and publish to include a field publicly. Switching it back to Only me stops new public reads; it cannot remove downloaded copies.
 
@@ -144,7 +158,7 @@ Certificates have Issued and Expires dates. Skills learned accepts removable tag
 
 Keep original artwork privately and reuse it across your profile.
 
-Library separates Documents, Photos, Icons and Logos. Logo uploads retain their original file privately. Choose Add from library in Logo to reuse artwork without uploading it again. Available registered artwork comes from the shared icon system; empty artwork slots are not offered.
+Library contains Documents, Photos, Icons and Internal documents. Icons includes existing logos and preserves their original files and roles. Choose Add from library in Logo to reuse artwork without uploading it again. Available registered artwork comes from the shared icon system; empty artwork slots are not offered. Change a document's type from its More menu.
 
 Transparent SVG and PNG artwork can be assigned to icon, symbol, wordmark or favicon roles. Downloaded PDFs preserve supported SVG paths as vectors; PNG remains a raster image. An older PNG preview cannot recreate its original SVG. Icons start at 24 pixels and can scale to 72 pixels independently of other logo roles.
 
