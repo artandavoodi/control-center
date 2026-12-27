@@ -7,7 +7,7 @@ let source;
 test.beforeAll(async()=>{
  const result=await build({stdin:{resolveDir:fileURLToPath(new URL('../../',import.meta.url)),contents:`
   import {mountCvPublicProfile} from './assets/js/layers/control-center/operations/cv-public-profile.js';
-  import {bindCvMotionTab,renderCvLayoutControls} from './assets/js/layers/control-center/operations/cv-layout.js';
+  import {bindCvLayoutEditor,renderCvLayoutControls} from './assets/js/layers/control-center/operations/cv-layout.js';
   import {normalizeCvPresentation} from './assets/js/layers/control-center/operations/cv-presentation.js';
   import {normalizeCv} from './assets/js/layers/control-center/operations/cv-model.js';
   import {openStaffProfile} from './assets/js/layers/control-center/operations/staff-profile.js';
@@ -22,8 +22,10 @@ test.beforeAll(async()=>{
    const host=document.getElementById('fixture');
    const render=(host,p)=>mountCvPublicProfile({host,cv:{...cv,publicPresentation:p},e,icon,documents:false,previewActions:[{label:'Test action',run:()=>{window.actionDone=true;}}]});
    if(editor){
-    let value=cv.publicPresentation;const output=async()=>value;output.preferences=()=>value;output.update=next=>{value=normalizeCvPresentation(next,{channel:'public'});void window.refreshMotion();};window.readMotion=()=>value.motion;
-    window.refreshMotion=bindCvMotionTab({host,output,renderPublic:render,e,icon});
+    host.innerHTML='<form><input name="draft" value="Unsaved profile draft"><button data-cv-save data-save-state="unsaved">Save</button></form><p data-cv-status></p>';
+    let value=cv.publicPresentation,channel='pdf';const pdf={fontSize:17};const output=async({channel:target})=>target==='public'?value:pdf;output.preferences=target=>target==='public'?value:pdf;output.channel=()=>channel;output.selectChannel=next=>{channel=next;};output.update=(next,target)=>{if(target!=='public')throw Error('Motion changed PDF');value=normalizeCvPresentation(next,{channel:'public'});};window.readMotion=()=>value.motion;window.readOutput=()=>({channel,pdf,draft:host.querySelector('[name=draft]').value});window.saved=0;window.published=0;
+    const options={host,output,renderPublic:render,e,icon,onSave:async()=>{window.saved++;return true;},onPublish:async()=>{window.published++;return true;},isPublished:()=>Boolean(window.published)};
+    window.openMotion=bindCvLayoutEditor({...options,mode:'motion'});window.openLayout=bindCvLayoutEditor(options);window.openMotion();
    }else{window.profile=render(host,cv.publicPresentation);window.remountMotion=()=>{window.profile=render(host,cv.publicPresentation);};}
   };
   window.calls=()=>window.motionCalls.map(({node,frames,timing})=>({tag:node.tagName,cls:node.getAttribute('class'),frames,timing,section:node.closest('[data-workspace-panel]')?.dataset.workspacePanel}));
@@ -41,7 +43,7 @@ test.beforeEach(async({page})=>{
  await page.addStyleTag({url:'/registry/tokens/manifests/tokens.css'});await page.addStyleTag({url:'/assets/css/layers/control-center/operations.css'});await page.addScriptTag({content:source});
 });
 const reveal={effect:'reveal',duration:160,direction:'up',fade:true,scale:95};
-const motionField=(page,target,field)=>page.locator('[data-motion-controls] [name="motion:'+target+':'+field+'"]');
+const motionField=(page,target,field)=>page.locator('dialog[open] [data-layout-controls] [name="motion:'+target+':'+field+'"]');
 
 test('Default NONE never hides content or creates animations',async({page})=>{
  await page.evaluate(()=>window.mountMotion());await expect(page.getByRole('heading',{name:'Motion Profile'})).toBeVisible();await page.getByRole('tab',{name:'Skills',exact:true}).click();await expect(page.getByRole('meter')).toHaveAttribute('aria-valuenow','80');expect(await page.evaluate(()=>window.calls())).toEqual([]);
@@ -84,24 +86,34 @@ test('Remount keeps one More dialog and print channels never animate',async({pag
  await page.emulateMedia({media:'print'});await page.evaluate(()=>{window.motionCalls=[];window.profile.motion.replay();});expect(await page.evaluate(()=>window.calls())).toEqual([]);
  await page.emulateMedia({media:'screen'});await page.getByRole('button',{name:'More',exact:true}).click();await page.getByRole('button',{name:'Close profile',exact:true}).click();await expect(page.locator('dialog')).not.toBeVisible();
 });
-test('Motion tab edits stay focused, inherit section overrides, and use the exact public preview',async({page})=>{
- await page.evaluate(()=>window.mountMotion({},true));await expect(page.locator('[data-motion-preview]')).toHaveAttribute('data-render-state','ready');
+test('Motion dialog edits stay focused, inherit section overrides, and use the exact public preview',async({page})=>{
+ await page.evaluate(()=>window.mountMotion({},true));await expect(page.locator('dialog[open] [data-layout-preview]')).toHaveAttribute('data-render-state','ready');
  await motionField(page,'name','effect').selectOption('reveal');await motionField(page,'name','duration').fill('240');await motionField(page,'name','duration').press('Tab');expect(await page.evaluate(()=>window.readMotion().targets.name.duration)).toBe(240);
  const scale=motionField(page,'name','scale');await scale.focus();await scale.evaluate(input=>{input.value='96';input.dispatchEvent(new Event('input',{bubbles:true}));});await expect(scale).toBeFocused();expect(await page.evaluate(()=>window.readMotion().targets.name.scale)).toBe(96);
  await page.getByRole('combobox',{name:'Motion section',exact:true}).selectOption('skills');const inherit=page.locator('[data-motion-inherit=meters]');await inherit.uncheck();await motionField(page,'meters','effect').selectOption('reveal');expect(await page.evaluate(()=>window.readMotion().sections.skills.meters.effect)).toBe('reveal');await inherit.check();expect(await page.evaluate(()=>window.readMotion().sections.skills)).toBeUndefined();
- const preview=page.frameLocator('iframe[title="Public profile preview"]');await expect(preview.getByRole('heading',{name:'Motion Profile'})).toBeVisible();await preview.getByRole('tab',{name:'Skills',exact:true}).click();await expect(preview.getByRole('meter')).toHaveAttribute('aria-valuenow','80');
+ const preview=page.locator('dialog[open]').frameLocator('iframe[title="Public profile preview"]');await expect(preview.getByRole('heading',{name:'Motion Profile'})).toBeVisible();await preview.getByRole('tab',{name:'Skills',exact:true}).click();await expect(preview.getByRole('meter')).toHaveAttribute('aria-valuenow','80');
 });
 test('Motion preview stays inside its pane while controls scroll independently',async({page})=>{
- await page.evaluate(()=>window.mountMotion({},true));await expect(page.locator('[data-motion-preview]')).toHaveAttribute('data-render-state','ready');
- const canvas=page.locator('[data-motion-preview]'),frame=canvas.locator('iframe'),controls=page.locator('[data-motion-controls]');
+ await page.evaluate(()=>window.mountMotion({},true));await expect(page.locator('dialog[open] [data-layout-preview]')).toHaveAttribute('data-render-state','ready');
+ const canvas=page.locator('dialog[open] [data-layout-preview]'),frame=canvas.locator('iframe'),controls=page.locator('dialog[open] [data-layout-controls]');
  const bounds=()=>canvas.evaluate(node=>{const box=node.getBoundingClientRect(),frame=node.querySelector('iframe').getBoundingClientRect();return {width:box.width,height:box.height,delta:Math.max(Math.abs(frame.left-box.left),Math.abs(frame.top-box.top)),overflow:frame.right-box.right};});
  const initial=await bounds();expect(initial.width).toBeGreaterThan(0);expect(initial.height).toBeGreaterThan(0);expect(initial.delta).toBeLessThan(1);expect(initial.overflow).toBeLessThanOrEqual(1);
  const before=await frame.boundingBox();await controls.evaluate(node=>{node.scrollTop=node.scrollHeight;});await expect.poll(()=>controls.evaluate(node=>node.scrollTop)).toBeGreaterThan(0);const after=await frame.boundingBox();expect(Math.abs(after.y-before.y)).toBeLessThan(1);
  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
 });
-test('Layout exposes Motion only for public, not PDF',async({page})=>{
- await page.evaluate(()=>window.layoutMotion('public'));await expect(page.locator('[data-cv-motion-controls]')).toBeVisible();await expect(page.locator('[name="motion:name:effect"]')).toHaveValue('none');
- await page.evaluate(()=>window.layoutMotion('pdf'));await expect(page.locator('[data-cv-motion-controls]')).toBeHidden();
+test('Layout never duplicates the standalone Motion controls',async({page})=>{
+ await page.evaluate(()=>window.layoutMotion('public'));await expect(page.locator('[data-cv-motion-controls]')).toHaveCount(0);
+ await page.evaluate(()=>window.layoutMotion('pdf'));await expect(page.locator('[data-cv-motion-controls]')).toHaveCount(0);
+});
+test('Motion shares the layout frame and actions while preserving draft and PDF channel',async({page})=>{
+ await page.evaluate(()=>window.mountMotion({},true));const motion=page.getByRole('dialog',{name:'Edit profile motion',exact:true});await expect(motion.locator('[data-layout-preview]')).toHaveAttribute('data-render-state','ready');
+ await expect(motion.getByRole('tab',{name:'PDF',exact:true})).toHaveCount(0);
+ const geometry=dialog=>dialog.evaluate(node=>{const box=node.getBoundingClientRect(),grid=node.querySelector('.control-center-cv-layout-editor'),controls=node.querySelector('[data-layout-controls]'),preview=node.querySelector('[data-layout-preview]');return {x:box.x,y:box.y,width:box.width,height:box.height,grid:getComputedStyle(grid).gridTemplateColumns,controls:controls.getBoundingClientRect().x,preview:preview.getBoundingClientRect().x,header:node.querySelector('header').outerHTML.replace(/Edit profile motion|Close motion editor|Close layout editor/g,'TITLE').replace(/<div data-layout-channels>[\s\S]*?<\/div><div class="control-center-contract-actions">/,'<div class="control-center-contract-actions">')};});
+ const before=await geometry(motion);await motion.getByRole('button',{name:'Save',exact:true}).click();await expect(motion).toBeVisible();expect(await page.evaluate(()=>window.saved)).toBe(1);
+ await motion.getByRole('button',{name:'Publish',exact:true}).click();await expect(motion.getByRole('button',{name:'Save and update public profile',exact:true})).toBeVisible();await motion.getByRole('button',{name:'Save and update public profile',exact:true}).click();expect(await page.evaluate(()=>window.published)).toBe(2);
+ await motion.getByRole('button',{name:'Close motion editor',exact:true}).click();await expect(motion).not.toBeVisible();expect(await page.evaluate(()=>window.readOutput())).toEqual({channel:'pdf',pdf:{fontSize:17},draft:'Unsaved profile draft'});
+ await page.evaluate(()=>window.openLayout());const layout=page.getByRole('dialog',{name:'Edit profile layout',exact:true});const after=await geometry(layout);for(const key of ['x','y','width','height','grid','controls','preview'])expect(after[key]).toBe(before[key]);
+ await layout.getByRole('button',{name:'Close layout editor',exact:true}).click();await page.evaluate(()=>window.openMotion());await expect(motion).toBeVisible();await page.keyboard.press('Escape');await expect(motion).not.toBeVisible();
 });
 for(const state of ['close','stale'])test('Staff viewer '+state+' during font loading destroys Motion before binding exports',async({page})=>{
  await page.evaluate(()=>window.mountStaffMotion());await expect(page.locator('.control-center-cv-public-profile')).toBeVisible();await expect.poll(()=>page.evaluate(()=>window.staffMotionListeners.size)).toBe(1);await expect.poll(()=>page.evaluate(()=>window.fontReleases.length)).toBeGreaterThan(0);

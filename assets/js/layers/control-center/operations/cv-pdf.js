@@ -91,10 +91,15 @@ export async function cvPdf(cv,sections,output={}){
   };
   if(['skills','languages'].includes(section.id)){
    const blocks=cvBlocks({...cv,publicPresentation:p},[section]).slice(1+(cv.summary?1:0));
+   const compact=p.meterView==='compact'||p.meterView==='custom',meterGap=p.meterView==='custom'?p.meterGap:gap,metrics=[];
    for(const block of blocks){
     const label=block.label||rows[blocks.indexOf(block)]?.title||'',rowLogo=Boolean(block.logo||block.languageCode&&p.languageIcons),rowAsset=block.logo?await image(block.logo):null,logoBox=rowAsset?logoDimensions(rowAsset,block.logoRole):{width:layout.iconSize*2,height:layout.iconSize*2},nameAsset=block.nameLogo?await image(block.nameLogo):null;
-    const compact=p.meterView==='compact'||p.meterView==='custom',meterGap=p.meterView==='custom'?p.meterGap:gap,logoWidth=rowLogo?logoBox.width+companyGap:0,nameBox=nameAsset?logoDimensions(nameAsset,block.nameLogoRole,layout.iconSize*2,width-logoWidth-24-meterGap):null;
-    const rowWidth=compact?Math.min(width,logoWidth+(nameBox?.width||font.widthOfTextAtSize(label,bodySize))+meterGap+24):width,rowLeft=left+(width-rowWidth)/2,ringX=rowLeft+rowWidth-24,x=rowLeft+logoWidth,lines=wrap(label,Math.max(bodySize,ringX-x-meterGap)),height=Math.max(rowLogo?logoBox.height:0,nameBox?.height||lines.length*bodySize*layout.lineHeight,layout.iconSize*2);
+    const logoWidth=rowLogo?logoBox.width+companyGap:0,nameBox=nameAsset?logoDimensions(nameAsset,block.nameLogoRole,layout.iconSize*2,width-logoWidth-24-meterGap):null;
+    metrics.push({block,label,rowLogo,rowAsset,logoBox,nameAsset,logoWidth,nameBox,naturalWidth:logoWidth+(nameBox?.width||font.widthOfTextAtSize(label,bodySize))+meterGap+24});
+   }
+   const rowWidth=compact?Math.min(width,Math.max(...metrics.map(row=>row.naturalWidth))):width,rowLeft=left+(width-rowWidth)/2,ringX=rowLeft+rowWidth-24;
+   for(const {block,label,rowLogo,rowAsset,logoBox,nameAsset,logoWidth,nameBox} of metrics){
+    const x=rowLeft+logoWidth,lines=wrap(label,Math.max(bodySize,ringX-x-meterGap)),height=Math.max(rowLogo?logoBox.height:0,nameBox?.height||lines.length*bodySize*layout.lineHeight,layout.iconSize*2);
     ensureEntry(height+small);if(rowAsset)drawAsset(rowAsset,{x:rowLeft,y:y-(height+logoBox.height)/2,width:logoBox.width,height:logoBox.height});
     if(nameAsset)drawAsset(nameAsset,{x,y:y-(height+nameBox.height)/2,width:nameBox.width,height:nameBox.height});else lines.forEach((line,index)=>draw(line,x,y-(height-lines.length*bodySize*layout.lineHeight)/2-font.heightAtSize(bodySize,{descender:false})-index*bodySize*layout.lineHeight));
     if(!block.logo&&block.languageCode&&p.languageIcons)draw(block.languageCode.toUpperCase(),rowLeft,y-(height-captionSize)/2-captionSize,{size:captionSize,opacity:quiet});

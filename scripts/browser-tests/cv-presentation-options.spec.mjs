@@ -25,7 +25,7 @@ test.beforeAll(async()=>{
     experience:[{title:'Designer',organization:'Company',start:'2024-06-15',date_precision:'month-year',url:'https://example.test/career',logos:overrides.iconFixtures?{icon:logo}:{symbol:logo}}],
     education:[{title:'Degree',organization:'University',start:'2020-09-10',date_precision:'full-date'}],
     certifications:[{title:'Certificate',organization:'Institute',start:'2023-04-15',date_precision:'month-year',documents:[file]}],
-    skills:[{title:'Design',organization:'80%'}],languages:[{title:'English',organization:'Fluent'}],
+    skills:[{title:'Design',organization:'80%'},{title:'Product strategy',organization:'60%'}],languages:[{title:'English',organization:'Fluent'},{title:'French',organization:'Basic'}],
     links:[{label:'Portfolio',url:'https://example.test/work',logos:{favicon:logo}}],
     publicPresentation:{photo:false,useNameLogo:true,nameLogoRole:'wordmark',brandLogos:{wordmark:logo,...(overrides.iconFixtures?{icon:logo}:{})},brandLogoRole:'wordmark',dobDisplay:'age',entryLogoRole:'wordmark',...overrides}});
    const mounted=mountCvPublicProfile({host:document.getElementById('profile-fixture'),cv,e:escape,icon:()=>'<svg class="control-center-operation-icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="2"/></svg>',chrome:false,documentUrl:file=>'https://example.test/file/'+file.id});
@@ -65,16 +65,16 @@ async function publicFixture(page,settings={}){
  await page.addStyleTag({url:'/assets/css/layers/control-center/operations.css'});
  await page.evaluate(settings=>window.mountPublic(settings),settings);
 }
-test('Compact skills and languages center their labels and indicators without overflow',async({page})=>{
+test('Compact skills and languages share left-aligned names and right-aligned indicators without overflow',async({page})=>{
  for(const meterView of ['default','compact','custom']){
   await publicFixture(page,{meterView,meterGap:22});
   for(const name of ['Skills','Languages']){
    await page.getByRole('tab',{name,exact:true}).click();
    const row=page.locator('[data-workspace-panel]:not([hidden]) .ui-proficiency-row');
-   const bounds=await row.evaluate(node=>{const box=node.getBoundingClientRect(),parent=node.parentElement.getBoundingClientRect();return {width:box.width,parent:parent.width,center:box.left+box.width/2,parentCenter:parent.left+parent.width/2};});
-   expect(bounds.width).toBeLessThanOrEqual(bounds.parent+1);
-   if(meterView!=='default'){expect(bounds.width).toBeLessThan(bounds.parent);expect(Math.abs(bounds.center-bounds.parentCenter)).toBeLessThan(1);}
-   if(meterView==='custom')await expect(row).toHaveCSS('column-gap','22px');
+   const bounds=await row.evaluateAll(nodes=>nodes.map(node=>{const box=node.getBoundingClientRect(),panel=node.closest('[data-workspace-panel]'),parent=panel.parentElement.getBoundingClientRect(),name=node.querySelector(':scope > span:not([class])').getBoundingClientRect(),meter=node.querySelector('[role=meter]').getBoundingClientRect();return {width:box.width,parent:parent.width,center:box.left+box.width/2,parentCenter:parent.left+parent.width/2,name:name.left,meter:meter.right};}));
+   expect(bounds).toHaveLength(2);for(const box of bounds){expect(box.width).toBeLessThanOrEqual(box.parent+1);if(meterView!=='default'){expect(box.width).toBeLessThan(box.parent);expect(Math.abs(box.center-box.parentCenter)).toBeLessThan(1);}}
+   expect(Math.abs(bounds[0].name-bounds[1].name)).toBeLessThan(1);expect(Math.abs(bounds[0].meter-bounds[1].meter)).toBeLessThan(1);
+   if(meterView==='custom')for(const entry of await row.all())await expect(entry).toHaveCSS('column-gap','22px');
   }
  }
 });

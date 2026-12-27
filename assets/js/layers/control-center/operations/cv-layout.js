@@ -31,7 +31,7 @@ export function applyCvPresentation(node,value){
  const painting=nameLogo&&source?(async()=>{logoPaints.set(nameLogo,paint);const data=await tintLogoData(source,p.logoColor,node.ownerDocument);if(nameLogo.isConnected&&logoPaints.get(nameLogo)===paint)nameLogo.src=data;})():Promise.resolve();
  node.dataset.cvSeparator=String(p.separator);return Promise.all([loadCvFonts([p.nameFont,p.bodyFont,p.biographyFont],node.ownerDocument),painting]);
 }
-export function renderCvLayoutControls(host,{read,update,e,icon,channel=()=> 'pdf',nameLogoAssets=()=>({}),profile,editPortrait,groups,replayMotion}){
+export function renderCvLayoutControls(host,{read,update,e,icon,channel=()=> 'pdf',nameLogoAssets=()=>({}),profile,editPortrait,groups}){
  const selects=[...config.presentation.alignments.map(field=>({...field,options:['left','center','right'].map(id=>({id,label:id[0].toUpperCase()+id.slice(1)})),...(field.id==='qrPosition'?{channels:['pdf']}:{})})),...config.publicLayout.selects.map(field=>({...field,channels:['public']})),...config.entryLayout.selects,
   ...[['nameFont','Name font'],['bodyFont','Body font'],['biographyFont','Biography font']].map(([id,label])=>({id,label,options:config.presentation.fonts})),dobDisplayField,...(config.presentation.selects||[]),{id:'nameLogoRole',label:'Name logo role',options:config.logoRoles},{id:'photoShape',label:'Photo shape',options:[{id:'square',label:'Square'},{id:'circle',label:'Circle'}]},{id:'qrPlacement',label:'QR code placement',channels:['pdf'],options:[{id:'header',label:'Header'},{id:'footer',label:'Footer'}]}];
  const checks=[{id:'photo',label:'Profile photo'},{id:'useNameLogo',label:'Use logo for name'},{id:'qr',label:'QR code in PDF',channels:['pdf']},{id:'separator',label:'Profile divider',channels:['pdf']},{id:'entrySeparators',label:'Entry dividers'},...config.publicLayout.effects.map(field=>({...field,channels:['public']})),...config.entryLayout.effects];
@@ -45,8 +45,6 @@ export function renderCvLayoutControls(host,{read,update,e,icon,channel=()=> 'pd
  const groupMarkup=selectedGroups.map(group=>`<fieldset class="control-center-layout-group" data-layout-group="${group.id}"><legend>${e(group.label)}</legend>${group.fields.includes('publicLinksPlacement')?'<div data-cv-links-placement></div>':''}${group.fields.filter(id=>!['publicLinksPlacement','linksPlacement'].includes(id)).map(field).join('')}</fieldset>`).join('');
  host.innerHTML=restricted?groupMarkup:`<div data-cv-branding></div><div data-section-order></div>${groupMarkup}${config.sections.map(section=>`<fieldset class="control-center-layout-group" data-layout-section="${section.id}"><legend>${e(section.label)}</legend>${config.sectionSpacingFields.filter(field=>!section.compact||field.id!=='details').map(field=>`<label>${e(field.label)}<div class="control-center-proficiency"><input class="ui-slider" name="sectionSpacing:${section.id}:${field.id}" type="range" min="0" max="${config.sectionSpacingLimit}" step="2" aria-label="${e(section.label+': '+field.label)}"><output></output></div></label>`).join('')}</fieldset>`).join('')}<fieldset class="control-center-layout-group"><legend>Colours</legend><div data-cv-colors></div></fieldset>`;
  let fillPalette=()=>{},fillBranding=()=>{},fillPlacement=()=>{};
- let motionControls;
- if(!restricted){const motion=host.ownerDocument.createElement('div');host.append(motion);motionControls=renderCvMotionControls(motion,{read:()=>read().motion,update:motion=>update({...read(),motion}),channel,replay:replayMotion});}
  if(!restricted){bindSectionOrder(host.querySelector('[data-section-order]'),{read,update,channel,e,icon,profile});fillPalette=bindCvColours(host.querySelector('[data-cv-colors]'),{read,update,e,icon,channel});fillBranding=bindCvBranding(host.querySelector('[data-cv-branding]'),{read,update,e,icon,channel});}
  const placement=host.querySelector('[data-cv-links-placement]');if(placement)fillPlacement=bindCvLinksPlacement(placement,{read,update:(value,target)=>{update(value,target);fill();},channel,profile});
  let portraitButton;
@@ -63,7 +61,7 @@ export function renderCvLayoutControls(host,{read,update,e,icon,channel=()=> 'pd
   }
   for(const group of host.querySelectorAll('[data-layout-group]'))group.hidden=![...group.querySelectorAll('label')].some(label=>!label.hidden);
   if(portraitButton)portraitButton.hidden=!p.photo;
-  fillPalette();fillBranding();fillPlacement();if(!host.querySelector('[data-cv-motion-controls]')?.contains(host.ownerDocument.activeElement))motionControls?.refresh();
+  fillPalette();fillBranding();fillPlacement();
  }
  function formatScale(input){const field=config.presentation.scales.find(item=>item.id===input.name);return field?.measurement==='distance'||['qrSize','entryGap','sectionGap','separatorGap','photoBorderWidth','identityGap','headlineGap'].includes(field?.id)?input.value+' '+(channel()==='public'?'px':field.unit):field?.unit?(Number(input.value)/100*(channel()==='public'?16:field.base)).toFixed(1)+' '+(channel()==='public'?'px':field.unit):input.value+'%';}
  fill();host.oninput=event=>{
@@ -87,46 +85,32 @@ export function bindCvLinksPresentation({host,output,profile,e,icon}){
  const tabs=mountWorkspaceTabs({host:channels,id:'cv-links-'+crypto.randomUUID(),label:config.linksLabel,items:config.layoutTabs,selected:output.channel(),panelTarget:controls,e,icon,onSelect:id=>{output.selectChannel(id);fill();}});
  return ()=>tabs.select(output.channel());
 }
-export function bindCvMotionTab({host,output,renderPublic,e,icon}){
- const document=host.ownerDocument;
- host.innerHTML='<div class="control-center-cv-layout-editor control-center-motion-editor"><section class="control-center-cv-output" data-layout-controls data-motion-controls></section><section class="control-center-cv-output control-center-motion-preview-pane"><div class="control-center-contract-actions" data-motion-devices></div><div data-motion-preview></div><p role="status" data-motion-status></p></section></div>';
- const controls=host.querySelector('[data-motion-controls]'),preview=host.querySelector('[data-motion-preview]'),status=host.querySelector('[data-motion-status]'),devicePreview=bindCvDevicePreview({controls:host.querySelector('[data-motion-devices]'),host:preview,e,icon});
- let generation=0,profile;
- const motion=renderCvMotionControls(controls,{read:()=>output.preferences('public').motion,update:motion=>{output.update({...output.preferences('public'),motion},'public');},replay:section=>profile?.motion?.replay(section)});
- const refresh=async()=>{
-  if(!controls.contains(document.activeElement))motion.refresh();
-  if(host.closest('[hidden]')||!host.isConnected)return;
-  const id=++generation;preview.dataset.renderState='loading';
-  try{
-   const p=await output({publicView:true,preview:true,channel:'public'});if(id!==generation||!host.isConnected)return;
-   const target=await devicePreview();if(id!==generation||!host.isConnected)return;
-   applyCvPreviewTheme(target.ownerDocument,p);profile=renderPublic(target,p);await applyCvPresentation(profile.root,{...p,textColor:undefined,backgroundColor:undefined});
-   if(id===generation){preview.dataset.renderState='ready';status.textContent='';}
-  }catch(error){if(id===generation){preview.dataset.renderState='error';status.textContent=error.message||'The motion preview could not be opened.';}}
- };
- void refresh();return refresh;
-}
-export function bindCvLayoutEditor({host,output,render,renderPublic,pdfDocument,icon,e,onSave,onPublish,isPublished=()=>false,editPortrait}){
+export function bindCvLayoutEditor({host,output,render,renderPublic,pdfDocument,icon,e,onSave,onPublish,isPublished=()=>false,editPortrait,mode='layout'}){
+ const motionOnly=mode==='motion',channel=()=>motionOnly?'public':output.channel();
  const panel=document.createElement('dialog');panel.className='agreement-focus control-center-cv-layout-dialog';panel.setAttribute('aria-label','Edit profile layout');panel.innerHTML='<header class="control-center-dialog-header"><div data-layout-channels></div><div class="control-center-contract-actions"><div class="control-center-contract-actions" data-layout-devices></div><button type="button" class="ui-button" data-cv-save data-layout-save>Save</button><button type="button" class="global-close-button" aria-label="Close layout editor"></button></div></header><div class="control-center-cv-layout-editor"><section class="control-center-cv-output" data-layout-controls></section><div data-layout-preview></div></div><p role="status" data-layout-status></p>';host.append(panel);window.NeuroartanCloseButtons?.initCloseButtonPrimitive(panel);panel.querySelector('[aria-label="Close layout editor"]').onclick=()=>panel.close();
+ if(motionOnly){panel.setAttribute('aria-label','Edit profile motion');panel.querySelector('.global-close-button').setAttribute('aria-label','Close motion editor');}
  if(onPublish){const button=document.createElement('button');button.type='button';button.className='ui-button';button.dataset.layoutPublish='';button.innerHTML=monochromeIcon(config.icons.share)+'<span>Publish</span>';button.onclick=async()=>{button.disabled=true;panel.inert=true;button.setAttribute('aria-busy','true');try{if(await onPublish()){button.dataset.publishState='published';syncPublicationActions();status.textContent='';}else{const source=host.querySelector('[data-cv-status]');if(source.textContent)showSaveConfirmation(source.textContent,panel);source.textContent='';status.textContent='';}}finally{button.disabled=false;panel.inert=false;button.removeAttribute('aria-busy');}};panel.querySelector('[data-layout-save]').before(button);}
  const preview=panel.querySelector('[data-layout-preview]'),status=panel.querySelector('[data-layout-status]');let generation=0,renderController,publicProfile;const devices=panel.querySelector('[data-layout-devices]'),devicePreview=bindCvDevicePreview({controls:devices,host:preview,icon,e});
  panel.addEventListener('close',()=>{generation++;renderController?.abort();publicProfile?.motion?.destroy();});
  async function refresh(){
-  renderController?.abort();const controller=new AbortController();renderController=controller;const {signal}=controller,targetChannel=output.channel();
+  renderController?.abort();const controller=new AbortController();renderController=controller;const {signal}=controller,targetChannel=channel();
   const id=++generation;preview.dataset.renderState='loading';let loading;const publishedButton=panel.querySelector('[data-layout-publish]');if(publishedButton)delete publishedButton.dataset.publishState;
   try{
-   devices.hidden=output.channel()!=='public';preview.classList.toggle('studio-editor-canvas',output.channel()==='public');preview.classList.toggle('agreement-pdf-preview',output.channel()==='pdf');
-   if(output.channel()==='pdf')loading=showLoading(preview,'Loading document');
+   devices.hidden=targetChannel!=='public';preview.classList.toggle('studio-editor-canvas',targetChannel==='public');preview.classList.toggle('agreement-pdf-preview',targetChannel==='pdf');
+   if(targetChannel==='pdf')loading=showLoading(preview,'Loading document');
    const p=await output({publicView:targetChannel==='public',preview:true,channel:targetChannel});if(id!==generation||!panel.open||signal.aborted)return;
    if(targetChannel==='public'){const target=await devicePreview();if(id!==generation||!panel.open||signal.aborted)return;const position={x:target.ownerDocument.defaultView.scrollX,y:target.ownerDocument.defaultView.scrollY};applyCvPreviewTheme(target.ownerDocument,p);publicProfile=renderPublic(target,p);await applyCvPresentation(target.firstElementChild,{...p,textColor:undefined,backgroundColor:undefined});if(id!==generation||!panel.open||signal.aborted)return;target.ownerDocument.defaultView.scrollTo(position.x,position.y);}
    else if(pdfDocument){const blob=await profilePdfBlob(host,pdfDocument(),p);if(id!==generation||!panel.open||signal.aborted)return;const url=URL.createObjectURL(blob);try{await renderAgreementPdf(preview,url,{signal});}finally{URL.revokeObjectURL(url);}}
    else{preview.innerHTML=render(p);await applyCvPresentation(preview.firstElementChild,p);}if(id===generation&&panel.open&&!signal.aborted){preview.dataset.renderState='ready';status.textContent='';}
   }catch(error){if(id===generation&&panel.open&&!signal.aborted){preview.dataset.renderState='error';loading?.fail(error.message);status.textContent='';}}
  }
- const fill=renderCvLayoutControls(panel.querySelector('[data-layout-controls]'),{read:output.preferences,update:(value,target=output.channel())=>{output.update(value,target);refresh();},e,icon,channel:output.channel,nameLogoAssets:output.nameLogoAssets,profile:pdfDocument,editPortrait,replayMotion:section=>publicProfile?.motion?.replay(section)});
- const formats=mountWorkspaceTabs({host:panel.querySelector('[data-layout-channels]'),id:'cv-layout-format',label:'Layout format',items:config.layoutTabs,selected:output.channel(),panelTarget:preview,e,icon,onSelect:id=>{output.selectChannel(id);fill();if(panel.open)refresh();}});
+ const controls=panel.querySelector('[data-layout-controls]');
+ const motion=motionOnly?renderCvMotionControls(controls,{read:()=>output.preferences('public').motion,update:motion=>{output.update({...output.preferences('public'),motion},'public');if(panel.open)refresh();},channel,replay:section=>publicProfile?.motion?.replay(section)}):null;
+ const fill=motionOnly?()=>{if(!controls.contains(document.activeElement))motion.refresh();}:renderCvLayoutControls(controls,{read:output.preferences,update:(value,target=channel())=>{output.update(value,target);refresh();},e,icon,channel,nameLogoAssets:output.nameLogoAssets,profile:pdfDocument,editPortrait,replayMotion:section=>publicProfile?.motion?.replay(section)});
+ const formats=motionOnly?null:mountWorkspaceTabs({host:panel.querySelector('[data-layout-channels]'),id:'cv-layout-format',label:'Layout format',items:config.layoutTabs,selected:channel(),panelTarget:preview,e,icon,onSelect:id=>{output.selectChannel(id);fill();if(panel.open)refresh();}});
+ if(motionOnly)panel.querySelector('[data-layout-channels]').textContent='Edit profile motion';
  panel.querySelector('[data-layout-save]').onclick=async()=>{if(panel.querySelector('[data-cv-logo-pending]')){showSaveConfirmation('Wait for the image to finish loading.',panel);return;}if(![...panel.querySelectorAll('input,select')].every(input=>input.checkValidity()))return;panel.inert=true;try{const saved=await (isPublished()&&onPublish?onPublish():onSave()),source=host.querySelector('[data-cv-status]');if(saved)syncPublicationActions();if(!saved&&source.textContent){showSaveConfirmation(source.textContent,panel);source.textContent='';}status.textContent='';}finally{panel.inert=false;}};
  function syncPublicationActions(){const save=panel.querySelector('[data-layout-save]');save.textContent=isPublished()?'Save and update public profile':'Save';const publish=panel.querySelector('[data-layout-publish]');if(publish)publish.hidden=isPublished();}
- const open=()=>{formats.select(output.channel());fill();syncPublicationActions();panel.querySelector('[data-layout-save]').dataset.saveState=host.querySelector('form [data-cv-save]').dataset.saveState;panel.showModal();refresh();};
+ const open=()=>{formats?.select(channel());fill();syncPublicationActions();panel.querySelector('[data-layout-save]').dataset.saveState=host.querySelector('form [data-cv-save]').dataset.saveState;panel.showModal();refresh();};
  open.refresh=()=>{fill();if(panel.open)refresh();};return open;
 }

@@ -1,14 +1,28 @@
 import {test,expect} from '@playwright/test';
 import {build} from 'esbuild';
+import {readFile,readdir} from 'node:fs/promises';
+import {createHash} from 'node:crypto';
+import {resolve} from 'node:path';
 
 const account='96000000-0000-0000-0000-000000000091',identifier='96000000-0000-0000-0000-000000000093';
 const svg='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 40"><defs><linearGradient id="paint"><stop stop-color="#123456"/><stop offset="1" stop-color="#abcdef"/></linearGradient></defs><path fill="url(#paint)" d="M4 4H110V32H4Z"/></svg>';
 let bundle;
 test.beforeAll(async()=>{
- const result=await build({stdin:{resolveDir:new URL('../../',import.meta.url).pathname,contents:`import {createClient} from '@supabase/supabase-js';import {bindCvLibrary} from './assets/js/layers/control-center/operations/cv-library.js';import {bindCvLogo} from './assets/js/layers/control-center/operations/cv-logo.js';const client=createClient('https://asset-fixture.invalid','test-public-key',{auth:{persistSession:false,autoRefreshToken:false},global:{headers:{Authorization:'Bearer synthetic-token'}}}),readUser=client.auth.getUser.bind(client.auth);client.auth.getUser=()=>readUser('synthetic-token');const user={id:'${account}'};bindCvLibrary({host:document.querySelector('#library'),client,user,isCurrent:()=>true,e:String,icon:()=>''})();bindCvLogo({entry:document.querySelector('#entry'),icon:()=>'',changed:()=>{},status:document.querySelector('#entry-status')});window.libraryReady=true;`},bundle:true,format:'esm',write:false,loader:{'.css':'text','.ttf':'binary'},plugins:[{name:'worker-text',setup(b){b.onLoad({filter:/pdf\.worker\.mjs$/},()=>({contents:'',loader:'text'}));}}]});bundle=result.outputFiles[0].text;
+ const canonicalSvg={name:'canonical-svg-owner',setup(b){if(process.env.CV_SVG_OWNER_MODULE)b.onResolve({filter:/(?:^|\/)logo-asset\.js$/},()=>({path:resolve(process.env.CV_SVG_OWNER_MODULE)}));}};
+ const result=await build({stdin:{resolveDir:new URL('../../',import.meta.url).pathname,contents:`import {createClient} from '@supabase/supabase-js';import {bindCvLibrary} from './assets/js/layers/control-center/operations/cv-library.js';import {bindCvLogo} from './assets/js/layers/control-center/operations/cv-logo.js';const client=createClient('https://asset-fixture.invalid','test-public-key',{auth:{persistSession:false,autoRefreshToken:false},global:{headers:{Authorization:'Bearer synthetic-token'}}}),readUser=client.auth.getUser.bind(client.auth);client.auth.getUser=()=>readUser('synthetic-token');const user={id:'${account}'};bindCvLibrary({host:document.querySelector('#library'),client,user,isCurrent:()=>true,e:String,icon:()=>'',synchronize:async()=>{if(window.svgSyncError)throw Error(window.svgSyncError);}})();bindCvLogo({entry:document.querySelector('#entry'),icon:()=>'',changed:()=>{},status:document.querySelector('#entry-status')});window.libraryReady=true;`},bundle:true,format:'esm',write:false,loader:{'.css':'text','.ttf':'binary'},plugins:[canonicalSvg,{name:'worker-text',setup(b){b.onLoad({filter:/pdf\.worker\.mjs$/},()=>({contents:'',loader:'text'}));}}]});bundle=result.outputFiles[0].text;
 });
-async function fixture(page,{storageError=false}={}){
+async function fixture(page,{storageError=false,source=svg}={}){
  const records=[],uploads=[];let release;const uploadStarted=new Promise(resolve=>release=resolve);
+ await page.addInitScript(()=>{
+  const send=window.fetch.bind(window);window.svgOriginals=[];
+  window.fetch=async(input,options)=>{
+   if(String(input).includes('/storage/v1/object/control-center-cv-files/')&&options?.method==='POST'){
+    const body=options.body,original=body instanceof FormData?[...body.values()].find(value=>value instanceof Blob):body;
+    if(original instanceof Blob)window.svgOriginals.push({type:original.type,size:original.size,hash:[...new Uint8Array(await crypto.subtle.digest('SHA-256',await original.arrayBuffer()))].map(byte=>byte.toString(16).padStart(2,'0')).join('')});
+   }
+   return send(input,options);
+  };
+ });
  await page.route('**/asset-retention-fixture',route=>route.fulfill({contentType:'text/html',body:'<!doctype html><section class="control-center-cv"><div id="library"></div><section id="entry"></section><p id="entry-status"></p></section><script type="module" src="/asset-retention-fixture.js"></script>'}));
  await page.route('**/asset-retention-fixture.js',route=>route.fulfill({contentType:'text/javascript',body:bundle}));
  await page.route('https://asset-fixture.invalid/**',async route=>{
@@ -24,13 +38,50 @@ async function fixture(page,{storageError=false}={}){
   if(url.pathname.startsWith('/storage/v1/object/control-center-cv-files/')){
    expect(url.pathname.endsWith('/'+account+'/'+identifier)).toBe(true);
    if(request.method()==='POST'){uploads.push(request);release();await new Promise(resolve=>setTimeout(resolve,150));return storageError?route.fulfill({status:403,json:{statusCode:'403',error:'Unauthorized',message:'Storage policy rejected upload'}}):route.fulfill({json:{Key:'control-center-cv-files/'+account+'/'+identifier}});}
-   return route.fulfill({contentType:'image/svg+xml',body:svg});
+   return route.fulfill({contentType:'image/svg+xml',body:source});
   }
   throw Error('Unexpected asset fixture endpoint '+url.pathname);
  });
  await page.goto('/asset-retention-fixture');await page.waitForFunction(()=>window.libraryReady);await expect(page.locator('[data-library-list]')).toHaveText('No files yet.');await page.getByRole('tab',{name:'Icons',exact:true}).click();await expect(page.locator('[data-library-upload]')).toBeEnabled();await expect(page.locator('[data-library-list]')).toHaveText('No files yet.');await expect(page.locator('[data-library-list] button')).toHaveCount(0);
  return {records,uploads,uploadStarted};
 }
+const cleanExports=[
+ {name:'Clean-Inkscape.svg',source:'<?xml version="1.0" encoding="UTF-8"?><svg xmlns="http://www.w3.org/2000/svg" xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape" xmlns:sodipodi="http://sodipodi.sourceforge.net/DTD/sodipodi-0.dtd" width="28mm" height="12mm" viewBox="0 0 28 12" inkscape:version="1.4"><sodipodi:namedview/><metadata/><defs/><g inkscape:label="Layer 1" style="fill:#123456;stroke:none"><path d="M2 2H24V9H2Z"/></g></svg>'},
+ {name:'Clean-Adobe.svg',source:'<?xml version="1.0" encoding="utf-8"?><!-- Generator: Adobe Illustrator --><svg version="1.1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" x="0px" y="0px" viewBox="0 0 120 40" xml:space="preserve"><g><path style="fill:#123456;" d="M4 4H110V32H4Z"/></g></svg>'},
+ {name:'Adobe-class-style.svg',source:'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 40"><style type="text/css">.st0{fill:#123456;}</style><path class="st0" d="M4 4H110V32H4Z"/></svg>'}
+];
+if(process.env.CV_SVG_AUDIT_DIR)for(const name of (await readdir(process.env.CV_SVG_AUDIT_DIR)).filter(name=>/\.svg$/i.test(name)).sort()){
+ const path=process.env.CV_SVG_AUDIT_DIR+'/'+name;cleanExports.push({name,path,source:await readFile(path,'utf8'),expectedError:name==='typo-all.svg'?'This SVG has no visible artwork inside its page. Resize the page to your artwork and export it again.':null});
+}
+for(const sample of cleanExports)test('Fresh SVG through Add file chooser: '+sample.name,async({page})=>{
+ const {records,uploads}=await fixture(page,{source:sample.source});
+ const chooserEvent=page.waitForEvent('filechooser');await page.getByRole('button',{name:'Add file',exact:true}).click();
+ const chooser=await chooserEvent;await chooser.setFiles(sample.path||{name:sample.name,mimeType:'image/svg+xml',buffer:Buffer.from(sample.source)});
+ if(sample.expectedError){
+  await expect(page.locator('[data-library-status]')).toContainText(sample.expectedError);await expect(page.locator('[data-library-status]')).toContainText(sample.name);expect(records).toHaveLength(0);expect(uploads).toHaveLength(0);
+  const visible=await page.evaluate(async source=>{
+   const url=URL.createObjectURL(new Blob([source],{type:'image/svg+xml'}));
+   try{const image=new Image();image.src=url;await image.decode();const canvas=document.createElement('canvas');canvas.width=image.naturalWidth;canvas.height=image.naturalHeight;const context=canvas.getContext('2d');context.drawImage(image,0,0);return context.getImageData(0,0,canvas.width,canvas.height).data.some((value,index)=>index%4===3&&value>0);}finally{URL.revokeObjectURL(url);}
+  },sample.source);expect(visible).toBe(false);return;
+ }
+ await expect(page.locator('.system-save-confirmation')).toHaveText(sample.name+' is in your library.');
+ expect(records).toHaveLength(1);expect(uploads).toHaveLength(1);
+ expect(records[0]).toMatchObject({account_id:account,filename:sample.name,category:'document',asset_kind:'icons',mime_type:'image/svg+xml',byte_size:Buffer.byteLength(sample.source),content_sha256:createHash('sha256').update(sample.source).digest('hex')});
+ // Browser routing can omit file-backed multipart bytes; inspect the original at fetch instead.
+ const request=uploads[0],headers=request.headers();expect(headers.authorization).toBe('Bearer synthetic-token');expect(headers['x-upsert']).toBe('false');
+ expect(await page.evaluate(()=>window.svgOriginals)).toEqual([{type:'image/svg+xml',size:Buffer.byteLength(sample.source),hash:createHash('sha256').update(sample.source).digest('hex')}]);
+ await expect(page.locator('[data-library-list]')).toContainText(sample.name);await expect(page.locator('[data-library-status]')).toBeEmpty();
+});
+test('Successful new SVG upload does not display an unrelated historical synchronization error',async({page})=>{
+ const {records,uploads}=await fixture(page);
+ await page.evaluate(()=>{window.svgSyncError='Use a self-contained SVG with vector shapes only.';});
+ const pending=page.waitForEvent('filechooser');await page.getByRole('button',{name:'Add file',exact:true}).click();
+ await (await pending).setFiles({name:'New-valid.svg',mimeType:'image/svg+xml',buffer:Buffer.from(svg)});
+ await expect(page.locator('.system-save-confirmation')).toHaveText('New-valid.svg is in your library.');
+ await expect(page.locator('[data-library-list]')).toContainText('New-valid.svg');
+ await expect(page.locator('[data-library-status]')).toBeEmpty();
+ expect(records).toHaveLength(1);expect(uploads).toHaveLength(1);
+});
 test('Library Add file sends an authenticated private SVG upload and reuses it without another original',async({page})=>{
  const {records,uploads,uploadStarted}=await fixture(page);await page.locator('[data-library-file]').setInputFiles({name:'Original.svg',mimeType:'image/svg+xml',buffer:Buffer.from(svg)});await uploadStarted;await expect(page.locator('[data-library-upload]')).toHaveAttribute('aria-busy','true');await expect(page.locator('.system-save-confirmation')).toContainText('Adding Original.svg');await expect(page.locator('[data-library-list]')).toContainText('Original.svg');await expect(page.locator('.system-save-confirmation')).toHaveText('Original.svg is in your library.');
  expect(records).toHaveLength(1);expect(records[0]).toMatchObject({asset_kind:'icons',mime_type:'image/svg+xml',public_visible:false,byte_size:Buffer.byteLength(svg)});expect(uploads).toHaveLength(1);expect(uploads[0].headers().authorization).toBe('Bearer synthetic-token');
@@ -39,6 +90,22 @@ test('Library Add file sends an authenticated private SVG upload and reuses it w
 });
 test('Library upload rejection has a visible toast and cleans up its unfinished record',async({page})=>{
  const {records}=await fixture(page,{storageError:true});await page.locator('[data-library-file]').setInputFiles({name:'Rejected.svg',mimeType:'image/svg+xml',buffer:Buffer.from(svg)});await expect(page.locator('.system-save-confirmation')).toContainText('Private storage could not save');await expect(page.locator('[data-library-upload]')).toBeEnabled();await expect(page.locator('[data-library-upload]')).not.toHaveAttribute('aria-busy');expect(records).toHaveLength(0);
+});
+test('Library icon chooser keeps a regular heading and no extra list-bottom padding',async({page})=>{
+ await fixture(page);
+ await page.addStyleTag({url:'/registry/tokens/manifests/tokens.css'});
+ await page.addStyleTag({url:'/assets/css/layers/control-center/operations.css'});
+ await page.locator('[data-library-file]').setInputFiles({name:'Original.svg',mimeType:'image/svg+xml',buffer:Buffer.from(svg)});
+ await expect(page.locator('[data-library-list]')).toContainText('Original.svg');
+ await page.getByRole('button',{name:'Logo',exact:true}).click();
+ await page.getByRole('button',{name:'Add from library',exact:true}).click();
+ const dialog=page.getByRole('dialog',{name:'Choose an icon',exact:true});
+ await expect(dialog.getByRole('radio')).toHaveCount(1);
+ await expect(dialog.getByRole('heading',{name:'Choose an icon',exact:true})).toHaveCSS('font-weight','400');
+ await expect(dialog.getByRole('radiogroup')).toHaveCSS('padding-bottom','0px');
+ const bounds=await dialog.locator('header').evaluate(node=>[...node.children].map(child=>{const box=child.getBoundingClientRect();return {left:box.left,right:box.right,center:box.top+box.height/2};}));
+ expect(bounds[0].right).toBeLessThanOrEqual(bounds[1].left);expect(bounds[1].right).toBeLessThanOrEqual(bounds[2].left);
+ expect(Math.abs(bounds[0].center-bounds[2].center)).toBeLessThan(1);
 });
 test('Library malicious SVG rejection is visible before a metadata or object write',async({page})=>{
  const {records,uploads}=await fixture(page);await page.locator('[data-library-file]').setInputFiles({name:'Unsafe.svg',mimeType:'image/svg+xml',buffer:Buffer.from(svg.replace('<path','<script>alert(1)</script><path'))});await expect(page.locator('.system-save-confirmation')).toContainText('vector shapes only');expect(records).toHaveLength(0);expect(uploads).toHaveLength(0);

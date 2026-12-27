@@ -4,18 +4,89 @@ import {readFile} from 'node:fs/promises';
 import {createServer} from 'node:http';
 import {build} from 'esbuild';
 import {chromium,webkit} from '@playwright/test';
+import {resolve} from 'node:path';
+import {PDFDocument,PDFName,PDFRawStream,decodePDFRawStream} from 'pdf-lib';
 
 const fallback='<svg xmlns="http://www.w3.org/2000/svg" xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape" width="28mm" height="3.8mm" viewBox="0 0 28 3.8" inkscape:version="1.4"><g style="fill:#917c6f"><path d="M1 1H24V3H1Z"/></g></svg>';
 const original=process.env.CV_SVG_FIXTURE?await readFile(process.env.CV_SVG_FIXTURE,'utf8'):fallback;
 let server,script;
 before(async()=>{
- const result=await build({stdin:{resolveDir:new URL('../',import.meta.url).pathname,contents:"import * as assets from './assets/js/layers/control-center/operations/cv-asset-library.js';import * as codec from './assets/js/layers/control-center/operations/cv-asset-codec.js';import {createCvAssetFixture} from './scripts/cv-asset-fixture.mjs';window.svgUpload={...assets,...codec,createCvAssetFixture};"},bundle:true,format:'iife',platform:'browser',write:false});
+ const result=await build({stdin:{resolveDir:new URL('../',import.meta.url).pathname,contents:"import * as assets from './assets/js/layers/control-center/operations/cv-asset-library.js';import * as codec from './assets/js/layers/control-center/operations/cv-asset-codec.js';import {logoSvg} from './assets/js/layers/control-center/operations/shared/logo-asset.js';import {embedVectorLogo} from './assets/js/layers/control-center/operations/cv-pdf-vector.js';import {PDFDocument} from 'pdf-lib';import {createCvAssetFixture} from './scripts/cv-asset-fixture.mjs';window.svgUpload={...assets,...codec,logoSvg,embedVectorLogo,PDFDocument,createCvAssetFixture};"},bundle:true,format:'iife',platform:'browser',write:false,plugins:[{name:'canonical-svg-owner',setup(b){if(process.env.CV_SVG_OWNER_MODULE)b.onResolve({filter:/(?:^|\/)logo-asset\.js$/},()=>({path:resolve(process.env.CV_SVG_OWNER_MODULE)}));}}]});
  script=result.outputFiles[0].text;server=createServer((request,response)=>response.end('<!doctype html><div id="fixture"></div>'));
  await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
 });
 after(async()=>{if(server)await new Promise(resolve=>server.close(resolve));});
 
 for(const [name,engine]of [['chromium',chromium],['webkit',webkit]]){
+ test(name+': invisible SVG page and opaque artwork have distinct actionable errors without changing the source',async()=>{
+  const browser=await engine.launch({headless:true});
+  try{
+   const page=await browser.newPage();await page.goto('http://127.0.0.1:'+server.address().port);await page.addScriptTag({content:script});
+   const result=await page.evaluate(async()=>{
+    const a=window.svgUpload,sources=[['Outside-page.svg','<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10"><rect x="20" y="20" width="5" height="5"/></svg>'],['Hidden.svg','<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10"><style>.hidden{display:none}</style><rect class="hidden" width="5" height="5"/></svg>'],['Opaque.svg','<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10"><rect width="10" height="10"/></svg>']],results=[];
+    for(const [name,text]of sources){const file=new File([text],name,{type:'image/svg+xml'});let error='';try{await a.safeLogoFile(file);}catch(e){error=e.message;}results.push({error,unchanged:await file.text()===text});}
+    const canvas=document.createElement('canvas');canvas.width=canvas.height=10;canvas.getContext('2d').fillRect(0,0,10,10);const png=await(await fetch(canvas.toDataURL())).blob();let error='';try{await a.safeLogoFile(new File([png],'Opaque.png',{type:'image/png'}));}catch(e){error=e.message;}results.push({error,unchanged:true});return results;
+   });
+   for(const item of result)assert.equal(item.unchanged,true);
+   for(const item of result.slice(0,2))assert.equal(item.error,'This SVG has no visible artwork inside its page. Resize the page to your artwork and export it again.');
+   for(const item of result.slice(2))assert.equal(item.error,'Use a logo with a transparent background.');
+  }finally{await browser.close();}
+ });
+ test(name+': class styles preserve specificity, order, inline paint, inheritance and gradient stops',async()=>{
+  const browser=await engine.launch({headless:true});
+  try{
+   const page=await browser.newPage();await page.goto('http://127.0.0.1:'+server.address().port);await page.addScriptTag({content:script});
+   const source='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 60"><style type="text/css"><![CDATA[path{fill:#ff0000}.tone,.other{fill:#0000ff;stroke:#654321}#winner{fill:#00ff00}.tone{fill:#ffff00}.parent{fill:#123456}.gradient{fill:url(#paint)}stop{stop-color:#ff0000}.lastStop{stop-color:#0000ff}]]></style><style>.tone{fill:#ff00ff}.other{fill:#abcdef}</style><defs><linearGradient id="paint"><stop id="firstStop"/><stop id="lastStop" class="lastStop" offset="1"/></linearGradient></defs><g class="parent"><circle id="inherited" cx="12" cy="12" r="8"/><path id="order" class="tone" fill="#000000" d="M25 4H45V24H25Z"/><path id="winner" class="tone" d="M50 4H70V24H50Z"/><path id="inline" class="tone" style="fill:#00ffff;stroke:none" d="M75 4H95V24H75Z"/><path id="comma" class="other" d="M100 4H120V24H100Z"/><rect id="gradient" class="gradient" x="4" y="32" width="145" height="20"/></g></svg>';
+   const result=await page.evaluate(async source=>{
+    const a=window.svgUpload,clean=await a.logoSvg(source).text(),ids=['inherited','order','winner','inline','comma','gradient','firstStop','lastStop'];
+    const computed=text=>{
+     const frame=document.createElement('iframe');document.body.append(frame);const doc=frame.contentDocument;doc.body.append(doc.importNode(new DOMParser().parseFromString(text,'image/svg+xml').documentElement,true));
+     const result=ids.map(id=>{const style=frame.contentWindow.getComputedStyle(doc.getElementById(id));return {fill:style.fill,stroke:style.stroke,stop:style.stopColor};});frame.remove();return result;
+    };
+    const pixels=async text=>{const url=URL.createObjectURL(new Blob([text],{type:'image/svg+xml'}));try{const image=new Image();image.src=url;await image.decode();const canvas=document.createElement('canvas');canvas.width=160;canvas.height=60;const context=canvas.getContext('2d');context.drawImage(image,0,0,160,60);return [...context.getImageData(0,0,160,60).data];}finally{URL.revokeObjectURL(url);}};
+    const f=a.createCvAssetFixture(document.querySelector('#fixture')),file=new File([source],'Adobe.svg',{type:'image/svg+xml'}),row=await a.retainPrivateAsset(f.context,file,'icons'),object=f.objects.get('control-center-cv-files/'+f.user.id+'/'+row.id);
+    return {clean,before:computed(source),after:computed(clean),samePixels:JSON.stringify(await pixels(source))===JSON.stringify(await pixels(clean)),original:await object.text(),hash:await a.assetContentHash(object),expectedHash:await a.assetContentHash(file),rows:f.rows.length,uploads:f.counts.uploads};
+   },source);
+   assert.deepEqual(result.after,result.before);assert.equal(result.samePixels,true);
+   assert.deepEqual(result.after.slice(0,5).map(style=>style.fill),['rgb(18, 52, 86)','rgb(255, 0, 255)','rgb(0, 255, 0)','rgb(0, 255, 255)','rgb(171, 205, 239)']);
+   assert.equal(result.after[6].stop,'rgb(255, 0, 0)');assert.equal(result.after[7].stop,'rgb(0, 0, 255)');
+   assert.doesNotMatch(result.clean,/<style\b|\s(?:class|style)=/);assert.match(result.clean,/linearGradient/);
+   assert.equal(result.original,source);assert.equal(result.hash,result.expectedHash);assert.equal(result.rows,1);assert.equal(result.uploads,1);
+  }finally{await browser.close();}
+ });
+ test(name+': class-style vector PDF contains paths and gradient shading, never image objects',async()=>{
+  const browser=await engine.launch({headless:true});
+  try{
+   const page=await browser.newPage();await page.goto('http://127.0.0.1:'+server.address().port);await page.addScriptTag({content:script});
+   const bytes=await page.evaluate(async()=>{const a=window.svgUpload,source='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 40"><style>.st0{fill:url(#paint)}.first{stop-color:#ff0000}.last{stop-color:#0000ff}</style><defs><linearGradient id="paint"><stop class="first"/><stop class="last" offset="1"/></linearGradient></defs><path class="st0" d="M4 4H110V32H4Z"/></svg>',pdf=await a.PDFDocument.create(),data=await a.sourceLogoData(new File([source],'Adobe.svg',{type:'image/svg+xml'})),vector=await a.embedVectorLogo(pdf,data);pdf.addPage([120,40]).drawPage(vector);return [...await pdf.save()];});
+   const pdf=await PDFDocument.load(Uint8Array.from(bytes));let images=0,forms=0,streams='';
+   for(const [,object]of pdf.context.enumerateIndirectObjects())if(object instanceof PDFRawStream){const subtype=object.dict.get(PDFName.of('Subtype'));if(subtype===PDFName.of('Image'))images++;if(subtype===PDFName.of('Form'))forms++;streams+=new TextDecoder().decode(decodePDFRawStream(object).decode());}
+   assert.equal(images,0);assert.ok(forms>0);assert.match(streams,/\/Sh\d+ scn/);assert.match(streams,/\b(?:m|l|re)\b/);
+  }finally{await browser.close();}
+ });
+ test(name+': stylesheet parsing rejects unsafe, unsupported and malformed CSS before any write',async()=>{
+  const browser=await engine.launch({headless:true});
+  try{
+   const page=await browser.newPage();await page.goto('http://127.0.0.1:'+server.address().port);await page.addScriptTag({content:script});
+   const styles=['@import "https://example.test/x.css";','@media screen{path{fill:red}}','@font-face{font-family:x;src:url(https://example.test/font)}','@\\69mport "https://example.test/x.css";','.st0{fill:u\\72l(https://example.test/x)}','.st0{fill:url(https://example.test/x)}','.st0{fill:url(data:image/png;base64,AAAA)}','.st0{fill:var(--paint)}','.st0{fill:expression(alert(1))}','.st0{fill:red!important}','path:hover{fill:red}','g path{fill:red}','path.st0{fill:red}','[id=x]{fill:red}','*{fill:red}','.st0{filter:url(#paint)}','.st0{background-image:url(https://example.test/x)}','.st0{fill:red;garbage}','.st0{fill:red}trailing','.st0{fill:not-a-color}','.st0{fill:revert}','.st0{fill:rgb(1,2,3);stroke:url(#g) url(https://example.test/x)}','.st0{fill:red/*comment*/}','.st0{fill:calc(1)}'];
+   const bodies=styles.map(css=>'<style>'+css+'</style><path class="st0" d="M1 1H5V5H1Z"/>');
+   bodies.push('<style onload="alert(1)">path{fill:red}</style><path d="M1 1H5V5H1Z"/>','<style><script>alert(1)</script></style><path d="M1 1H5V5H1Z"/>','<script>alert(1)</script><path d="M1 1H5V5H1Z"/>','<image href="data:image/png;base64,AAAA"/>','<image href="https://example.test/x.png"/>','<path onload="alert(1)" d="M1 1H5V5H1Z"/>','<path style="fill:red!important" d="M1 1H5V5H1Z"/>','<use href="#shape"/>','<foreignObject/>');
+   const sources=bodies.map(body=>'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10">'+body+'</svg>');
+   sources.push('<!DOCTYPE svg [<!ENTITY x "red">]><svg xmlns="http://www.w3.org/2000/svg"><style>path{fill:&x;}</style><path d="M1 1H5V5H1Z"/></svg>','<?xml-stylesheet href="https://example.test/x.css"?><svg xmlns="http://www.w3.org/2000/svg"><path d="M1 1H5V5H1Z"/></svg>');
+   const result=await page.evaluate(async sources=>{const a=window.svgUpload,results=[];for(const source of sources){const f=a.createCvAssetFixture(document.querySelector('#fixture'));let error='';try{await a.retainPrivateAsset(f.context,new File([source],'Unsafe.svg',{type:'image/svg+xml'}),'icons');}catch(e){error=e.message;}results.push({error,uploads:f.counts.uploads,rows:f.rows.length});}return results;},sources);
+   for(let index=0;index<result.length;index++){assert.ok(result[index].error,'rejected case '+index+': '+sources[index]);assert.equal(result[index].uploads,0);assert.equal(result[index].rows,0);}
+  }finally{await browser.close();}
+ });
+ test(name+': stylesheet selector, declaration, expansion and artwork bounds fail closed',async()=>{
+  const browser=await engine.launch({headless:true});
+  try{
+   const page=await browser.newPage();await page.goto('http://127.0.0.1:'+server.address().port);await page.addScriptTag({content:script});
+   const result=await page.evaluate(()=>{
+    const cases=[Array.from({length:1025},(_,i)=>'.c'+i).join(',')+'{fill:red}', '.st0{'+'fill:red;'.repeat(4097)+'}',Array.from({length:20},(_,i)=>'.c'+i).join(',')+'{'+'fill:red;'.repeat(1000)+'}'];
+    return [...cases.map(css=>'<style>'+css+'</style>'),'<g/>'.repeat(10001)].map(body=>{try{window.svgUpload.logoSvg('<svg xmlns="http://www.w3.org/2000/svg">'+body+'<path d="M1 1H5V5H1Z"/></svg>');return false;}catch{return true;}});
+   });assert.deepEqual(result,[true,true,true,true]);
+  }finally{await browser.close();}
+ });
  test(name+': merged icons and logos reuse one original without changing its stored classification',async()=>{
   const browser=await engine.launch({headless:true});
   try{

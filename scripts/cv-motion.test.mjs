@@ -1,8 +1,16 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import {readFile} from 'node:fs/promises';
 import {cvMotionSections,normalizeCvMotion,cvMotionRule} from '../assets/js/layers/control-center/operations/cv-motion-model.js';
 import config from '../assets/data/control-center/cv-motion.json' with {type:'json'};
 import {normalizeCvPresentation} from '../assets/js/layers/control-center/operations/cv-presentation.js';
+
+test('Motion uses the shared layout dialog and governed toolbar icon, never a profile tab',async()=>{
+ const root=new URL('../assets/js/layers/control-center/operations/',import.meta.url),cv=await readFile(new URL('cv.js',root),'utf8'),layout=await readFile(new URL('cv-layout.js',root),'utf8');
+ assert.doesNotMatch(cv+layout,/bindCvMotionTab|data-cv-part="motion"|control-center-motion-editor/);
+ assert.match(cv,/mode:'motion'/);assert.match(cv,/editLayout\.before\(editMotion\)/);assert.match(cv,/editMotion\.className='ui-icon-button ui-hover-tooltip'/);assert.match(cv,/icon\(motionConfig\.icon\)/);
+ assert.equal((layout.match(/panel\.innerHTML=/g)||[]).length,1);assert.match(layout,/mode='layout'/);assert.match(layout,/motionOnly\?'public':output\.channel\(\)/);assert.match(layout,/Close motion editor/);assert.match(layout,/Edit profile motion/);
+});
 
 test('motion defaults to NONE and produces independent canonical values',()=>{
  for(const value of [undefined,null,[],1,'reveal',{version:2,targets:{name:{effect:'reveal'}}}]){const result=normalizeCvMotion(value);assert.equal(result.version,1);assert.deepEqual(result.sections,{});for(const rule of Object.values(result.targets))assert.equal(rule.effect,'none');}

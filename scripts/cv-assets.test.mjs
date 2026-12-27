@@ -175,6 +175,14 @@ test('PDF compact and custom meters center label/ring groups and apply the custo
  }
  positions.custom.forEach((custom,index)=>{const compact=positions.compact[index],difference=22-config.pdfLayout.gap;assert(Math.abs((custom.right-custom.left)-(compact.right-compact.left)-difference)<.01);assert(Math.abs(custom.left-compact.left+difference/2)<.01);});
 });
+test('PDF compact skill and language lists share consistent name and indicator edges',async()=>{
+ for(const meterView of ['compact','custom']){
+  const {bytes,items}=await page.evaluate(async meterView=>{const p={photo:false,separator:false,languageIcons:false,meterView,meterGap:22},bytes=await window.assets.cvPdf({display_name:'Aligned meters',presentation:p,publicPresentation:p,skills:[{title:'Design',organization:'75%'},{title:'Product strategy',organization:'60%'}],languages:[{title:'English',organization:'Fluent'},{title:'French',organization:'Basic'}]},[{id:'skills',label:'Skills'},{id:'languages',label:'Languages'}],{ring:{width:1,opacity:.25}});return {bytes:Array.from(bytes),items:(await window.inspectAssetPdf(bytes)).flat()};},meterView);
+  const pdf=await PDFDocument.load(Uint8Array.from(bytes)),streams=pdf.getPages()[0].node.Contents();let content='';for(let i=0;i<streams.size();i++)content+=new TextDecoder().decode(decodePDFRawStream(pdf.context.lookup(streams.get(i))).decode());
+  const translations=[...content.matchAll(/1 0 0 1 ([\d.+-]+) ([\d.+-]+) cm/g)].map(match=>({x:Number(match[1]),y:Number(match[2])})).filter(point=>point.x>0&&point.y>0),rings=[...new Map(translations.map(point=>[point.y,point])).values()];assert.equal(rings.length,4);
+  for(const [names,index]of [[['Design','Product strategy'],0],[['English','French'],2]]){const labels=names.map(name=>items.find(item=>item.text===name));assert(labels.every(Boolean));assert(Math.abs(labels[0].x-labels[1].x)<.01);assert(Math.abs(rings[index].x-rings[index+1].x)<.01);}
+ }
+});
 test('existing photos, header and PNG/SVG roles reconcile once across repeated library sessions',async()=>{
  const result=await page.evaluate(async svg=>{
   const a=window.assets,fixture=window.createCvAssetFixture(document.querySelector('.control-center-cv')),canvas=document.createElement('canvas');canvas.width=canvas.height=32;canvas.getContext('2d').fillRect(0,0,32,32);const png=canvas.toDataURL(),photo=canvas.toDataURL('image/jpeg');canvas.getContext('2d').fillStyle='red';canvas.getContext('2d').fillRect(0,0,32,32);const header=canvas.toDataURL('image/jpeg'),vector=await a.sourceLogoData(new File([svg],'Original.svg',{type:'image/svg+xml'}));
