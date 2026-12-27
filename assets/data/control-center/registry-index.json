@@ -106115,8 +106115,8 @@
           "brand": "control-center",
           "evidence": [
             "assets/data/control-center/operations.json",
-            "assets/data/control-center/settings.json",
-            "assets/js/layers/control-center/operations/agreements.js"
+            "assets/data/control-center/preview-actions.json",
+            "assets/data/control-center/settings.json"
           ]
         },
         {
@@ -114227,6 +114227,32 @@
       "usage": []
     },
     {
+      "id": "core/identity/profile/age",
+      "path": "core/identity/profile/age.svg",
+      "publicPath": "/registry/icons/public/assets/core/identity/profile/age.svg",
+      "source": "registry/icons/source/core/identity/profile/age.svg",
+      "tags": [
+        "core",
+        "identity",
+        "profile",
+        "age"
+      ],
+      "category": "core/identity",
+      "hasArtwork": false,
+      "sha256": "73900367b883731f2f55798b8915fc702e7a989d012e4ea5a520e5f821aaf491",
+      "brands": [
+        "control-center"
+      ],
+      "usage": [
+        {
+          "brand": "control-center",
+          "evidence": [
+            "assets/data/control-center/profile-personal.json"
+          ]
+        }
+      ]
+    },
+    {
       "id": "core/identity/profile/artist-profile",
       "path": "core/identity/profile/artist-profile.svg",
       "publicPath": "/registry/icons/public/assets/core/identity/profile/artist-profile.svg",
@@ -114249,6 +114275,34 @@
           "brand": "studio",
           "evidence": [
             "content/account.json"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "core/identity/profile/iran-lion-sun",
+      "path": "core/identity/profile/iran-lion-sun.svg",
+      "publicPath": "/registry/icons/public/assets/core/identity/profile/iran-lion-sun.svg",
+      "source": "registry/icons/source/core/identity/profile/iran-lion-sun.svg",
+      "tags": [
+        "core",
+        "identity",
+        "profile",
+        "iran",
+        "lion",
+        "sun"
+      ],
+      "category": "core/identity",
+      "hasArtwork": true,
+      "sha256": "4ae5e878d1764e1d093d9bb142f4a8bb5cba516acfacebe0208231121a0538fd",
+      "brands": [
+        "control-center"
+      ],
+      "usage": [
+        {
+          "brand": "control-center",
+          "evidence": [
+            "assets/data/control-center/profile-personal.json"
           ]
         }
       ]
@@ -117360,8 +117414,8 @@
           "brand": "control-center",
           "evidence": [
             "assets/data/control-center/chart-controls.json",
-            "assets/js/layers/control-center/operations/dist.js",
-            "assets/js/layers/control-center/operations/help.js"
+            "assets/data/control-center/cv.json",
+            "assets/js/layers/control-center/operations/dist.js"
           ]
         },
         {
@@ -134401,19 +134455,8 @@
       "category": "system/cv",
       "hasArtwork": false,
       "sha256": "f0f046a6dc89f8c70da1f120080d69c219bfcf48d0448b0bcef3186dbeb45944",
-      "brands": [
-        "control-center"
-      ],
-      "usage": [
-        {
-          "brand": "control-center",
-          "evidence": [
-            "assets/data/control-center/cv.json",
-            "assets/js/layers/control-center/operations/dist.js",
-            "assets/js/layers/control-center/operations/public-cv.dist.js"
-          ]
-        }
-      ]
+      "brands": [],
+      "usage": []
     },
     {
       "id": "system/cv/links",
@@ -134582,6 +134625,7 @@
         {
           "brand": "control-center",
           "evidence": [
+            "assets/data/control-center/cv-motion.json",
             "assets/data/control-center/registry-categories.json",
             "assets/js/layers/control-center/operations/dist.js"
           ]

@@ -1,6 +1,6 @@
 # Control Center Help
 
-Version 0.1.0 · Build 6e95c338fcc1e264
+Version 0.1.0 · Build 7c41fc682c752a92
 
 Generated from `assets/data/control-center/help.json`. Do not edit this document directly.
 
@@ -94,13 +94,13 @@ A saved draft or completed review is not delivery to music services. Distributio
 
 Preview optional motion for your public profile.
 
-Open Professional profile → Motion, beside Graphics. Motion starts at None and applies only to the public profile, never its PDF. Edit layout also offers Motion controls for the public format.
+Open Professional profile and choose Motion in the toolbar, before Edit layout. The motion editor has settings on the left and a device preview on the right. Motion starts at None and applies only to the public profile, never its PDF. Edit layout also offers Motion controls for the public format.
 
 Choose Reveal for the portrait, name, professional title, navigation, More panel, section content or meters. Each target has its own duration, direction, fade and starting scale. Leave duration empty to use shared timing. More panel exit has separate controls and is off by default.
 
 Use Motion section to override section content and meters for one section. Use global motion restores inheritance. Replay preview runs the visible selection again. The preview uses the public profile renderer and offers device sizes.
 
-Reduced-motion preferences and printing show content without these animations. Edits save privately; publish or update the public profile to share them.
+Reduced-motion preferences and printing show content without these animations. Save keeps the editor open. Edits save privately; publish or update the public profile to share them.
 
 ### Write and reuse internal documents
 
