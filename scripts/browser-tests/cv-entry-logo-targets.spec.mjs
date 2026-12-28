@@ -35,10 +35,11 @@ test.beforeAll(async()=>{
    if(!workerUrl){workerUrl=URL.createObjectURL(new Blob([worker],{type:'text/javascript'}));GlobalWorkerOptions.workerSrc=workerUrl;}
    const bytes=await cvPdf(window.targetCv,[window.targetSection],{ring:percentageRingTokens(document.getElementById('target-profile'))}),task=getDocument({data:bytes,isEvalSupported:false});
    try{
-    const pdf=await task.promise,result={texts:[],images:[]};
+    const pdf=await task.promise,result={texts:[],images:[],links:[]};
     const multiply=(a,b)=>[a[0]*b[0]+a[2]*b[1],a[1]*b[0]+a[3]*b[1],a[0]*b[2]+a[2]*b[3],a[1]*b[2]+a[3]*b[3],a[0]*b[4]+a[2]*b[5]+a[4],a[1]*b[4]+a[3]*b[5]+a[5]];
     for(let pageNumber=1;pageNumber<=pdf.numPages;pageNumber++){
      const page=await pdf.getPage(pageNumber),content=await page.getTextContent(),ops=await page.getOperatorList();
+     result.links.push(...(await page.getAnnotations()).filter(item=>item.subtype==='Link').map(item=>({url:item.url,page:pageNumber})));
      result.texts.push(...content.items.map(item=>{const style=content.styles[item.fontName]||{};return {text:item.str,x:item.transform[4],y:item.transform[5],height:item.height,centerY:item.transform[5]+item.height*((style.ascent??1)+(style.descent??0))/2,page:pageNumber};}));
      let matrix=[1,0,0,1,0,0];const stack=[];
      for(let i=0;i<ops.fnArray.length;i++){
@@ -149,4 +150,12 @@ test('PDF section heading keeps its first employer and title together near a pag
   expect(title.page,'First title must stay with Experience at '+lines+' biography lines').toBe(heading.page);expect(employer.page,'First employer must stay with Experience at '+lines+' biography lines').toBe(heading.page);
  }
  expect(moved,'Boundary fixture must force the section onto a later page').toBe(true);
+});
+test('PDF external links stay with the last description line at page boundaries',async({page})=>{
+ test.setTimeout(60000);
+ for(const lines of [30,32,34,36,38,40]){
+  await page.evaluate(lines=>{window.mountEntryTarget('experience','icon','title','both');window.targetCv.summary=Array.from({length:lines},(_,index)=>'Biography boundary filler '+index).join('\n');Object.assign(window.targetCv.experience[0],{location:'Zagreb',description:'First description line\nFinal description line',url:'https://example.test/project'});},lines);
+  const drawing=await page.evaluate(()=>window.inspectTargetPdf()),last=drawing.texts.find(item=>item.text==='Final description line'),link=drawing.links.find(item=>item.url==='https://example.test/project');
+  expect(last).toBeTruthy();expect(link).toBeTruthy();expect(link.page,'External link must stay with its description at '+lines+' biography lines').toBe(last.page);
+ }
 });
