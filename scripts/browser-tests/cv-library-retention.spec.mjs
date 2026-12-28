@@ -23,7 +23,7 @@ async function fixture(page,{storageError=false,source=svg}={}){
    return send(input,options);
   };
  });
- await page.route('**/asset-retention-fixture',route=>route.fulfill({contentType:'text/html',body:'<!doctype html><section class="control-center-cv"><div id="library"></div><section id="entry"></section><p id="entry-status"></p></section><script type="module" src="/asset-retention-fixture.js"></script>'}));
+ await page.route('**/asset-retention-fixture',route=>route.fulfill({contentType:'text/html',body:'<!doctype html><main class="control-center-app"><section class="control-center-cv"><div id="library"></div><section id="entry"></section><p id="entry-status"></p></section></main><script type="module" src="/asset-retention-fixture.js"></script>'}));
  await page.route('**/asset-retention-fixture.js',route=>route.fulfill({contentType:'text/javascript',body:bundle}));
  await page.route('https://asset-fixture.invalid/**',async route=>{
   const request=route.request(),url=new URL(request.url());
@@ -112,6 +112,8 @@ test('Library icon chooser keeps a regular heading and no extra list-bottom padd
  await expect(dialog.getByRole('radio')).toHaveCount(1);
  await expect(dialog.getByRole('heading',{name:'Choose an icon',exact:true})).toHaveCSS('font-weight','400');
  await expect(dialog.getByRole('radiogroup')).toHaveCSS('padding-bottom','0px');
+ await expect(dialog).toHaveCSS('padding-bottom','0px');
+ const bottomGap=await dialog.evaluate(node=>node.getBoundingClientRect().bottom-node.querySelector('[role=radiogroup]').getBoundingClientRect().bottom-parseFloat(getComputedStyle(node).borderBottomWidth));expect(Math.abs(bottomGap)).toBeLessThan(1);
  const bounds=await dialog.locator('header').evaluate(node=>[...node.children].map(child=>{const box=child.getBoundingClientRect();return {left:box.left,right:box.right,center:box.top+box.height/2};}));
  expect(bounds[0].right).toBeLessThanOrEqual(bounds[1].left);expect(bounds[1].right).toBeLessThanOrEqual(bounds[2].left);
  expect(Math.abs(bounds[0].center-bounds[2].center)).toBeLessThan(1);
