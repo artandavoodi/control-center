@@ -6,6 +6,9 @@ const shared={'assets/js/layers/control-center/operations/shared/colour-field.js
 shared['assets/js/layers/control-center/operations/shared/preview-viewport.js']='app/preview-viewport.js';
 shared['assets/css/layers/control-center/shared/preview-viewport.css']='app/preview-viewport.css';
 shared['assets/js/layers/control-center/operations/shared/logo-asset.js']='app/logo-asset.js';
+shared['assets/js/layers/control-center/operations/shared/nationality-picker.js']='app/shared/nationality-picker.js';
+shared['assets/css/layers/control-center/shared/nationality-picker.css']='app/shared/nationality-picker.css';
+shared['assets/data/control-center/nationalities.json']='content/nationalities.json';
 if(process.argv.includes('--sync')){
  const revision=execFileSync('git',['-C',source,'rev-parse','HEAD'],{encoding:'utf8'}).trim();
  const read=path=>JSON.parse(execFileSync('git',['-C',source,'show',revision+':'+path],{encoding:'utf8'}));

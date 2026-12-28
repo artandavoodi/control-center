@@ -18,10 +18,11 @@
  "tokens":{"duration":"--duration-base","easing":"--ease-standard","distance":"--spacing-sm"},
  "targets":[
   {"id":"portrait","label":"Portrait","selector":".control-center-cv-public-portrait"},
+  {"id":"portraitPreview","label":"Fullscreen portrait preview","supportsExit":true,"labels":{"exit":"Animate portrait preview exit"},"defaults":{"effect":"reveal","duration":null,"direction":"none","fade":true,"scale":95,"exit":true,"exitEffect":"reveal","exitDuration":null,"exitDirection":"none","exitFade":true,"exitScale":95}},
   {"id":"name","label":"Name","selector":".control-center-cv-public-name > h1"},
   {"id":"title","label":"Professional title","selector":".control-center-cv-public-name > p"},
   {"id":"navigation","label":"Navigation","selector":"[data-public-sections] > [role=tablist]"},
-  {"id":"more","label":"More panel"},
+  {"id":"more","label":"More panel","supportsExit":true},
   {"id":"panel","label":"Tab content (whole panel)","selector":"[data-workspace-panel]"},
   {"id":"entries","label":"Individual entries","selector":"[data-workspace-panel] > *"},
   {"id":"links","label":"Links","selector":"[data-public-links-footer] a, [data-workspace-panel] a"},

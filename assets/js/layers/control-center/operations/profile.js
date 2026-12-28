@@ -5,7 +5,7 @@ import {profileEmailMarkup,emailChangeMarkup,bindProfileEmail} from './profile-e
 import {monochromeIcon} from './assets.js';
 import {countries} from './shared/identity-fields.js';
 import {profilePhoneMarkup,bindProfilePhone} from './profile-phone.js';
-import {personalFields,personalValues} from './profile-personal.js';
+import {personalFields,personalValues,bindPersonalFields} from './profile-personal.js';
 export async function mountProfile({content,client,user,staff,e,icon,onReset,isCurrent}){
  const response=await client.from('control_center_profiles').select('first_name,last_name,display_name,phone,location,country_code,date_of_birth,nationality,place_of_birth,personal_visibility').eq('account_id',user.id).maybeSingle();
  if(response.error)throw Error('Your profile could not be loaded. Please try again.');
@@ -19,6 +19,7 @@ export async function mountProfile({content,client,user,staff,e,icon,onReset,isC
  <section class="control-center-review"><h3>Assigned responsibilities</h3><dl><dt>Level</dt><dd>${e(staff.is_owner?'CEO / Owner':staff.authority_level?.replaceAll('_',' ')||'Staff')}</dd><dt>Department</dt><dd>${e(staff.department||'Not assigned')}</dd><dt>Office</dt><dd>${e(staff.office||'Not assigned')}</dd></dl><p>Assignments and access are managed by your authorized manager.</p></section>
  </section>`;
  const status=content.querySelector('[data-profile-status]');
+ bindPersonalFields(content.querySelector('[data-personal-profile]'),icon);
  bindProfileEmail({content,client,user});bindProfilePhone({content,client,user,profile,isCurrent,e});
  bindProfilePhoto({content,client,user,isCurrent,status});
  content.querySelector('[data-personal-profile]').addEventListener('submit',async event=>{

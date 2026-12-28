@@ -1,4 +1,5 @@
 {
+  "photoViewer":{"title":"Profile photo","open":"Open profile photo","close":"Close photo","loading":"Opening photo","error":"The photo could not be opened."},
   "maxBytes": 500000,
   "autosaveDelay": 1000,
   "sectionOrder":{"label":"Section order","icon":"core/actions/drag/drag.svg","visibilityLabel":"Show {section}","layoutNotice":"Applies to this layout only."},

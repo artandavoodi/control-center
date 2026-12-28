@@ -1,5 +1,6 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
+import {readFile} from 'node:fs/promises';
 import {calendarAge,formatProfileDate,profileDateMarkup,projectBirthDetails,normalizeDatePrecision,normalizeDobDisplay} from '../assets/js/layers/control-center/operations/cv-presentation-dates.js';
 import {publicPersonalDetails,personalDetailItems,personalDetailsMarkup} from '../assets/js/layers/control-center/operations/profile-personal.js';
 import {normalizeCvPresentation} from '../assets/js/layers/control-center/operations/cv-presentation.js';
@@ -10,8 +11,13 @@ const e=value=>String(value).replaceAll('&','&amp;').replaceAll('"','&quot;').re
 
 test('Profile nationality uses its display name and local historical flag without changing country codes',()=>{
  const items=personalDetailItems({nationality:'IR'});assert.equal(items[0].value,'Iranian');assert.equal(items[0].icon,'core/identity/profile/iran-lion-sun.svg');assert.equal(items[0].preserveColor,true);
- const markup=personalDetailsMarkup({nationality:'IR'},e,()=>'<svg></svg>');assert.match(markup,/control-center-nationality-flag/);assert.doesNotMatch(markup,/Islamic Republic|🇮🇷/);
+ const markup=personalDetailsMarkup({nationality:'IR'},e,()=>'<svg></svg>');assert.match(markup,/ui-nationality-flag/);assert.doesNotMatch(markup,/control-center-nationality-flag|Islamic Republic|🇮🇷/);
  assert.notEqual(personalDetailItems({birth_age:34},{dobDisplay:'age'})[0].icon,personalDetailItems({date_of_birth:'1992-10-07'})[0].icon);
+});
+
+test('Nationality picker binds only nationality and reads the shared catalog without migrating stored codes',async()=>{
+ const source=await readFile(new URL('../assets/js/layers/control-center/operations/profile-personal.js',import.meta.url),'utf8'),profile=await readFile(new URL('../assets/js/layers/control-center/operations/profile.js',import.meta.url),'utf8'),personal=JSON.parse(await readFile(new URL('../assets/data/control-center/profile-personal.json',import.meta.url),'utf8'));
+ assert.match(source,/shared\/nationality-picker\.js/);assert.match(source,/nationalities\.json/);assert.match(source,/select\[name="nationality"\]/);assert.match(source,/value:country\.code/);assert.match(source,/flagSrc:assetUrl/);assert.match(source,/flagText:country\.flag/);assert.doesNotMatch(source,/nationalityDisplay|country_code/);assert.equal(Object.hasOwn(personal,'nationalityDisplay'),false);assert.match(profile,/bindPersonalFields\(content\.querySelector\('\[data-personal-profile\]'\),icon\)/);
 });
 
 test('Skills and language layouts retain bounded compact view preferences',()=>{

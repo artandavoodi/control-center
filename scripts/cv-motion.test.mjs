@@ -12,8 +12,9 @@ test('Motion uses the shared layout dialog and governed toolbar icon, never a pr
  assert.equal((layout.match(/panel\.innerHTML=/g)||[]).length,1);assert.match(layout,/mode='layout'/);assert.match(layout,/motionOnly\?'public':output\.channel\(\)/);assert.match(layout,/Close motion editor/);assert.match(layout,/Edit profile motion/);
 });
 
-test('motion defaults to NONE and produces independent canonical values',()=>{
- for(const value of [undefined,null,[],1,'reveal',{version:2,targets:{name:{effect:'reveal'}}}]){const result=normalizeCvMotion(value);assert.equal(result.version,1);assert.deepEqual(result.sections,{});for(const rule of Object.values(result.targets))assert.equal(rule.effect,'none');}
+test('motion keeps sections static by default and gives the portrait viewer an independent reveal',()=>{
+ for(const value of [undefined,null,[],1,'reveal',{version:2,targets:{name:{effect:'reveal'}}}]){const result=normalizeCvMotion(value);assert.equal(result.version,1);assert.deepEqual(result.sections,{});for(const [target,rule] of Object.entries(result.targets))assert.equal(rule.effect,target==='portraitPreview'?'reveal':'none');}
+ assert.equal(normalizeCvMotion().targets.portraitPreview.exit,true);assert.equal(normalizeCvMotion(undefined,{channel:'pdf'}).targets.portraitPreview.effect,'none');
  const first=normalizeCvMotion(),second=normalizeCvMotion();first.targets.name.fade=true;assert.equal(second.targets.name.fade,false);
 });
 test('motion normalizes only fixed keys and clamps finite numbers without coercion',()=>{

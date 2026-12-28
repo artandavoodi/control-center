@@ -244,6 +244,34 @@ test('backfill adopts a legacy raw original without adding a derived duplicate',
   const profile={presentation:{brandLogos:{wordmark:await a.sourceLogoData(file)}}};await a.synchronizeProfileAssets(fixture.context,profile);await a.synchronizeProfileAssets({...fixture.context},profile);return {count:fixture.rows.length,uploads:fixture.counts.uploads,id:fixture.rows[0].id===id,name:fixture.rows[0].filename,hash:fixture.rows[0].content_sha256,rawHash:await a.assetContentHash(file),text:await fixture.objects.get('control-center-cv-files/'+fixture.user.id+'/'+id).text()===raw};
  },svg);assert.equal(result.count,1);assert.equal(result.uploads,0);assert.equal(result.id,true);assert.equal(result.name,'Original.svg');assert.equal(result.hash,result.rawHash);assert.equal(result.text,true);
 });
+test('two certificates reuse the exact vector source through raw and legacy derivative hash aliases',async()=>{
+ const results=await page.evaluate(async svg=>{
+  const a=window.assets,results=[];
+  for(const identity of ['raw','derivative','older-codec']){
+   const fixture=window.createCvAssetFixture(document.querySelector('.control-center-cv')),raw='<?xml version="1.0"?>\n<!-- original editor export -->\n'+svg,file=new File([raw],'GoogleCoursera.svg',{type:'image/svg+xml'}),data=await a.sourceLogoData(file),derived=await(await fetch(data)).blob(),rawHash=await a.assetContentHash(file),derivedHash=await a.assetContentHash(derived),id=crypto.randomUUID();
+   fixture.rows.push({id,account_id:fixture.user.id,filename:file.name,asset_kind:'logos',mime_type:file.type,byte_size:file.size,revision:1,content_sha256:identity==='raw'?rawHash:identity==='derivative'?derivedHash:'0'.repeat(64)});fixture.objects.set('control-center-cv-files/'+fixture.user.id+'/'+id,file);
+   const profile={certifications:[{title:'First certificate',logos:{icon:data}},{title:'Second certificate',logos:{icon:data},logo:data}]};
+   await a.synchronizeProfileAssets(fixture.context,profile);await a.synchronizeProfileAssets({...fixture.context},profile);
+   const opened=await a.downloadLogoAsset(fixture.context,fixture.rows[0]),encoded=await a.encodeCvLogo(opened,{existing:true});
+   fixture.context.readProfiles=()=>[{},profile];const inUse=await a.profileAssetInUse(fixture.context,fixture.rows[0]);
+   const pdf=await a.PDFDocument.create(),vector=await a.embedVectorLogo(pdf,encoded);pdf.addPage([240,80]).drawPage(vector);
+   results.push({identity,rows:fixture.rows.length,uploads:fixture.counts.uploads,id:fixture.rows[0].id===id,kind:fixture.rows[0].asset_kind,hash:fixture.rows[0].content_sha256,rawHash,distinctHash:rawHash!==derivedHash,original:await fixture.objects.get('control-center-cv-files/'+fixture.user.id+'/'+id).text()===raw,vector:encoded.startsWith('data:image/svg+xml;base64,'),sameProfileSource:encoded===data,inUse,pdf:[...await pdf.save()]});
+  }
+  return results;
+ },svg);
+ for(const result of results){assert.equal(result.rows,1,result.identity);assert.equal(result.uploads,0);assert.equal(result.id,true);assert.equal(result.kind,'logos');assert.equal(result.hash,result.rawHash);assert.equal(result.distinctHash,true);assert.equal(result.original,true);assert.equal(result.vector,true);assert.equal(result.sameProfileSource,true);assert.equal(result.inUse,true);
+  const pdf=await PDFDocument.load(Uint8Array.from(result.pdf));let images=0,forms=0;for(const [,object]of pdf.context.enumerateIndirectObjects())if(object instanceof PDFRawStream){if(object.dict.get(PDFName.of('Subtype'))===PDFName.of('Image'))images++;if(object.dict.get(PDFName.of('Subtype'))===PDFName.of('Form'))forms++;}assert.equal(images,0);assert.ok(forms>0);
+ }
+});
+test('visually identical SVG and PNG remain separate originals while both certificates reuse each exact source',async()=>{
+ const result=await page.evaluate(async svg=>{
+  const a=window.assets,fixture=window.createCvAssetFixture(document.querySelector('.control-center-cv')),vector=new File([svg],'GoogleCoursera.svg',{type:'image/svg+xml'}),vectorData=await a.sourceLogoData(vector),image=new Image();image.src=vectorData;await image.decode();
+  const canvas=document.createElement('canvas');canvas.width=image.naturalWidth;canvas.height=image.naturalHeight;canvas.getContext('2d').drawImage(image,0,0);const raster=new File([await new Promise(resolve=>canvas.toBlob(resolve,'image/png'))],'GoogleCoursera.png',{type:'image/png'});
+  const vectorRow=await a.retainLogoAsset(fixture.context,vector,'icons'),rasterRow=await a.retainLogoAsset(fixture.context,raster,'icons'),pngData=await a.sourceLogoData(raster);
+  for(const data of [vectorData,pngData]){const profile={certifications:[{title:'First certificate',logos:{icon:data}},{title:'Second certificate',logos:{icon:data}}]};await a.synchronizeProfileAssets(fixture.context,profile);await a.synchronizeProfileAssets({...fixture.context},profile);}
+  return {rows:fixture.rows.length,uploads:fixture.counts.uploads,distinct:vectorRow.id!==rasterRow.id,formats:fixture.rows.map(row=>row.mime_type).sort(),vectorExact:await fixture.objects.get('control-center-cv-files/'+fixture.user.id+'/'+vectorRow.id).text()===svg,pngExact:await a.assetContentHash(fixture.objects.get('control-center-cv-files/'+fixture.user.id+'/'+rasterRow.id))===await a.assetContentHash(raster),pngUnchanged:pngData===await a.blobData(raster)};
+ },svg);assert.deepEqual(result,{rows:2,uploads:2,distinct:true,formats:['image/png','image/svg+xml'],vectorExact:true,pngExact:true,pngUnchanged:true});
+});
 test('delete usage check recognizes derived SVG in draft, saved and published profiles',async()=>{
  const result=await page.evaluate(async svg=>{
   const a=window.assets,fixture=window.createCvAssetFixture(document.querySelector('.control-center-cv')),file=new File(['<?xml version="1.0"?>'+svg],'Original.svg',{type:'image/svg+xml'}),retained=await a.retainLogoAsset(fixture.context,file),row=fixture.rows.find(row=>row.id===retained.id),published={publicPresentation:{brandLogos:{wordmark:await a.sourceLogoData(file)}}};let profiles=[{},published];fixture.context.readProfiles=()=>profiles;

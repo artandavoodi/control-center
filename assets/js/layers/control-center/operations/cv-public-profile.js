@@ -15,8 +15,10 @@ import {profileDateMarkup} from './cv-presentation-dates.js';
 import {displayedEntry} from './cv-entry-display.js';
 import {applyProfileLayoutVariables,profileLinkAttributes,profileLinkTooltipClass} from './cv-presentation-layout.js';
 import {bindCvMotion} from './cv-motion-runtime.js';
+import {bindProfilePhotoView} from './cv-photo-view.js';
 const mountedChrome=new WeakMap();
 const mountedMotion=new WeakMap();
+const mountedPortrait=new WeakMap();
 
 function entryMarkup(row,e,{logoColumn=false,documents='',icon,certification=false,presentation={}}={}){
  row=displayedEntry(row);
@@ -34,6 +36,7 @@ function profileLinksMarkup(cv,p,e,icon){
 }
 
 export function mountCvPublicProfile({host,cv,e,icon,toolbar,documents=true,previewActions=[],chrome=true,themeControls=true,documentUrl}){
+ mountedPortrait.get(host)?.();mountedPortrait.delete(host);
  mountedMotion.get(host)?.destroy();
  cv=visibleCv(cv);
  initHoverTooltips(host.ownerDocument);
@@ -44,6 +47,7 @@ export function mountCvPublicProfile({host,cv,e,icon,toolbar,documents=true,prev
  const template=host.ownerDocument.createElement('template');template.innerHTML=markup;let root=template.content.firstElementChild;const previous=host.querySelector(':scope > .control-center-cv-public-profile'),masthead=previous?.querySelector(':scope > .control-center-cv-public-masthead');
  if(previous&&masthead){const replacement=root.querySelector('.control-center-cv-public-masthead'),logo=replacement.querySelector('.control-center-cv-public-logo');masthead.querySelector('.control-center-cv-public-logo')?.remove();if(logo)masthead.append(logo);for(const child of [...previous.children])if(child!==masthead)child.remove();for(const child of [...root.children])if(child!==replacement)previous.append(child);previous.dataset.publicPhoto=root.dataset.publicPhoto;root=previous;}else{host.replaceChildren(root);mountedChrome.delete(host);}
  applyProfileLayoutVariables(root,p);
+ mountedPortrait.set(host,bindProfilePhotoView({root,readMotion:()=>mountedMotion.get(host),labels:config.photoViewer}));
  let linksFooter;
  if(p.publicLinksPlacement==='footer'&&!p.hiddenSections?.includes('links')&&cvLinks(cv).length){linksFooter=host.ownerDocument.createElement('footer');linksFooter.dataset.publicLinksFooter='';linksFooter.hidden=true;linksFooter.setAttribute('aria-label',config.linksLabel);linksFooter.innerHTML=profileLinksMarkup(cv,p,e,icon);root.append(linksFooter);}
  const brand=root.querySelector('.control-center-cv-public-logo'),name=root.querySelector('.control-center-cv-public-name h1 > img');if(brand)brand.dataset.logoRole=p.brandLogoRole||'wordmark';if(name)name.dataset.logoRole=p.nameLogoRole||'wordmark';

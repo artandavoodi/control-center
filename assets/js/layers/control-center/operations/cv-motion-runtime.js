@@ -4,7 +4,7 @@ import {normalizeCvMotion} from './cv-motion-model.js';
 const mounted=new WeakMap();
 export function bindCvMotion({root,value,channel='public',morePanel=null}){
  mounted.get(root)?.destroy();
- const window=root.ownerDocument.defaultView,reduced=window.matchMedia('(prefers-reduced-motion: reduce)'),print=window.matchMedia('print'),animations=new Map();let preferences=normalizeCvMotion(value,{channel}),seen=new WeakSet(),disposed=false,frame=0,closing=null,closeNow=null,closeTimer;
+ const window=root.ownerDocument.defaultView,reduced=window.matchMedia('(prefers-reduced-motion: reduce)'),print=window.matchMedia('print'),animations=new Map(),dialogs=new Map();let preferences=normalizeCvMotion(value,{channel}),seen=new WeakSet(),disposed=false,frame=0;
  const publicRoot=()=>channel==='public'&&root.matches('.control-center-cv-public-profile');
  const immediate=()=>!publicRoot()||reduced.matches||print.matches||Number(window.getComputedStyle(root).getPropertyValue('--accessibility-motion-reduced'))>0;
  const visible=node=>node.isConnected&&!node.closest('[hidden]')&&node.getClientRects().length>0&&window.getComputedStyle(node).visibility!=='hidden';
@@ -29,7 +29,7 @@ export function bindCvMotion({root,value,channel='public',morePanel=null}){
   return results;
  }
  const activePanel=()=>root.querySelector('[data-workspace-panel]:not([hidden])');
- const nodes=target=>target.id==='more'?(morePanel?[morePanel]:[]):[...root.querySelectorAll(target.selector)];
+ const nodes=target=>target.id==='more'?(morePanel?[morePanel]:[]):target.selector?[...root.querySelectorAll(target.selector)]:[...dialogs].filter(([,state])=>state.target===target.id).map(([panel])=>panel);
  const sectionOf=node=>node.closest('[data-workspace-panel]')?.dataset.workspacePanel||(node.closest('[data-public-links-footer]')?activePanel()?.dataset.workspacePanel:undefined);
  function rule(target,node){return preferences.sections[sectionOf(node)]?.[target]||preferences.targets[target];}
  function play(target,node){
@@ -61,17 +61,26 @@ export function bindCvMotion({root,value,channel='public',morePanel=null}){
   if(records.some(record=>record.type==='attributes'||[...record.addedNodes].some(node=>node.nodeType===1)))schedule();
  });
  function observe(){observer.observe(root,{childList:true,subtree:true,attributes:true,attributeFilter:['hidden']});if(morePanel)observer.observe(morePanel,{attributes:true,attributeFilter:['open']});}
- function motionPreference(){if(immediate()){cancel();closeNow?.();}else{seen=new WeakSet();schedule();}}
- const beforePrint=()=>{cancel();closeNow?.();};reduced.addEventListener('change',motionPreference);print.addEventListener('change',motionPreference);window.addEventListener('beforeprint',beforePrint);
- function enterMore(){if(morePanel){seen.add(morePanel);cancel(morePanel);run(morePanel,preferences.targets.more);}}
- function closeMore(close=()=>morePanel?.close()){
-  if(closing)return closing;
-  if(!morePanel||immediate()||!preferences.targets.more.exit||preferences.targets.more.exitEffect==='none'){close();return Promise.resolve();}
-  const settings=preferences.targets.more,exit=Object.fromEntries(Object.keys(config.defaults).map(field=>[field,settings['exit'+field[0].toUpperCase()+field.slice(1)]]));cancel(morePanel);const pending=run(morePanel,exit,{exit:true});
+ function finishClosings(){for(const state of dialogs.values())state.finish?.();}
+ function motionPreference(){if(immediate()){cancel();finishClosings();}else{seen=new WeakSet();schedule();}}
+ const beforePrint=()=>{cancel();finishClosings();};reduced.addEventListener('change',motionPreference);print.addEventListener('change',motionPreference);window.addEventListener('beforeprint',beforePrint);
+ function trackDialog(panel,target){
+  let state=dialogs.get(panel);if(state)return state;
+  state={target,closing:null,finish:null,closed:()=>{cancel(panel);seen.delete(panel);state.finish?.();panel.removeEventListener('close',state.closed);dialogs.delete(panel);}};
+  dialogs.set(panel,state);panel.addEventListener('close',state.closed);return state;
+ }
+ function enterDialog(panel,target){if(!panel||disposed)return;trackDialog(panel,target);seen.add(panel);cancel(panel);run(panel,preferences.targets[target]);}
+ function closeDialog(panel,target,close){
+  if(!panel||disposed){close();return Promise.resolve();}
+  const state=trackDialog(panel,target);if(state.closing)return state.closing;
+  if(immediate()||!preferences.targets[target].exit||preferences.targets[target].exitEffect==='none'){cancel(panel);close();return Promise.resolve();}
+  const settings=preferences.targets[target],exit=Object.fromEntries(Object.keys(config.defaults).map(field=>[field,settings['exit'+field[0].toUpperCase()+field.slice(1)]]));cancel(panel);const pending=run(panel,exit,{exit:true});
   if(!pending.length){close();return Promise.resolve();}
   // A paused or detached animation must never leave the modal trapping focus.
-  closing=new Promise(resolve=>{let done=false;closeNow=()=>{if(done)return;done=true;window.clearTimeout(closeTimer);cancel(morePanel);close();resolve();};closeTimer=window.setTimeout(closeNow,(exit.duration??timing().duration)+config.limits.duration[0]);Promise.all(pending.map(animation=>animation.finished.catch(()=>{}))).then(()=>closeNow?.());}).finally(()=>{closing=null;closeNow=null;});return closing;
+  const closing=new Promise(resolve=>{let done=false,timer;const finish=()=>{if(done)return;done=true;window.clearTimeout(timer);cancel(panel);close();resolve();};state.finish=finish;timer=window.setTimeout(finish,(exit.duration??timing().duration)+config.limits.duration[0]);Promise.all(pending.map(animation=>animation.finished.catch(()=>{}))).then(finish);}).finally(()=>{if(state.closing===closing){state.closing=null;state.finish=null;}});state.closing=closing;return closing;
  }
+ const enterMore=()=>enterDialog(morePanel,'more');
+ const closeMore=(close=()=>morePanel?.close())=>closeDialog(morePanel,'more',close);
  function moreToggle(event){if(event.newState==='open')enterMore();else if(morePanel)cancel(morePanel);}
  morePanel?.addEventListener('toggle',moreToggle);
  const api={
@@ -83,7 +92,9 @@ export function bindCvMotion({root,value,channel='public',morePanel=null}){
   },
   update(value){preferences=normalizeCvMotion(value,{channel});api.replay();},
   enterMore,closeMore,
-  destroy(){if(disposed)return;disposed=true;observer.disconnect();window.cancelAnimationFrame(frame);cancel();closeNow?.();reduced.removeEventListener('change',motionPreference);print.removeEventListener('change',motionPreference);window.removeEventListener('beforeprint',beforePrint);morePanel?.removeEventListener('toggle',moreToggle);if(mounted.get(root)===api)mounted.delete(root);}
+  enterPortrait:panel=>enterDialog(panel,'portraitPreview'),
+  closePortrait:(panel,close=()=>panel?.close())=>closeDialog(panel,'portraitPreview',close),
+  destroy(){if(disposed)return;disposed=true;observer.disconnect();window.cancelAnimationFrame(frame);cancel();for(const [panel,state]of [...dialogs]){state.finish?.();if(state.target==='portraitPreview'&&panel.open)panel.close();panel.removeEventListener('close',state.closed);}dialogs.clear();reduced.removeEventListener('change',motionPreference);print.removeEventListener('change',motionPreference);window.removeEventListener('beforeprint',beforePrint);morePanel?.removeEventListener('toggle',moreToggle);if(mounted.get(root)===api)mounted.delete(root);}
  };
  observe();mounted.set(root,api);refresh();return api;
 }

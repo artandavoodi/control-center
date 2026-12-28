@@ -1,6 +1,6 @@
 {
   "source": "artandavoodi/artanrecords-studio",
-  "revision": "05dfab30083e6d31e72c5e758a45aaad654fbf95",
+  "revision": "eed16376a2a087a4fc00267e73967d39163e6e6d",
   "views": [
     {
       "id": "desktop",
@@ -59,6 +59,18 @@
     "assets/js/layers/control-center/operations/shared/logo-asset.js": {
       "source": "app/logo-asset.js",
       "sha256": "00f4fb5daa50fe158669c65a52c140d3477b87e72255dfb90069494c6d32cbbe"
+    },
+    "assets/js/layers/control-center/operations/shared/nationality-picker.js": {
+      "source": "app/shared/nationality-picker.js",
+      "sha256": "b26b042608d91742869421a91f55e822f125e152ff555fdfdec92245076f7ed9"
+    },
+    "assets/css/layers/control-center/shared/nationality-picker.css": {
+      "source": "app/shared/nationality-picker.css",
+      "sha256": "f680329e199249def72ae4fe0462785b65726e23638675f5b6692cc576a59f2c"
+    },
+    "assets/data/control-center/nationalities.json": {
+      "source": "content/nationalities.json",
+      "sha256": "ca37c3b07669df1913489f764eca6efcf2548b6fb099781d728d2c107dfa533d"
     }
   },
   "sha256": "e4f4e4471a5a488cf4b98a49dc156351faa2bfb52234f0d45a1f1f4ef2490749"
