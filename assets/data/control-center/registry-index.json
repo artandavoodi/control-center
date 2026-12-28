@@ -114298,15 +114298,23 @@
       "hasArtwork": true,
       "sha256": "4ae5e878d1764e1d093d9bb142f4a8bb5cba516acfacebe0208231121a0538fd",
       "brands": [
-        "control-center"
+        "control-center",
+        "studio",
+        "artanrecords"
       ],
       "usage": [
         {
           "brand": "control-center",
           "evidence": [
-            "assets/data/control-center/profile-personal.json",
+            "assets/data/control-center/nationalities.json",
             "assets/js/layers/control-center/operations/dist.js",
             "assets/js/layers/control-center/operations/public-cv.dist.js"
+          ]
+        },
+        {
+          "brand": "studio",
+          "evidence": [
+            "content/nationalities.json"
           ]
         }
       ]
@@ -118525,7 +118533,9 @@
         {
           "brand": "control-center",
           "evidence": [
-            "assets/data/control-center/profile-personal.json"
+            "assets/data/control-center/profile-personal.json",
+            "assets/js/layers/control-center/operations/dist.js",
+            "assets/js/layers/control-center/operations/public-cv.dist.js"
           ]
         },
         {
@@ -126865,18 +126875,8 @@
       "category": "layers/website",
       "hasArtwork": false,
       "sha256": "5c9755e15b116cb92d3b00fdf231b6b5cd33cd320fe4576f7c1321c41545d0b1",
-      "brands": [
-        "control-center"
-      ],
-      "usage": [
-        {
-          "brand": "control-center",
-          "evidence": [
-            "assets/js/layers/control-center/operations/dist.js",
-            "assets/js/layers/control-center/operations/public-cv.dist.js"
-          ]
-        }
-      ]
+      "brands": [],
+      "usage": []
     },
     {
       "id": "layers/website/model/overview/created",
