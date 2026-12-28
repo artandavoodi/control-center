@@ -1,0 +1,3 @@
+export function profileEditorFrame({e,closeLabel,controlsTag='section',saveLabel='Save'}){
+ return `<header class="control-center-dialog-header"><div data-layout-channels></div><div class="control-center-contract-actions"><div class="control-center-contract-actions" data-layout-devices></div><button type="button" class="ui-button" data-cv-save data-layout-save>${e(saveLabel)}</button><button type="button" class="global-close-button" aria-label="${e(closeLabel)}"></button></div></header><div class="control-center-cv-layout-editor"><${controlsTag} class="control-center-cv-output" data-layout-controls></${controlsTag}><div data-layout-preview></div></div><p role="status" data-layout-status></p>`;
+}

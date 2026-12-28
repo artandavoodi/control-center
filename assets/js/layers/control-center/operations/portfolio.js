@@ -12,7 +12,7 @@ import {showSaveConfirmation} from './shared/toast.js';
 import {publicProfileLink} from './profile-link.js';
 
 export async function mountPortfolio({content,client,user,e,icon,isCurrent}){
- const document=content.ownerDocument,root=document.createElement('section'),list=document.createElement('div'),footer=document.createElement('div');root.className='control-center-portfolio control-center-profile';root.style.setProperty('--studio-brand-primary1',brandPrimary);list.dataset.portfolioList='';footer.innerHTML=profileAddAction(config.add,'data-project-add',e);root.append(list,footer);content.replaceChildren(root);const context={host:root,client,user,isCurrent},fileUrl=createPortfolioMediaReader(context);let generation=0,publicLink='';
+ const document=content.ownerDocument,root=document.createElement('section'),list=document.createElement('div'),footer=document.createElement('div');root.className='control-center-portfolio control-center-profile control-center-cv';root.style.setProperty('--studio-brand-primary1',brandPrimary);list.dataset.portfolioList='';footer.innerHTML=profileAddAction(config.add,'data-project-add',e);root.append(list,footer);content.replaceChildren(root);const context={host:root,client,user,isCurrent},fileUrl=createPortfolioMediaReader(context);let generation=0,publicLink='';
  const edit=project=>openPortfolioEditor({host:root,context,project,e,icon,fileUrl,onSaved:()=>void load()});root.querySelector('[data-project-add]').onclick=()=>edit();
  async function load(){
   const turn=++generation,loading=showLoading(list,config.loading);try{

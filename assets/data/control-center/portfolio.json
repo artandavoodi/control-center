@@ -12,6 +12,7 @@
   "editorTitle":"Edit project",
   "close":"Close project",
   "save":"Save",
+  "saveAndUpdate":"Save and update project",
   "publish":"Publish project",
   "update":"Update project",
   "unpublish":"Unpublish project",

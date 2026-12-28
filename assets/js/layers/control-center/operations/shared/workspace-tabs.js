@@ -1,8 +1,9 @@
 import {settingsFrame} from './settings-frame.js';
-export function mountWorkspaceTabs({host,id,label,items,selected,e,icon,onSelect,layout='tabs',beforeSelect,contentClass='studio-settings-content control-center-settings-content',panelTarget}){
+export function mountWorkspaceTabs({host,id,label,items,selected,e,icon,onSelect,layout='tabs',beforeSelect,contentClass='studio-settings-content control-center-settings-content',panelTarget,navigationTarget}){
  const panelMarkup=panelTarget?'':items.map(item=>`<section class="studio-settings-group" role="tabpanel" id="${id}-${e(item.id)}" aria-labelledby="${id}-tab-${e(item.id)}" data-workspace-panel="${e(item.id)}" hidden></section>`).join('');
  host.innerHTML=layout==='settings'?settingsFrame({id,label,items,panels:panelMarkup,icon:item=>item.icon?icon(item.icon):'',e,tabAttribute:'data-workspace-tab'}):`<nav class="studio-profile-tabs" role="tablist" aria-label="${e(label)}">${items.map(item=>`<button type="button" role="tab" id="${id}-tab-${e(item.id)}" aria-controls="${id}-${e(item.id)}" aria-selected="false" tabindex="-1" data-workspace-tab="${e(item.id)}">${item.icon?icon(item.icon):''}<span>${e(item.label)}</span></button>`).join('')}</nav>${panelTarget?'':`<div class="${e(contentClass)}">${panelMarkup}</div>`}`;
- const tabs=[...host.querySelectorAll('[data-workspace-tab]')],panels=[...host.querySelectorAll('[data-workspace-panel]')];
+ const navigation=host.querySelector('nav');if(navigationTarget&&navigation)navigationTarget.replaceChildren(navigation);
+ const tabs=[...(navigationTarget||host).querySelectorAll('[data-workspace-tab]')],panels=[...host.querySelectorAll('[data-workspace-panel]')];
  if(panelTarget){panelTarget.id||=(id+'-panel');panelTarget.setAttribute('role','tabpanel');for(const tab of tabs)tab.setAttribute('aria-controls',panelTarget.id);}
  const select=key=>{
   const active=items.find(item=>item.id===key)||items[0];

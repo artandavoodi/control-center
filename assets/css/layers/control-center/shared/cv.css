@@ -208,7 +208,8 @@ body[data-cv-public] .control-center-cv-public-masthead { box-sizing:border-box;
 [data-photo-position=right] .control-center-cv-portrait { justify-content:flex-end; }
 [data-photo-shape=circle] .control-center-cv-portrait img { border-radius:var(--radius-circle); }
 .control-center-cv-layout-dialog[open] { display:grid; grid-template-rows:auto minmax(0,1fr) auto; overflow:hidden; background:var(--bg-color); }
-.control-center-cv-layout-dialog > .control-center-dialog-header { margin:0; }
+.control-center-cv-layout-dialog > .control-center-dialog-header { margin:0; flex-wrap:wrap; }
+.control-center-cv-layout-dialog > .control-center-dialog-header [role=tab] { white-space:nowrap; }
 .control-center-cv-layout-dialog [data-layout-publish] { background:var(--studio-brand-primary1); color:var(--color-white); }
 .control-center-cv-layout-dialog [data-layout-publish][data-publish-state=published] { background:var(--status-success-color); }
 .control-center-cv-layout-editor { display:grid; box-sizing:border-box; padding:0; grid-template-columns:repeat(2,minmax(0,1fr)); align-items:stretch; gap:var(--spacing-xl); min-inline-size:0; min-block-size:0; overflow:hidden; }
