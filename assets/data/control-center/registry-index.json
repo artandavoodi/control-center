@@ -1494,6 +1494,7 @@
       ],
       "source": "registry/tokens/manifests/runtime-tokens.json",
       "brands": [
+        "control-center",
         "neuroartan",
         "store",
         "artanrecords",
@@ -78156,7 +78157,9 @@
         "radius"
       ],
       "source": "registry/tokens/manifests/runtime-tokens.json",
-      "brands": []
+      "brands": [
+        "control-center"
+      ]
     },
     {
       "id": "cc-panel-card-surface",
@@ -104926,9 +104929,9 @@
         {
           "brand": "control-center",
           "evidence": [
+            "assets/data/control-center/portfolio.json",
             "assets/js/layers/control-center/operations/agreements.js",
-            "assets/js/layers/control-center/operations/artist-enquiries.js",
-            "assets/js/layers/control-center/operations/dist.js"
+            "assets/js/layers/control-center/operations/artist-enquiries.js"
           ]
         },
         {
@@ -105219,7 +105222,7 @@
           "evidence": [
             "assets/data/control-center/account-signature.json",
             "assets/data/control-center/cv.json",
-            "assets/js/layers/control-center/operations/agreement-workspace.js"
+            "assets/data/control-center/portfolio.json"
           ]
         },
         {
@@ -105384,8 +105387,8 @@
           "brand": "control-center",
           "evidence": [
             "assets/data/control-center/cv.json",
-            "assets/js/layers/control-center/operations/dist.js",
-            "assets/js/layers/control-center/operations/public-cv.dist.js"
+            "assets/data/control-center/portfolio.json",
+            "assets/js/layers/control-center/operations/dist.js"
           ]
         },
         {
@@ -106315,8 +106318,8 @@
           "brand": "control-center",
           "evidence": [
             "assets/data/control-center/cv.json",
-            "assets/js/layers/control-center/operations/artist-enquiries.js",
-            "assets/js/layers/control-center/operations/dist.js"
+            "assets/data/control-center/portfolio.json",
+            "assets/js/layers/control-center/operations/artist-enquiries.js"
           ]
         }
       ]
@@ -107223,8 +107226,8 @@
           "brand": "control-center",
           "evidence": [
             "assets/data/control-center/cv.json",
-            "assets/js/layers/control-center/operations/agreement-editor.js",
-            "assets/js/layers/control-center/operations/agreements.js"
+            "assets/data/control-center/portfolio.json",
+            "assets/js/layers/control-center/operations/agreement-editor.js"
           ]
         },
         {
@@ -108361,8 +108364,8 @@
           "brand": "control-center",
           "evidence": [
             "assets/data/control-center/cv.json",
-            "assets/js/layers/control-center/operations/dist.js",
-            "assets/js/layers/control-center/operations/public-cv.dist.js"
+            "assets/data/control-center/portfolio.json",
+            "assets/js/layers/control-center/operations/dist.js"
           ]
         },
         {
@@ -113243,6 +113246,7 @@
         {
           "brand": "control-center",
           "evidence": [
+            "assets/data/control-center/portfolio.json",
             "assets/data/control-center/registry-categories.json",
             "assets/js/layers/control-center/operations/dist.js"
           ]
@@ -115746,7 +115750,7 @@
           "evidence": [
             "assets/data/control-center/cv.json",
             "assets/data/control-center/operations.json",
-            "assets/data/control-center/registry-categories.json"
+            "assets/data/control-center/portfolio.json"
           ]
         },
         {
@@ -134524,8 +134528,8 @@
           "brand": "control-center",
           "evidence": [
             "assets/data/control-center/cv.json",
-            "assets/js/layers/control-center/operations/dist.js",
-            "assets/js/layers/control-center/operations/public-cv.dist.js"
+            "assets/data/control-center/portfolio.json",
+            "assets/js/layers/control-center/operations/dist.js"
           ]
         },
         {

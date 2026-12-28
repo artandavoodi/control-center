@@ -1,6 +1,6 @@
 # Control Center Help
 
-Version 0.1.0 · Build 789d5d7f8d9d45bb
+Version 0.1.0 · Build 55a344fbf6abe361
 
 Generated from `assets/data/control-center/help.json`. Do not edit this document directly.
 
@@ -89,6 +89,20 @@ Review the selected release and its required audio, artwork, metadata, credits a
 A saved draft or completed review is not delivery to music services. Distribution, royalty accounting and payouts require their own connected services and explicit operational confirmation.
 
 ## Account & safety
+
+### Build your portfolio
+
+Create project case studies and choose when to publish them.
+
+Open My account → Portfolio, alongside Library and Professional profile. Add project opens an editor with Details, Content and Publishing, plus a live desktop, tablet or mobile preview.
+
+Choose a cover from Library. Add text, images, documents and website links in Content, then drag the blocks into order. Files reuse their private Library originals; adding them to a project does not upload another copy.
+
+Save keeps a private draft. Publish project explicitly shares its selected files through your active public profile. Later draft edits do not change the published project until Update project is chosen. Unpublish removes the project from public output while retaining its private draft.
+
+Published projects appear in the public profile Portfolio tab. Edit layout controls the tab order and visibility. The profile PDF includes a compact summary with a link to each public case study. Your professional profile must be published before public project links work.
+
+Deleting a project leaves its Library files intact. Library prevents deletion of originals still referenced by a draft or published project. Video uploads, embedded applications and project-specific visual themes are not yet available.
 
 ### Motion
 
