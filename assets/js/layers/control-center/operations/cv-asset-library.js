@@ -168,9 +168,23 @@ export async function profileAssetInUse(context,row){
  const object=await context.client.storage.from(cvFileBucket).download(assetPath(context.user,row));if(object.error)throw Error('The original could not be checked. Try Refresh.');
  const file=new File([object.data],row.filename,{type:row.mime_type}),identity=await artworkHash(file);
  const profiles=context.readProfiles?await context.readProfiles():[await context.readProfile()];
- for(const profile of profiles.filter(Boolean))for(const {data}of profileAssetSources(profile)){const source=embeddedAssetFile(data);if(source.type===file.type&&await artworkHash(source)===identity)return true;}
+ let used=false;
+ for(const profile of profiles.filter(Boolean))for(const {data}of profileAssetSources(profile)){const source=embeddedAssetFile(data);if(source.type===file.type&&await artworkHash(source)===identity)used=true;}
  const photo=await context.readAccountPhoto?.();if(photo&&photo.type===file.type&&await artworkHash(photo)===identity)return true;
- await verifyAssetOwner(context);return false;
+ await verifyAssetOwner(context);if(!used)return false;
+ // Keep a deterministic original so two sessions cannot both remove the last copy.
+ const kinds=retentionKind(row.asset_kind)==='artwork'?['icons','logos']:[row.asset_kind];
+ for(let offset=0;;offset+=100){
+  const found=await context.client.from('control_center_cv_files').select('id,account_id,filename,mime_type,asset_kind').eq('account_id',context.user.id).eq('mime_type',file.type).in('asset_kind',kinds).order('id').range(offset,offset+99);
+  if(found.error)throw Error('Equivalent originals could not be checked. Try again.');
+  for(const candidate of found.data||[]){
+   if(candidate.id>=row.id)continue;
+   const original=await context.client.storage.from(cvFileBucket).download(assetPath(context.user,candidate));await verifyAssetOwner(context);
+   if(original.error){if(missingOriginal(original.error))continue;throw Error('The retained original could not be checked. Try again.');}
+   if(await artworkHash(new File([original.data],candidate.filename,{type:candidate.mime_type}))===identity)return false;
+  }
+  if(found.data?.length!==100)return true;
+ }
 }
 export async function listPhotoAssets(context,offset=0){await context.synchronize?.();await verifyAssetOwner(context);const result=await context.client.from('control_center_cv_files').select('id,account_id,filename,mime_type,byte_size').eq('account_id',context.user.id).eq('asset_kind','photos').order('created_at',{ascending:false}).order('id').range(offset,offset+49);if(result.error)throw Error('Photos could not be loaded.');await verifyAssetOwner(context);return result.data||[];}
 export async function downloadPhotoAsset(context,row){await verifyAssetOwner(context);const result=await context.client.storage.from(cvFileBucket).download(assetPath(context.user,row));if(result.error)throw Error('The photo could not be opened.');await verifyAssetOwner(context);const file=new File([result.data],row.filename,{type:row.mime_type});await validatePhotoAsset(file);return file;}

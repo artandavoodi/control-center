@@ -278,6 +278,17 @@ test('delete usage check recognizes derived SVG in draft, saved and published pr
   const linked=await a.profileAssetInUse(fixture.context,row);profiles=[{},{}];const unlinked=await a.profileAssetInUse(fixture.context,row);return {linked,unlinked,files:fixture.objects.size};
  },svg);assert.deepEqual(result,{linked:true,unlinked:false,files:1});
 });
+test('Equivalent Icon and Logo duplicates can be removed while one original remains protected',async()=>{
+ const result=await page.evaluate(async svg=>{
+  const a=window.assets,fixture=window.createCvAssetFixture(document.querySelector('.control-center-cv')),original=new File([svg],'Original.svg',{type:'image/svg+xml'}),copy=new File(['<?xml version="1.0"?>'+svg],'Duplicate.svg',{type:'image/svg+xml'});
+  const originals=[original,copy],ids=['96000000-0000-0000-0000-000000000001','96000000-0000-0000-0000-000000000002'];
+  for(const [index,file]of originals.entries()){fixture.rows.push({id:ids[index],account_id:fixture.user.id,filename:file.name,mime_type:file.type,asset_kind:index?'icons':'logos',content_sha256:await a.assetContentHash(file)});fixture.objects.set('control-center-cv-files/'+fixture.user.id+'/'+ids[index],file);}
+  const profile={certifications:[{title:'One',logos:{icon:await a.sourceLogoData(copy)}},{title:'Two',logos:{icon:await a.sourceLogoData(copy)}}]};fixture.context.readProfiles=()=>[profile];
+  const protectedOriginal=await a.profileAssetInUse(fixture.context,fixture.rows[0]),protectedDuplicate=await a.profileAssetInUse(fixture.context,fixture.rows[1]);
+  fixture.rows.pop();fixture.objects.delete('control-center-cv-files/'+fixture.user.id+'/'+ids[1]);await a.synchronizeProfileAssets(fixture.context,profile);
+  return {protectedOriginal,protectedDuplicate,rows:fixture.rows.length,uploads:fixture.counts.uploads};
+ },svg);assert.deepEqual(result,{protectedOriginal:true,protectedDuplicate:false,rows:1,uploads:0});
+});
 test('uploaded inventory pages exclude mapped exports and retain four stored kinds across three upload tabs',async()=>{
  await page.evaluate(async()=>{
   const fixture=window.createCvAssetFixture(document.querySelector('.control-center-cv')),{client,user,rows}=fixture,baseFrom=client.from.bind(client),exports=new Set();

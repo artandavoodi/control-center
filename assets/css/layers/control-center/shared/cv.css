@@ -116,13 +116,13 @@ body[data-cv-public] .control-center-cv-public:has(.control-center-cv-public-cov
 .control-center-cv-public-portrait { grid-area:portrait; inline-size:calc(var(--icon-size-md) * 4 * var(--cv-photo-scale,1)); block-size:calc(var(--icon-size-md) * 4 * var(--cv-photo-scale,1)); object-fit:cover; }
 .control-center-cv-public-portrait-action { grid-area:portrait; display:block; inline-size:fit-content; max-inline-size:100%; padding:0; border:0; background:none; color:inherit; line-height:0; cursor:pointer; }
 .control-center-cv-public-portrait-action > img { display:block; }
-.control-center-profile-photo-view { box-sizing:border-box; inline-size:100dvw; max-inline-size:none; block-size:100dvh; max-block-size:none; margin:0; padding:var(--spacing-lg); border:0; border-radius:0; background:var(--bg-color); color:var(--text-color); }
+.control-center-profile-photo-view { box-sizing:border-box; inline-size:100dvw; max-inline-size:none; block-size:100dvh; max-block-size:none; margin:0; padding:var(--spacing-lg); border:0; border-radius:0; background:transparent; color:var(--color-white); }
 .control-center-profile-photo-view[open] { display:grid; grid-template-rows:auto minmax(0,1fr); gap:var(--spacing-lg); }
 .control-center-profile-photo-view::backdrop { background:var(--overlay-backdrop-dark); backdrop-filter:blur(var(--panel-blur-unified)); }
 .control-center-profile-photo-view > header { display:flex; align-items:center; justify-content:space-between; gap:var(--spacing-lg); }
 .control-center-profile-photo-view h2 { margin:0; font-size:var(--font-size-lg); font-weight:var(--font-weight-regular); }
 .control-center-profile-photo-stage { display:grid; place-items:center; min-inline-size:0; min-block-size:0; overflow:hidden; }
-.control-center-profile-photo-stage > img { inline-size:100%; block-size:100%; min-inline-size:0; min-block-size:0; object-fit:contain; }
+.control-center-profile-photo-stage > img { inline-size:auto; block-size:auto; max-inline-size:100%; max-block-size:100%; min-inline-size:0; min-block-size:0; object-fit:contain; }
 [data-photo-shape=circle] .control-center-cv-public-portrait { border-radius:var(--radius-circle); }
 .control-center-cv-public-name { grid-area:identity; min-inline-size:0; text-align:var(--cv-name-alignment,left); }
 .control-center-cv-public-name h1 { margin:0; font:inherit; font-family:var(--cv-name-font,CvNotoSans),sans-serif; font-size:calc(20pt * var(--cv-name-scale,1)); overflow-wrap:anywhere; }
@@ -273,8 +273,8 @@ body[data-cv-public] .control-center-cv-public-masthead { box-sizing:border-box;
 .control-center-logo-library-list .ui-radio-list__content { display:flex; align-items:center; gap:var(--spacing-lg); }
 .control-center-logo-library-list .ui-radio-list__label { min-inline-size:0; overflow-wrap:anywhere; }
 .control-center-cv-logo-dialog[data-logo-mode=library] { --dialog-content-padding:0; gap:0; overflow:hidden; }
-.control-center-cv-logo-dialog[data-logo-mode=library] > header { padding:var(--spacing-lg); }
-.control-center-cv-logo-dialog[data-logo-mode=library] > .control-center-logo-library-list { padding-inline:var(--spacing-lg); }
+.control-center-cv-logo-dialog[data-logo-mode=library] > header { padding:var(--spacing-lg); padding-block-end:var(--spacing-xl); }
+.control-center-cv-logo-dialog[data-logo-mode=library] > .control-center-logo-library-list { padding:var(--spacing-lg); }
 [data-colour-fields] { display:grid; gap:var(--spacing-md); margin-block:var(--spacing-lg); }
 [data-layout-preview] { overflow:auto; min-inline-size:0; min-block-size:0; overscroll-behavior:contain; }
 [data-layout-devices] [aria-pressed=false] { opacity:var(--state-opacity-muted); }

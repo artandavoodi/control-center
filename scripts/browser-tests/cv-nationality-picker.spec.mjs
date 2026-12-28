@@ -30,7 +30,7 @@ test('Nationality flags share one frame and choices meet the search and bottom e
   const iran=panel.querySelector('[role=radio][aria-checked=true]'),flag=iran.querySelector('.ui-nationality-flag'),content=flag.parentElement;
   const frames=[...panel.querySelectorAll('.ui-nationality-flag')].map(node=>{const s=getComputedStyle(node);return [s.width,s.height];});
   const list=panel.querySelector('[role=radiogroup]'),search=panel.querySelector('.ui-nationality-search');
-  return {frames,horizontal:getComputedStyle(content).display==='flex'&&getComputedStyle(content).flexDirection==='row',bottomPadding:getComputedStyle(panel).paddingBottom,listPadding:getComputedStyle(list).paddingBottom,gap:Math.abs(list.getBoundingClientRect().top-search.getBoundingClientRect().bottom)};
+  return {frames,horizontal:getComputedStyle(content).display==='flex'&&getComputedStyle(content).flexDirection==='row',bottomPadding:getComputedStyle(panel).paddingBottom,listPadding:getComputedStyle(list).paddingBottom,innerPadding:getComputedStyle(panel.querySelector('header')).paddingTop,gap:Math.abs(list.getBoundingClientRect().top-search.getBoundingClientRect().bottom)};
  });
- expect(geometry.frames.length).toBeGreaterThan(1);expect(new Set(geometry.frames.map(frame=>frame.join(':'))).size).toBe(1);expect(geometry.horizontal).toBe(true);expect(geometry.bottomPadding).toBe('0px');expect(geometry.listPadding).toBe('0px');expect(geometry.gap).toBeLessThan(1);
+ expect(geometry.frames.length).toBeGreaterThan(1);expect(new Set(geometry.frames.map(frame=>frame.join(':'))).size).toBe(1);expect(geometry.horizontal).toBe(true);expect(geometry.bottomPadding).toBe('0px');expect(geometry.listPadding).toBe(geometry.innerPadding);expect(parseFloat(geometry.listPadding)).toBeGreaterThan(0);expect(geometry.gap).toBeLessThan(1);
 });

@@ -100,7 +100,7 @@ test('Library Add file sends an authenticated private SVG upload and reuses it w
 test('Library upload rejection has a visible toast and cleans up its unfinished record',async({page})=>{
  const {records}=await fixture(page,{storageError:true});await page.locator('[data-library-file]').setInputFiles({name:'Rejected.svg',mimeType:'image/svg+xml',buffer:Buffer.from(svg)});await expect(page.locator('.system-save-confirmation')).toContainText('Private storage could not save');await expect(page.locator('[data-library-upload]')).toBeEnabled();await expect(page.locator('[data-library-upload]')).not.toHaveAttribute('aria-busy');expect(records).toHaveLength(0);
 });
-test('Library icon chooser keeps a regular heading and no extra list-bottom padding',async({page})=>{
+test('Library icon chooser keeps scrollable inner spacing without an outer bottom gap',async({page})=>{
  await fixture(page);
  await page.addStyleTag({url:'/registry/tokens/manifests/tokens.css'});
  await page.addStyleTag({url:'/assets/css/layers/control-center/operations.css'});
@@ -111,7 +111,7 @@ test('Library icon chooser keeps a regular heading and no extra list-bottom padd
  const dialog=page.getByRole('dialog',{name:'Choose an icon',exact:true});
  await expect(dialog.getByRole('radio')).toHaveCount(1);
  await expect(dialog.getByRole('heading',{name:'Choose an icon',exact:true})).toHaveCSS('font-weight','400');
- await expect(dialog.getByRole('radiogroup')).toHaveCSS('padding-bottom','0px');
+ const innerPadding=await dialog.locator('header').evaluate(node=>getComputedStyle(node).paddingTop);await expect(dialog.getByRole('radiogroup')).toHaveCSS('padding-bottom',innerPadding);expect(parseFloat(innerPadding)).toBeGreaterThan(0);
  await expect(dialog).toHaveCSS('padding-bottom','0px');
  const bottomGap=await dialog.evaluate(node=>node.getBoundingClientRect().bottom-node.querySelector('[role=radiogroup]').getBoundingClientRect().bottom-parseFloat(getComputedStyle(node).borderBottomWidth));expect(Math.abs(bottomGap)).toBeLessThan(1);
  const bounds=await dialog.locator('header').evaluate(node=>[...node.children].map(child=>{const box=child.getBoundingClientRect();return {left:box.left,right:box.right,center:box.top+box.height/2};}));

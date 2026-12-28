@@ -1,6 +1,7 @@
 {
   "photoViewer":{"title":"Profile photo","open":"Open profile photo","close":"Close photo","loading":"Opening photo","error":"The photo could not be opened."},
   "maxBytes": 500000,
+  "portraitExport":{"pdf":{"edges":[512,384,256],"maxLength":50000,"qualities":[0.85,0.7,0.5]},"public":{"edges":[1024,896,768,640],"maxLength":150000,"qualities":[0.92,0.88,0.85]}},
   "autosaveDelay": 1000,
   "sectionOrder":{"label":"Section order","icon":"core/actions/drag/drag.svg","visibilityLabel":"Show {section}","layoutNotice":"Applies to this layout only."},
   "certificationSkills":{"label":"Skills learned","placeholder":"Add a skill and press Enter","showSources":"Show certification sources"},

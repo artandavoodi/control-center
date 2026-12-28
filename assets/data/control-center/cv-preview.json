@@ -1,6 +1,6 @@
 {
   "source": "artandavoodi/artanrecords-studio",
-  "revision": "eed16376a2a087a4fc00267e73967d39163e6e6d",
+  "revision": "d299c6078d276a83483a176f531c52326648fe8f",
   "views": [
     {
       "id": "desktop",
@@ -66,7 +66,7 @@
     },
     "assets/css/layers/control-center/shared/nationality-picker.css": {
       "source": "app/shared/nationality-picker.css",
-      "sha256": "f680329e199249def72ae4fe0462785b65726e23638675f5b6692cc576a59f2c"
+      "sha256": "f3dcc6f13a3935b226f79e63f081753676ece770caca37221a0320b19729a063"
     },
     "assets/data/control-center/nationalities.json": {
       "source": "content/nationalities.json",
