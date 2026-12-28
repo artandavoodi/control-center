@@ -16,6 +16,7 @@ import {displayedEntry} from './cv-entry-display.js';
 import {applyProfileLayoutVariables,profileLinkAttributes,profileLinkTooltipClass} from './cv-presentation-layout.js';
 import {bindCvMotion} from './cv-motion-runtime.js';
 import {bindProfilePhotoView} from './cv-photo-view.js';
+import {mountPortfolioCards} from './portfolio-view.js';
 const mountedChrome=new WeakMap();
 const mountedMotion=new WeakMap();
 const mountedPortrait=new WeakMap();
@@ -35,7 +36,7 @@ function profileLinksMarkup(cv,p,e,icon){
  return cvLinks(cv).map(link=>{const field=config.socialLinks.find(field=>field.id===link.platform)||config.socialLinks[0],label=['icon-label','label','external-label'].includes(p.linksStyle),external=['external','external-label'].includes(p.linksStyle),logo=selectedLogo(link,p.entryLogoRole),art=p.linksStyle==='label'?'':!external&&logo?`<img class="control-center-cv-entry-logo" data-logo-role="${e(selectedLogoRole(link,p.entryLogoRole))}" src="${e(logo)}" alt="">`:icon(external?config.icons.external:field.icon);return `<a class="${label?'control-center-inline-action':'ui-icon-button'} ${profileLinkTooltipClass(p)}" href="${e(link.url)}" target="_blank" rel="noopener noreferrer" aria-label="${e(link.label)}"${profileLinkAttributes(p,link.url,e,link.label)} data-tooltip-align="${p.linksDirection==='horizontal'?'end':p.linksPosition==='left'?'start':'end'}">${art}${label?`<span>${e(link.label)}</span>`:''}</a>`;}).join('');
 }
 
-export function mountCvPublicProfile({host,cv,e,icon,toolbar,documents=true,previewActions=[],chrome=true,themeControls=true,documentUrl}){
+export function mountCvPublicProfile({host,cv,e,icon,toolbar,documents=true,previewActions=[],chrome=true,themeControls=true,documentUrl,portfolio=[],portfolioFileUrl}){
  mountedPortrait.get(host)?.();mountedPortrait.delete(host);
  mountedMotion.get(host)?.destroy();
  cv=visibleCv(cv);
@@ -51,7 +52,7 @@ export function mountCvPublicProfile({host,cv,e,icon,toolbar,documents=true,prev
  let linksFooter;
  if(p.publicLinksPlacement==='footer'&&!p.hiddenSections?.includes('links')&&cvLinks(cv).length){linksFooter=host.ownerDocument.createElement('footer');linksFooter.dataset.publicLinksFooter='';linksFooter.hidden=true;linksFooter.setAttribute('aria-label',config.linksLabel);linksFooter.innerHTML=profileLinksMarkup(cv,p,e,icon);root.append(linksFooter);}
  const brand=root.querySelector('.control-center-cv-public-logo'),name=root.querySelector('.control-center-cv-public-name h1 > img');if(brand)brand.dataset.logoRole=p.brandLogoRole||'wordmark';if(name)name.dataset.logoRole=p.nameLogoRole||'wordmark';
- const items=[{id:'personal',label:'Profile',icon:config.sectionIcons.personal},...config.sections.filter(section=>!p.hiddenSections?.includes(section.id)&&cv[section.id]?.some(row=>row.title||row.organization)).map(({id,label})=>({id,label,icon:config.sectionIcons[id]}))];
+ const items=[{id:'personal',label:'Profile',icon:config.sectionIcons.personal},...config.sections.filter(section=>!p.hiddenSections?.includes(section.id)&&(cv[section.id]?.some(row=>row.title||row.organization)||section.id==='projects'&&portfolio.length)).map(({id,label})=>({id,label,icon:config.sectionIcons[id]}))];
  if(cvLinks(cv).length&&!p.hiddenSections?.includes('links')&&p.publicLinksPlacement!=='footer')items.push({id:'links',label:config.linksLabel,icon:config.sectionIcons.links});
  const order=['personal',...profileSectionOrder(p.sectionOrder)];items.sort((a,b)=>order.indexOf(a.id)-order.indexOf(b.id));
  if(p.logoPosition?.startsWith('header')){const cover=root.querySelector('.control-center-cv-public-cover'),logo=root.querySelector('.control-center-cv-public-logo');if(cover&&logo)cover.append(logo);}
@@ -60,11 +61,12 @@ export function mountCvPublicProfile({host,cv,e,icon,toolbar,documents=true,prev
   if(panel.childElementCount)return;
   if(id==='personal'){panel.innerHTML=`${cv.summary?`<p data-public-bio>${e(cv.summary)}</p>`:''}<div class="control-center-cv-public-contacts">${config.fields.filter(field=>config.contactIcons[field.id]&&cv[field.id]).map(field=>{const href=field.id==='email'?'mailto:'+encodeURIComponent(cv[field.id]):field.id==='phone'&&/^\+[1-9][0-9\s()-]{6,20}$/.test(cv[field.id])?'tel:'+cv[field.id].replace(/[\s()-]/g,''):'';return `<${href?'a':'div'} class="control-center-inline-action" aria-label="${e(field.label)}"${href?` href="${e(href)}"`:''}>${icon(config.contactIcons[field.id])}<span>${e(cv[field.id])}</span></${href?'a':'div'}>`;}).join('')}${personalDetailsMarkup(cv.personal_details,e,icon,p)}</div>${documentLinksMarkup(cv.documents,e,icon,documentUrl,p)}`;return;}
   if(id==='links'){panel.innerHTML=profileLinksMarkup(cv,p,e,icon);return;}
+  if(id==='projects'&&portfolio.length){const cards=host.ownerDocument.createElement('div');panel.append(cards);mountPortfolioCards(cards,portfolio,{fileUrl:portfolioFileUrl||(id=>documentUrl?.({id})),icon,presentation:p});if(!cv.projects.length)return;}
   if(['skills','languages'].includes(id)){
    panel.dataset.meterList='';
    const rows=cv[id].filter(row=>row.title||row.organization);panel.innerHTML=cvBlocks(cv,config.sections.filter(section=>section.id===id)).slice(1+(cv.summary?1:0)).map((block,index)=>cvBlockMarkup(block,e,{heading:false,hover:true,after:documentLinksMarkup(rows[index]?.documents,e,icon,documentUrl,p)})).join('');
    for(const [index,entry]of [...panel.children].entries()){const logo=entry.querySelector('.control-center-cv-entry-logo'),name=entry.querySelector('.control-center-profile-name-logo');if(logo)logo.dataset.logoRole=rows[index].publicLogoRole;if(name)name.dataset.logoRole=rows[index].name_logo_role||'wordmark';}
-  }else {const rows=cv[id].filter(row=>row.title||row.organization),logoColumn=rows.some(row=>row.logo);panel.innerHTML=rows.map(row=>entryMarkup(row,e,{logoColumn,icon,presentation:p,certification:id==='certifications',documents:documentLinksMarkup(row.documents,e,icon,documentUrl,p)})).join('');}
+  }else {const rows=cv[id].filter(row=>row.title||row.organization),logoColumn=rows.some(row=>row.logo);panel.insertAdjacentHTML('beforeend',rows.map(row=>entryMarkup(row,e,{logoColumn,icon,presentation:p,certification:id==='certifications',documents:documentLinksMarkup(row.documents,e,icon,documentUrl,p)})).join(''));}
  }});
  const bindMotion=options=>{const motion=bindCvMotion({root,value:p.motion,morePanel:options?.panel});mountedMotion.set(host,motion);return motion;};
  const cached=mountedChrome.get(host);if(cached?.root===root){cached.motion=bindMotion(cached.options);return cached;}

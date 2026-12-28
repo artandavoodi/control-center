@@ -12,5 +12,5 @@ test('every Control Center clipboard writer uses shared transient Copied confirm
   assert.doesNotMatch(source,/(?:textContent\s*=|return\s+)['"][^'"\n]*copied[.! ]/i,path+' must not leave permanent success text');
   assert.doesNotMatch(source,/setAttribute\(['"]aria-label['"],['"]Copied['"]\)/,path+' must keep its action label');
  }
- assert.equal(writers.length,5,'Audit newly added clipboard owners rather than silently skipping them');
+ assert.equal(writers.length,6,'Audit newly added clipboard owners rather than silently skipping them');
 });

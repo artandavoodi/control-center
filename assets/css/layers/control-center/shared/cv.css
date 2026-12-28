@@ -120,7 +120,7 @@ body[data-cv-public] .control-center-cv-public:has(.control-center-cv-public-cov
 .control-center-profile-photo-view[open] { display:grid; grid-template-rows:auto minmax(0,1fr); gap:var(--spacing-lg); }
 .control-center-profile-photo-view::backdrop { background:var(--overlay-backdrop-dark); backdrop-filter:blur(var(--panel-blur-unified)); }
 .control-center-profile-photo-view > header { display:flex; align-items:center; justify-content:space-between; gap:var(--spacing-lg); }
-.control-center-profile-photo-view h2 { margin:0; font-size:var(--font-size-lg); font-weight:var(--font-weight-regular); }
+.control-center-profile-photo-view h2 { margin:0; font-size:var(--font-size-lg); font-weight:var(--font-weight-regular); color:inherit; }
 .control-center-profile-photo-stage { display:grid; place-items:center; min-inline-size:0; min-block-size:0; overflow:hidden; }
 .control-center-profile-photo-stage > img { inline-size:auto; block-size:auto; max-inline-size:100%; max-block-size:100%; min-inline-size:0; min-block-size:0; object-fit:contain; }
 [data-photo-shape=circle] .control-center-cv-public-portrait { border-radius:var(--radius-circle); }
@@ -275,6 +275,7 @@ body[data-cv-public] .control-center-cv-public-masthead { box-sizing:border-box;
 .control-center-cv-logo-dialog[data-logo-mode=library] { --dialog-content-padding:0; gap:0; overflow:hidden; }
 .control-center-cv-logo-dialog[data-logo-mode=library] > header { padding:var(--spacing-lg); padding-block-end:var(--spacing-xl); }
 .control-center-cv-logo-dialog[data-logo-mode=library] > .control-center-logo-library-list { padding:var(--spacing-lg); }
+.control-center-cv-logo-dialog[data-logo-mode=library] > .control-center-cv-logo-search { padding-inline:var(--spacing-lg); }
 [data-colour-fields] { display:grid; gap:var(--spacing-md); margin-block:var(--spacing-lg); }
 [data-layout-preview] { overflow:auto; min-inline-size:0; min-block-size:0; overscroll-behavior:contain; }
 [data-layout-devices] [aria-pressed=false] { opacity:var(--state-opacity-muted); }

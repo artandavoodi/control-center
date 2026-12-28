@@ -7,7 +7,7 @@ export async function flushDraftSaves(root){
  return (await Promise.all(requests)).every(result=>result===true);
 }
 export function discardDraftSaves(root){for(const form of root.querySelectorAll('[data-draft-save]'))form.dispatchEvent(new Event('control-center:discard-draft'));}
-export function bindDraftSave({form,snapshot,save,isActive,onSaved}){
+export function bindDraftSave({form,snapshot,save,isActive,onSaved,onError}){
  const status=form.querySelector('[role=status]');let timer,inFlight=null,revision=0,savedRevision=0;
  const dirty=()=>revision!==savedRevision;
  const warn=event=>{if(isActive()&&(dirty()||inFlight)){event.preventDefault();event.returnValue='';}};
@@ -17,7 +17,7 @@ export function bindDraftSave({form,snapshot,save,isActive,onSaved}){
   if(!dirty())return true;
   if(!form.checkValidity()){status.textContent='Complete the required draft fields before saving.';return false;}
   const version=revision,payload=snapshot();status.textContent='Saving draft…';
-  inFlight=(async()=>{try{await save(payload);savedRevision=version;onSaved();status.textContent=dirty()?'Unsaved changes.':'Draft saved to your account.';return true;}catch(error){status.textContent=(error.message||'Draft could not be saved.')+' Your changes remain here; retry Save changes before leaving.';return false;}})();
+  inFlight=(async()=>{try{await save(payload);savedRevision=version;onSaved();status.textContent=dirty()?'Unsaved changes.':'Draft saved to your account.';return true;}catch(error){status.textContent=(error.message||'Draft could not be saved.')+' Your changes remain here; retry Save changes before leaving.';onError?.(error);return false;}})();
   const succeeded=await inFlight;inFlight=null;if(succeeded&&dirty())return flush();if(succeeded)window.removeEventListener('beforeunload',warn);return succeeded;
  }
  const changed=()=>{if(!isActive())return;++revision;window.addEventListener('beforeunload',warn);status.textContent='Unsaved changes.';clearTimeout(timer);timer=setTimeout(()=>{if(form.isConnected)flush();else window.removeEventListener('beforeunload',warn);},600);};

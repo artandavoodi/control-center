@@ -91,6 +91,11 @@
       "icon": "core/files/document/document.svg"
     },
     {
+      "id": "portfolio",
+      "label": "Portfolio",
+      "icon": "system/cv/projects.svg"
+    },
+    {
       "id": "signature",
       "label": "Signature",
       "icon": "core/legal/contracts/signature.svg"
@@ -245,6 +250,7 @@
   "linksLabel": "Links",
   "sectionsLabel": "Profile sections",
   "library": {
+    "inUseLabel":"Remove this file from its profile or project before deleting it.",
     "previewTitles":{"documents":"Document preview","photos":"Photo preview","icons":"Icon preview","logos":"Logo preview"},
     "optionsTitles":{"documents":"Document options","photos":"Photo options","icons":"Icon options","logos":"Logo options"},
     "brandAssets":[{"id":"neuroartan-symbol","label":"Neuroartan symbol","path":"core/identity/brand/neuroartan/logo-plain.svg","available":true},{"id":"neuroartan-wordmark","label":"Neuroartan wordmark","path":"core/identity/brand/neuroartan/logo-typo.svg","available":true},{"id":"linkedin","label":"LinkedIn","path":"system/social/linkedin.svg","available":true},{"id":"github","label":"GitHub","path":"system/social/github.svg","available":true},{"id":"brand-wordmark-pending","label":"Brand wordmark (awaiting artwork)","path":"system/brand/wordmark.svg","available":false}],

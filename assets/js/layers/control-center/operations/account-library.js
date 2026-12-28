@@ -9,7 +9,7 @@ export async function mountAccountLibrary({content,client,user,e,icon,isCurrent}
  if(!isCurrent())return;
  if(saved.error||identity.error)throw Error('Your Library could not be loaded.');
  content.innerHTML='<section class="control-center-cv control-center-profile" data-account-library><div data-cv-library></div></section>';
- const host=content.firstElementChild,profile=saved.data?.content||{},published=saved.data?.published_content,details=identity.data||{};
+ const host=content.firstElementChild,profile=saved.data?.content||{},details=identity.data||{};
  let photo;
  async function accountPhoto(){
   await verifyAssetOwner(context);
@@ -26,6 +26,7 @@ export async function mountAccountLibrary({content,client,user,e,icon,isCurrent}
  }
  const refresh=bindCvLibrary({host:host.firstElementChild,client,user,e,icon,isCurrent,synchronize,documentDefaults:()=>({sender:[details.first_name,details.last_name].filter(Boolean).join(' '),signerName:[details.first_name,details.last_name].filter(Boolean).join(' ')})});
  const context=assetLibraryContext(host);
- context.readProfile=()=>profile;context.readProfiles=()=>[profile,published];context.readAccountPhoto=accountPhoto;
+ context.readProfile=()=>profile;context.readProfiles=async()=>{await verifyAssetOwner(context);const latest=await client.from('control_center_cvs').select('content,published_content').eq('account_id',user.id).maybeSingle();if(latest.error)throw Error('Your saved profiles could not be checked. Try again.');await verifyAssetOwner(context);return [latest.data?.content,latest.data?.published_content];};context.readAccountPhoto=accountPhoto;
+ context.readPortfolioFileUsage=async target=>{const result=await client.rpc('control_center_portfolio_file_in_use',{target});if(result.error)throw Error('Project file use could not be checked. Try again.');return result.data===true;};
  await refresh();
 }

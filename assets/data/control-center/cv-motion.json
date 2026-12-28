@@ -24,7 +24,7 @@
   {"id":"navigation","label":"Navigation","selector":"[data-public-sections] > [role=tablist]"},
   {"id":"more","label":"More panel","supportsExit":true},
   {"id":"panel","label":"Tab content (whole panel)","selector":"[data-workspace-panel]"},
-  {"id":"entries","label":"Individual entries","selector":"[data-workspace-panel] > *"},
+  {"id":"entries","label":"Individual entries","selector":"[data-workspace-panel] > :not(.control-center-portfolio-grid), [data-workspace-panel] .control-center-portfolio-card"},
   {"id":"links","label":"Links","selector":"[data-public-links-footer] a, [data-workspace-panel] a"},
   {"id":"meters","label":"Meters","selector":"[data-workspace-panel] [role=meter]"}
  ],

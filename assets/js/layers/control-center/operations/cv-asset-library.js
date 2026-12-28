@@ -1,21 +1,13 @@
 import {safeLogoFile} from './cv-asset-codec.js';
 import {logoSvg} from './shared/logo-asset.js';
 import {showSaveConfirmation} from './shared/toast.js';
-import {showLoading} from './shared/loading-state.js';
+import {showLoading,observeVisibleLoad} from './shared/loading-state.js';
 
 export const cvFileBucket='control-center-cv-files';
 const contexts=new WeakMap();
 const retaining=new WeakMap();
-const thumbnailViews=new WeakMap();
 export function mountPrivateAssetThumbnail(target,row,context){
- const document=target.ownerDocument,window=document.defaultView;let view=thumbnailViews.get(document);
- if(!view){
-  const entries=new Map();
-  const cleanup=()=>{for(const [node,state]of entries)if(!node.isConnected){state.cancelled=true;if(state.url)URL.revokeObjectURL(state.url);view.visible?.unobserve(node);entries.delete(node);}if(!entries.size)view.removed.disconnect();};
-  view={entries,removed:new window.MutationObserver(cleanup)};
-  view.visible=new window.IntersectionObserver(changes=>{for(const change of changes)if(change.isIntersecting){view.visible.unobserve(change.target);view.entries.get(change.target)?.load();}});
-  thumbnailViews.set(document,view);
- }
+ const document=target.ownerDocument;
  const state={cancelled:false,url:null,load:async()=>{
   const loading=showLoading(target,'Loading preview');
   try{
@@ -25,7 +17,7 @@ export function mountPrivateAssetThumbnail(target,row,context){
    if(!state.cancelled&&target.isConnected){loading.finish(image);target.dataset.thumbnailState='ready';}
   }catch{if(!state.cancelled&&target.isConnected){loading.finish();target.dataset.thumbnailState='error';}}
  }};
- target.dataset.assetKind=row.asset_kind;target.dataset.thumbnailState='loading';view.entries.set(target,state);view.removed.observe(document.body,{childList:true,subtree:true});view.visible.observe(target);
+ target.dataset.assetKind=row.asset_kind;target.dataset.thumbnailState='loading';observeVisibleLoad(target,{load:state.load,dispose:()=>{state.cancelled=true;if(state.url)URL.revokeObjectURL(state.url);}});
 }
 export const logoAssetKind=role=>['icon','favicon'].includes(role)?'icons':'logos';
 export function registerAssetLibrary(host,context){contexts.set(host,context);}
@@ -163,6 +155,7 @@ export async function synchronizeProfileAssets(context,profile,options){
  if(errors.length)throw Error('Some saved assets could not be retained. '+errors[0]);
 }
 export async function profileAssetInUse(context,row){
+ await verifyAssetOwner(context);if(context.readPortfolioFileUsage&&await context.readPortfolioFileUsage(row.id))return true;
  if(row.asset_kind==='documents')return false;
  await verifyAssetOwner(context);if(!context.readProfile&&!context.readProfiles)throw Error('Your profile could not be checked. Refresh before deleting this asset.');
  const object=await context.client.storage.from(cvFileBucket).download(assetPath(context.user,row));if(object.error)throw Error('The original could not be checked. Try Refresh.');
