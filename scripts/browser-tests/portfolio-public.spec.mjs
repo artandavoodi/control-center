@@ -4,8 +4,9 @@ import {getDocument} from 'pdfjs-dist/legacy/build/pdf.mjs';
 const id='96280300-0000-0000-0000-000000000001',file='96280300-0000-0000-0000-000000000010';
 const project={id,content:{title:'Published case study',summary:'A complete project overview.',category:'Website design',client:'Example studio',cover_file:file,blocks:[{id,type:'text',text:'Research and delivery.'},{id:'96280300-0000-0000-0000-000000000002',type:'link',url:'https://example.test/project',caption:'Visit website'}]}};
 async function open(page,{hidden=false,deep=false}={}){
+ const image=await page.evaluate(()=>{const canvas=document.createElement('canvas');canvas.width=canvas.height=16;canvas.getContext('2d').fillRect(0,0,16,16);return canvas.toDataURL();});
  await page.route('https://hahtbepdrjkjluhespbs.supabase.co/**',route=>{
-  if(route.request().url().includes('/profile-file'))return route.fulfill({contentType:'image/png',body:Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVQIHWP4z8DwHwAFgAI/ScLbtAAAAABJRU5ErkJggg==','base64')});
+  if(route.request().url().includes('/profile-file'))return route.fulfill({contentType:'image/png',body:Buffer.from(image.split(',')[1],'base64')});
   return route.fulfill({json:{display_name:'Public Person',public_reference:'98000000-0000-0000-0000-000000000099',portfolio:[project],experience:[{title:'Designer'}],publicPresentation:{hiddenSections:hidden?['projects']:[],sectionOrder:['projects','experience']}}});
  });
  await page.goto('/profile/?name=public-person&ref=9800000000000000'+(deep?'&project='+id:''));await expect(page.getByRole('heading',{name:'Public Person',exact:true})).toBeVisible();
