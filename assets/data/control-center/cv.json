@@ -37,7 +37,6 @@
     "lineHeight": 1.5,
     "sectionScale": 1.2,
     "captionScale": 0.9,
-    "iconRasterSize": 96,
     "iconCacheLimit": 64
   },
   "branding": [
