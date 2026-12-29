@@ -1,6 +1,6 @@
 # Control Center Help
 
-Version 0.1.0 · Build 4d31ae570afc4764
+Version 0.1.0 · Build e36f95d0bc3e8890
 
 Generated from `assets/data/control-center/help.json`. Do not edit this document directly.
 
@@ -96,13 +96,31 @@ Create project case studies and choose when to publish them.
 
 Open My account → Portfolio, alongside Library and Professional profile. Add project opens an editor with Details, Content and Publishing, plus a live desktop, tablet or mobile preview.
 
-Choose a cover from Library. Add text, images, documents and website links in Content, then drag the blocks into order. Files reuse their private Library originals; adding them to a project does not upload another copy.
+Choose a cover from Library and set its vertical focal point to keep the important part visible when cropped. Add a year, mark a project as featured, and choose Editorial, Visual gallery or Music & media for its layout.
+
+Use Heading for a semantic section heading, Text for the story, and Image or Document to reuse Library files. Gallery holds up to 12 Library photos in a grid or stack. Add meaningful alt text to describe images; use captions for visible context. Drag content blocks or gallery images into order, or focus their drag handle and use the arrow keys, Home or End. Reusing a file does not upload another copy or change its original format.
+
+Video accepts a YouTube or Vimeo link, or a direct HTTPS .mp4 or .webm URL. Playback loads only after the viewer chooses to load it, using the external provider or host. Uploading movies to Library is not supported.
+
+Website and Application blocks have a title, description and URL, with an optional screenshot selected from Library. They link to the destination rather than embedding a live website or running an application inside the project.
 
 Save keeps a private draft. Publish project explicitly shares its selected files through your active public profile. Later draft edits do not change the published project until Update project is chosen. Unpublish removes the project from public output while retaining its private draft.
 
 Published projects appear in the public profile Portfolio tab. Edit layout controls the tab order and visibility. The profile PDF includes a compact summary with a link to each public case study. Your professional profile must be published before public project links work.
 
-Deleting a project leaves its Library files intact. Library prevents deletion of originals still referenced by a draft or published project. Video uploads, embedded applications and project-specific visual themes are not yet available.
+Duplicate content copies a block while reusing its Library sources. Undo removal restores the most recently removed block while this editor remains open. Deleting a project leaves its Library files intact. Library prevents deletion of originals still referenced by a draft or published project.
+
+### Choose a profile layout
+
+Start with a layout preset or keep your custom typography and spacing.
+
+Open Professional profile → Edit layout. Layout preset offers Original, Editorial, Compact and Spacious. Original restores the canonical typography and spacing; Custom indicates that the current settings have been adjusted manually.
+
+Choose Public profile or PDF before applying a preset. The two layouts remain independent. Presets change only their defined typography and spacing fields; they do not replace your images, logos, colors, content, visibility choices, links or Motion settings. Replacing a custom layout requires confirmation.
+
+Company / institution controls include font, size, opacity and extra space after a stacked company row. The same role settings apply to experience, education and certification entries. Inline identities keep their horizontal arrangement.
+
+Preview changes before saving. Save keeps the editor open. Publish or update your public profile when you want the new public layout and PDF settings to become available to viewers.
 
 ### Motion
 

@@ -9502,6 +9502,7 @@
       ],
       "source": "registry/tokens/manifests/runtime-tokens.json",
       "brands": [
+        "control-center",
         "neuroartan",
         "store",
         "artanrecords",
@@ -113266,9 +113267,18 @@
       ],
       "category": "core/editorial",
       "hasArtwork": false,
-      "sha256": "e12059ce8e2de342f5d92213581641c5021c69effc241edc3eae4e30bf835c57",
-      "brands": [],
-      "usage": []
+      "sha256": "c8e1e7105ae7d8f7619f0358deab925ac71d1fe41b7f36a028ebb8aadbce8efc",
+      "brands": [
+        "control-center"
+      ],
+      "usage": [
+        {
+          "brand": "control-center",
+          "evidence": [
+            "assets/data/control-center/portfolio.json"
+          ]
+        }
+      ]
     },
     {
       "id": "core/files/cloud/cloud",
@@ -115910,9 +115920,16 @@
       "hasArtwork": true,
       "sha256": "5bcef4c280757a185f027b17610819c6f02a140fc752802b8d7eeb605a1814b3",
       "brands": [
+        "control-center",
         "artist"
       ],
       "usage": [
+        {
+          "brand": "control-center",
+          "evidence": [
+            "assets/data/control-center/portfolio.json"
+          ]
+        },
         {
           "brand": "artist",
           "evidence": [
@@ -117903,6 +117920,7 @@
           "brand": "control-center",
           "evidence": [
             "assets/data/control-center/chart-controls.json",
+            "assets/data/control-center/portfolio.json",
             "assets/js/layers/control-center/operations/dist.js"
           ]
         }
@@ -118510,10 +118528,19 @@
         "website"
       ],
       "category": "core/platform",
-      "hasArtwork": true,
-      "sha256": "58dda772f07ad1f17aa83e5a42d00783e852886013773b1d1952dae6897202ef",
-      "brands": [],
-      "usage": []
+      "hasArtwork": false,
+      "sha256": "c8e1e7105ae7d8f7619f0358deab925ac71d1fe41b7f36a028ebb8aadbce8efc",
+      "brands": [
+        "control-center"
+      ],
+      "usage": [
+        {
+          "brand": "control-center",
+          "evidence": [
+            "assets/data/control-center/portfolio.json"
+          ]
+        }
+      ]
     },
     {
       "id": "core/productivity/calendar/calendar",
@@ -120499,11 +120526,18 @@
       ],
       "category": "layers/software",
       "hasArtwork": false,
-      "sha256": "e12059ce8e2de342f5d92213581641c5021c69effc241edc3eae4e30bf835c57",
+      "sha256": "c8e1e7105ae7d8f7619f0358deab925ac71d1fe41b7f36a028ebb8aadbce8efc",
       "brands": [
+        "control-center",
         "neuroartan"
       ],
       "usage": [
+        {
+          "brand": "control-center",
+          "evidence": [
+            "assets/data/control-center/portfolio.json"
+          ]
+        },
         {
           "brand": "neuroartan",
           "evidence": [
