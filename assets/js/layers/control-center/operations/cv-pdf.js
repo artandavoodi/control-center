@@ -13,6 +13,7 @@ import {displayedEntry} from './cv-entry-display.js';
 import {profileLogoScale,profileEntryLogoAnchor} from './cv-presentation-layout.js';
 import {personalDetailItems} from './profile-personal.js';
 import {orderedProfileSections} from './cv-section-order.js';
+import {appliedSkillNames} from './cv-experience-skills.js';
 
 import {embedVectorLogo} from './cv-pdf-vector.js';
 import {tintPngLogo} from './cv-asset-codec.js';
@@ -138,6 +139,8 @@ export async function cvPdf(cv,sections,output={}){
    const x=contentX,location=String(row.location||''),locationRight=p.metadataPosition==='right',locationWidth=location?Math.min((right-x)*0.4,metadataStyle.type.widthOfTextAtSize(location,metadataStyle.size)):0,organization=!hasEmployer&&row.title?row.organization:'',orgLines=wrap(organization,right-x-(location&&locationRight?locationWidth+gap:0),organizationStyle.size,organizationStyle.type),locationLines=wrap(location,locationRight?locationWidth||width:right-x,metadataStyle.size,metadataStyle.type);
    const orgHeight=orgLines.length*organizationStyle.size*layout.lineHeight,locationHeight=locationLines.length*metadataStyle.size*layout.lineHeight,metaHeight=locationRight?Math.max(orgHeight,locationHeight):orgHeight+locationHeight;ensure(metaHeight+detailGap+(row.description?0:linkHeight));orgLines.forEach((line,index)=>draw(line,x,y-index*organizationStyle.size*layout.lineHeight,organizationStyle));locationLines.forEach((line,index)=>draw(line,locationRight?right-metadataStyle.type.widthOfTextAtSize(line,metadataStyle.size):x,y-index*metadataStyle.size*layout.lineHeight-(locationRight?0:orgHeight),metadataStyle));y-=metaHeight;
    if(row.description){y-=detailGap;paragraph(row.description,{x,maximum:right-x,trailing:linkHeight,...descriptionStyle});}
+   const appliedSkills=section.id==='experience'?appliedSkillNames(cv,row,{presentation:p}):[];
+   if(appliedSkills.length){y-=detailGap;paragraph(config.experienceSkills.label+': '+appliedSkills.join(' · '),{x,maximum:right-x,trailing:linkHeight,...metadataStyle});}
    if(href){y-=small;ensure(layout.iconSize+small);const asset=await icon(config.icons.external),x=right-layout.iconSize;if(asset)drawAsset(asset,{x,y:y-layout.iconSize/4,width:layout.iconSize,height:layout.iconSize});annotate(href,x,y,layout.iconSize,layout.iconSize);y-=layout.iconSize+small;}
    y-=entryGap;
   }

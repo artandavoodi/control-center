@@ -13,6 +13,15 @@ import {publicProfileLink} from '../assets/js/layers/control-center/operations/p
 import {publicPersonalDetails,personalValues} from '../assets/js/layers/control-center/operations/profile-personal.js';
 import {prepareProfileQr} from '../assets/js/layers/control-center/operations/profile-qr.js';
 import config from '../assets/data/control-center/cv.json' with {type:'json'};
+import {experienceSkillIds,appliedSkillNames,appliedSkillsMarkup} from '../assets/js/layers/control-center/operations/cv-experience-skills.js';
+test('Experience skills use stable inventory IDs without changing assessments, sources or legacy entries',()=>{
+ const a='96280700-0000-0000-0000-000000000010',b='96280700-0000-0000-0000-000000000011',certificate='96280700-0000-0000-0000-000000000020';
+ const value={skills:[{id:a,title:'Research',organization:'73%'},{id:b,title:'Private skill',visible:false}],experience:[{title:'Designer',skill_ids:[a,a,b,'Research','96280700-0000-0000-0000-000000000099']},{title:'Legacy role'}],certifications:[{id:certificate,title:'Qualification',learned_skills:['Research']}],education:[{title:'Degree',url:'https://example.test/degree'}]};
+ const cv=normalizeCv(value);assert.deepEqual(cv.experience[0].skill_ids,[a,b]);assert(!Object.hasOwn(cv.experience[1],'skill_ids'));assert.equal(cv.skills.length,2);assert.equal(cv.skills[0].organization,'73%');assert.deepEqual(cv.skills[0].certification_sources,[certificate]);assert.deepEqual(normalizeCv(cv),cv);assert.equal(cv.education[0].url,value.education[0].url);
+ assert.deepEqual(experienceSkillIds([a,a.toUpperCase(),'invalid',null]),[a]);assert.deepEqual(appliedSkillNames(cv,cv.experience[0]),['Research']);assert.deepEqual(appliedSkillNames({...cv,skills:cv.skills.map(row=>({...row,title:'Renamed'}))},cv.experience[0]),['Renamed']);
+ assert.deepEqual(appliedSkillNames(cv,{...cv.experience[0],visible:false}),[]);assert.deepEqual(appliedSkillNames(cv,cv.experience[0],{presentation:{hiddenSections:['skills']}}),[]);assert.deepEqual(appliedSkillNames(cv,cv.experience[0],{presentation:{hiddenSections:['experience']}}),[]);
+ assert.deepEqual(cvBlocks(cv,[{id:'experience',label:'Experience'}])[1].appliedSkills,['Research']);assert.equal(appliedSkillsMarkup([],String),'');assert.match(appliedSkillsMarkup(['<Skill>'],value=>value.replaceAll('<','&lt;').replaceAll('>','&gt;')),/&lt;Skill&gt;/);
+});
 test('Expanded platform handles remain in dynamic links without adding unsupported identity fields',()=>{
  for(const field of config.socialLinks.filter(field=>field.dynamicOnly)){
   const url=field.allowHandle===false?(field.base||'https://artist.bandcamp.com/')+'artist/123':new URL((field.handlePrefix||'')+'artist',field.base).href;
