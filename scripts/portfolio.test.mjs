@@ -1,8 +1,12 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import config from '../assets/data/control-center/portfolio.json' with {type:'json'};
 import {normalizePortfolio,portfolioUrl,portfolioShowcaseUrl,portfolioVideoSource,portfolioProjectLink,mergePortfolioRows} from '../assets/js/layers/control-center/operations/portfolio-model.js';
 
 const id='96280300-0000-0000-0000-000000000001';
+test('Video loading uses its governed video slot and does not imply automatic playback',()=>{
+ assert.equal(config.blockTypes.find(type=>type.id==='video').icon,'core/media/capture/video.svg');assert.equal(config.icons.play,'core/media/capture/video.svg');assert.equal(config.showcase.videoPlay,'Load video');assert.match(config.showcase.videoConsent,/player controls/);
+});
 test('Portfolio normalizes bounded content without storing media URLs',()=>{
  const value=normalizePortfolio({title:' Project ',tags:['Design','design',' Web '],cover_file:id,blocks:[{id,type:'image',file_id:id,url:'https://private.example/file'},{type:'unknown'}],position:-2});
  assert.equal(value.title,'Project');assert.deepEqual(value.tags,['Design','Web']);assert.equal(value.position,0);assert.equal(value.blocks.length,1);assert.equal(value.blocks[0].file_id,id);assert.equal(value.blocks[0].url,undefined);

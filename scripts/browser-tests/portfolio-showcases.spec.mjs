@@ -29,7 +29,7 @@ test.beforeEach(async({page})=>{
 const fits=async page=>expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
 
 for(const [url,canonical]of [['https://youtu.be/AbCdEf12345','https://www.youtube-nocookie.com/embed/AbCdEf12345'],['https://vimeo.com/123456789','https://player.vimeo.com/video/123456789']]){
- test('Provider video waits for Play and uses its canonical sandboxed player: '+url,async({page})=>{
+ test('Provider video waits for Load and uses its canonical sandboxed player: '+url,async({page})=>{
   const requests=[];let release;const responseReady=new Promise(resolve=>release=resolve);await page.route(canonical+'**',async route=>{requests.push(route.request().url());await responseReady;return route.fulfill({contentType:'text/html',body:'<!doctype html><title>Fixture player</title><p>Fixture player</p>'});});
   await page.evaluate(content=>window.renderShowcase(content),{title:'Media showcase',layout:'media',blocks:[block('video',{url,title:'Video chapter',description:'A video introduction.',file_id:file,caption:'Video caption'})]});
   await expect(page.getByRole('heading',{name:'Video chapter',exact:true})).toBeVisible();await expect(page.getByRole('img')).toBeVisible();await expect(page.locator('iframe,video')).toHaveCount(0);expect(requests).toEqual([]);

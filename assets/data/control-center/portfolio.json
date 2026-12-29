@@ -51,7 +51,7 @@
   "galleryLayout":"Gallery layout",
   "galleryLayouts":[{"id":"grid","label":"Grid"},{"id":"stack","label":"Full width"}],
   "layouts":[{"id":"editorial","label":"Editorial case study"},{"id":"gallery","label":"Visual gallery"},{"id":"media","label":"Music & media"}],
-  "showcase":{"videoPlay":"Play video","videoLoading":"Loading video","videoError":"This video could not be loaded. Open the source instead.","videoOpen":"Open video source","websiteOpen":"Open website","applicationOpen":"Open application","preview":"Preview image","removePreview":"Remove preview image","choosePreview":"Choose preview from Library","title":"Title","description":"Description","videoUrl":"Video URL","websiteUrl":"Website URL","applicationUrl":"Application URL","invalidVideo":"Use a YouTube, Vimeo or direct HTTPS .mp4 or .webm link.","invalidUrl":"Use a public HTTPS address.","videoConsent":"Play loads this video from its hosting service."},
+  "showcase":{"videoPlay":"Load video","videoLoading":"Loading video","videoError":"This video could not be loaded. Open the source instead.","videoOpen":"Open video source","websiteOpen":"Open website","applicationOpen":"Open application","preview":"Preview image","removePreview":"Remove preview image","choosePreview":"Choose preview from Library","title":"Title","description":"Description","videoUrl":"Video URL","websiteUrl":"Website URL","applicationUrl":"Application URL","invalidVideo":"Use a YouTube, Vimeo or direct HTTPS .mp4 or .webm link.","invalidUrl":"Use a public HTTPS address.","videoConsent":"Loading this video connects to its hosting service. Playback starts from the player controls."},
   "previewTitle":"Project preview",
   "imageViewer":{"open":"Open project image","title":"Project image","close":"Close image","loading":"Loading image","error":"This image could not be opened."},
   "untitled":"Untitled project",
@@ -93,7 +93,7 @@
     {"id":"text","label":"Text","icon":"core/editorial/text/text.svg"},
     {"id":"image","label":"Image","icon":"core/media/image/image.svg"},
     {"id":"gallery","label":"Gallery","icon":"core/navigation/layout/grid.svg"},
-    {"id":"video","label":"Video","icon":"core/media/play/play.svg"},
+    {"id":"video","label":"Video","icon":"core/media/capture/video.svg"},
     {"id":"website","label":"Website","icon":"core/platform/website/website.svg"},
     {"id":"application","label":"Application","icon":"layers/software/app/app.svg"},
     {"id":"file","label":"Document","icon":"core/files/document/document.svg"},
@@ -106,5 +106,5 @@
   "removeBlock":"Remove content",
   "reorderBlock":"Reorder content",
   "limits":{"projects":100,"blocks":50,"gallery":12,"tags":12,"tagLength":60,"title":200,"description":2000,"text":5000,"caption":300,"url":2048,"bytes":102400},
-  "icons":{"add":"core/actions/create/plus.svg","edit":"core/actions/edit/edit.svg","save":"core/actions/save/save.svg","publish":"core/actions/share/share.svg","open":"core/actions/open/open.svg","copy":"core/actions/copy/copy.svg","delete":"core/actions/delete/delete.svg","drag":"core/actions/drag/drag.svg","file":"core/files/document/document.svg","image":"core/media/image/image.svg","play":"core/media/play/play.svg"}
+  "icons":{"add":"core/actions/create/plus.svg","edit":"core/actions/edit/edit.svg","save":"core/actions/save/save.svg","publish":"core/actions/share/share.svg","open":"core/actions/open/open.svg","copy":"core/actions/copy/copy.svg","delete":"core/actions/delete/delete.svg","drag":"core/actions/drag/drag.svg","file":"core/files/document/document.svg","image":"core/media/image/image.svg","play":"core/media/capture/video.svg"}
 }
