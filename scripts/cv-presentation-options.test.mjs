@@ -4,10 +4,26 @@ import {readFile} from 'node:fs/promises';
 import {calendarAge,formatProfileDate,profileDateMarkup,projectBirthDetails,normalizeDatePrecision,normalizeDobDisplay} from '../assets/js/layers/control-center/operations/cv-presentation-dates.js';
 import {publicPersonalDetails,personalDetailItems,personalDetailsMarkup} from '../assets/js/layers/control-center/operations/profile-personal.js';
 import {normalizeCvPresentation} from '../assets/js/layers/control-center/operations/cv-presentation.js';
-import {profileLinkAttributes,profileLinkTooltipClass,profileLogoScale} from '../assets/js/layers/control-center/operations/cv-presentation-layout.js';
+import {profileLinkAttributes,profileLinkTooltipClass,profileLogoScale,profileEntryLogoAnchor} from '../assets/js/layers/control-center/operations/cv-presentation-layout.js';
 import {entryOptions} from '../assets/js/layers/control-center/operations/cv-entry-options.js';
 import config from '../assets/data/control-center/cv.json' with {type:'json'};
 const e=value=>String(value).replaceAll('&','&amp;').replaceAll('"','&quot;').replaceAll('<','&lt;');
+
+test('Entry logo anchor preserves semantic title choices without a generated both-mode override',()=>{
+ const row={title:'Role',organization:'Company',logo_beside_title:true};assert.equal(profileEntryLogoAnchor(row),'organization');
+ assert.equal(profileEntryLogoAnchor({...row,name_as_logo:true,name_logo_target:'title'}),'title');assert.equal(profileEntryLogoAnchor({...row,identity_inline:true}),'title');assert.equal(profileEntryLogoAnchor({...row,organization:''}),'title');assert.equal(profileEntryLogoAnchor({...row,name_as_logo:true,name_logo_target:'organization'}),'organization');
+});
+
+test('Entry typography defaults, legacy opacity inheritance and location alignment match both channels',()=>{
+ assert.ok(config.presentation.scales.some(field=>field.id==='metadataOpacity'));assert.ok(!config.layoutGroups.some(group=>group.fields.includes('metadataOpacity')));
+ for(const channel of ['pdf','public']){
+  const defaults=normalizeCvPresentation({}, {channel});assert.equal(defaults.metadataPosition,'left');
+  for(const role of config.entryTypography.roles){assert.equal(defaults[role.font],'inherit');const prefix=role.font.slice(0,-4);assert.equal(defaults[prefix+'Scale'],100);assert.equal(defaults[prefix+'Opacity'],['organization','metadata'].includes(role.id)?60:100);}
+  const legacy=normalizeCvPresentation({metadataPosition:'right',metadataOpacity:72},{channel});assert.equal(legacy.metadataPosition,'right');assert.equal(legacy.entryOrganizationOpacity,72);assert.equal(legacy.entryMetadataOpacity,72);
+  const custom=normalizeCvPresentation({entryTitleFont:'noto-serif',entryOrganizationFont:'invalid',entryTitleScale:999,entryOrganizationScale:-1,entryDescriptionScale:'120',entryMetadataOpacity:200,entryDescriptionOpacity:-1,entryOrganizationOpacity:0,metadataOpacity:72},{channel});
+  assert.equal(custom.entryTitleFont,'noto-serif');assert.equal(custom.entryOrganizationFont,'inherit');assert.equal(custom.entryTitleScale,150);assert.equal(custom.entryOrganizationScale,75);assert.equal(custom.entryDescriptionScale,100);assert.equal(custom.entryMetadataOpacity,100);assert.equal(custom.entryDescriptionOpacity,0);assert.equal(custom.entryOrganizationOpacity,0);assert.deepEqual(normalizeCvPresentation(custom,{channel}),custom);
+ }
+});
 
 test('Profile nationality uses its display name and local historical flag without changing country codes',()=>{
  const items=personalDetailItems({nationality:'IR'});assert.equal(items[0].value,'Iranian');assert.equal(items[0].icon,'core/identity/profile/iran-lion-sun.svg');assert.equal(items[0].preserveColor,true);

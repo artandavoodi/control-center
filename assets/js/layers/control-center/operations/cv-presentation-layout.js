@@ -1,5 +1,9 @@
 import config from '../../../../data/control-center/cv.json' with {type:'json'};
 
+export function profileEntryLogoAnchor(row,nameLogo=''){
+ return !row.organization||!row.title||row.identity_inline||Boolean(row.name_as_logo&&!nameLogo&&row.name_logo_target==='title')?'title':'organization';
+}
+
 export function profileLogoScale(presentation,role){
  if(!config.logoRoles.some(item=>item.id===role))return 1;
  const field=config.presentation.scales.find(item=>item.id===role+'LogoScale');

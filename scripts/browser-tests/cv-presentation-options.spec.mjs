@@ -116,7 +116,7 @@ test('Icon role uses square 24px to 72px boxes for name, branding and employer i
   await publicFixture(page,{iconFixtures:true,iconLogoScale,nameLogoRole:'icon',entryLogoRole:'icon'});
   const name=page.locator('.control-center-cv-public-name h1 > img');await expect(name).toHaveCSS('width',size+'px');await expect(name).toHaveCSS('height',size+'px');await expect(name).toHaveCSS('object-fit','contain');
   await page.getByRole('tab',{name:'Experience',exact:true}).click();const employer=page.locator('.control-center-cv-public-entry-logo img');await expect(employer).toHaveCSS('width',size+'px');await expect(employer).toHaveCSS('height',size+'px');
-  const centers=await page.locator('div.control-center-profile-employer').evaluate(node=>[...node.children].map(child=>{const box=child.getBoundingClientRect();return box.top+box.height/2;}));expect(Math.abs(centers[0]-centers[1])).toBeLessThan(1);
+  const centers=await page.locator('.control-center-cv-public-entry').evaluate(node=>['.control-center-cv-public-entry-logo','[data-entry-organization]'].map(selector=>{const box=node.querySelector(selector).getBoundingClientRect();return box.top+box.height/2;}));expect(Math.abs(centers[0]-centers[1])).toBeLessThan(1);
   await publicFixture(page,{iconFixtures:true,iconLogoScale,useNameLogo:false,brandLogoRole:'icon'});const brand=page.locator('.control-center-cv-public-logo');await expect(brand).toHaveCSS('width',size+'px');await expect(brand).toHaveCSS('height',size+'px');
  }
 });

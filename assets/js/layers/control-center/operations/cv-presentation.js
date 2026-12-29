@@ -3,7 +3,7 @@ import {profileSectionOrder} from './cv-section-order.js';
 import {dobDisplayField,normalizeDobDisplay} from './cv-presentation-dates.js';
 import {readLogoData} from './cv-asset-codec.js';
 import {normalizeCvMotion} from './cv-motion-model.js';
-export const cvPresentationDefaults={photo:true,photoPosition:'left',photoShape:'square',qr:false,qrPlacement:'header',qrPosition:'right',namePosition:'left',biographyPosition:'left',biographyFont:'noto',nameScale:100,bodyScale:100,photoScale:100,separator:true,entrySeparators:true,nameFont:'noto',bodyFont:'noto',...Object.fromEntries([...config.publicLayout.selects,...config.publicLayout.effects,...config.entryLayout.selects,...config.entryLayout.effects].map(field=>[field.id,field.default]))};
+export const cvPresentationDefaults={photo:true,photoPosition:'left',photoShape:'square',qr:false,qrPlacement:'header',qrPosition:'right',namePosition:'left',biographyPosition:'left',biographyFont:'noto',nameScale:100,bodyScale:100,photoScale:100,separator:true,entrySeparators:true,nameFont:'noto',bodyFont:'noto',...Object.fromEntries(config.entryTypography.roles.map(role=>[role.font,config.entryTypography.inherit.id])),...Object.fromEntries([...config.publicLayout.selects,...config.publicLayout.effects,...config.entryLayout.selects,...config.entryLayout.effects].map(field=>[field.id,field.default]))};
 export function layoutFieldVisible(field,values,channel){
  if(field?.channels&&!field.channels.includes(channel))return false;
  const conditions=config.layoutConditions[field?.id];
@@ -36,6 +36,7 @@ export function normalizeCvPresentation(value={}, {channel='pdf'}={}){
   result[field.id]=Math.min(field.max??150,Math.max(field.min??75,candidate));
  }
  for(const field of ['nameFont','bodyFont','biographyFont'])if(config.presentation.fonts.some(font=>font.id===value[field]))result[field]=value[field];
+ for(const {font:field}of config.entryTypography.roles)if(config.presentation.fonts.some(font=>font.id===value[field])||value[field]===config.entryTypography.inherit.id)result[field]=value[field];
  for(const {id:field} of config.presentation.colors)if(/^#[0-9a-f]{6}$/i.test(value[field]||''))result[field]=value[field].toLowerCase();
  if(Array.isArray(value.palette)&&value.palette.length<=config.palette.maxColors&&value.palette.every(row=>row&&/^#[0-9a-f]{6}$/i.test(row.color)&&['',...config.presentation.colors.map(field=>field.id)].includes(row.assignment))&&new Set(value.palette.filter(row=>row.assignment).map(row=>row.assignment)).size===value.palette.filter(row=>row.assignment).length){result.palette=value.palette.map(row=>({color:row.color.toLowerCase(),assignment:row.assignment}));for(const field of config.presentation.colors)delete result[field.id];for(const row of result.palette)if(row.assignment)result[row.assignment]=row.color;}
  if(typeof value.photoData==='string'&&value.photoData.length<=config.portraitExport[channel==='public'?'public':'pdf'].maxLength&&/^data:image\/jpeg;base64,[A-Za-z0-9+/]+={0,2}$/.test(value.photoData))result.photoData=value.photoData;

@@ -1,7 +1,7 @@
 import test,{before,after} from 'node:test';
 import assert from 'node:assert/strict';
 import {createServer} from 'node:http';
-import {readFile} from 'node:fs/promises';
+import {readFile,writeFile} from 'node:fs/promises';
 import {build} from 'esbuild';
 import {chromium} from '@playwright/test';
 import {PDFDocument,PDFName,PDFRawStream,decodePDFRawStream} from 'pdf-lib';
@@ -46,6 +46,25 @@ test('full profile PDF renders SVG name and entry logos without rasterization',a
  const download=await downloading,chunks=[];for await(const chunk of await download.createReadStream())chunks.push(chunk);
  assert.equal(download.suggestedFilename(),'Vector-profile.pdf');
  const pdf=await PDFDocument.load(Buffer.concat(chunks));let forms=0,images=0;for(const [,object]of pdf.context.enumerateIndirectObjects())if(object instanceof PDFRawStream){if(object.dict.get(PDFName.of('Subtype'))===PDFName.of('Image'))images++;if(object.dict.get(PDFName.of('Subtype'))===PDFName.of('Form'))forms++;}assert.ok(forms>0);assert.equal(images,0);
+});
+test('PDF company, role and left location share one text edge without reserving a missing logo column',async()=>{
+ const results=await page.evaluate(async svg=>{
+  const logo=await window.assets.sourceLogoData(new File([svg],'company.svg',{type:'image/svg+xml'})),results=[];
+  for(const [hasLogo,metadataPosition,entry_display]of [[true,'left'],[false,'left'],[true,'right'],[true,'left','both']]){
+   const bytes=await window.assets.cvPdf({display_name:'Entry alignment',presentation:{metadataPosition},experience:[{title:'Creative director',organization:'Example company',location:'Zagreb',entry_display,...(hasLogo?{logos:{icon:logo}}:{})}]},[{id:'experience',label:'Experience'}]);results.push({hasLogo,metadataPosition,items:(await window.inspectAssetPdf(bytes)).flat()});
+  }return results;
+ },svg);
+ const geometry=result=>Object.fromEntries(['Creative director','Example company','Zagreb'].map(name=>[name,result.items.find(item=>item.text===name)]));
+ for(const result of results){const rows=geometry(result);assert(rows['Creative director']&&rows['Example company']&&rows.Zagreb);assert.ok(Math.abs(rows['Creative director'].x-rows['Example company'].x)<.1);if(result.metadataPosition==='left')assert.ok(Math.abs(rows.Zagreb.x-rows['Creative director'].x)<.1);else assert.ok(rows.Zagreb.x>rows['Creative director'].x+100);assert.ok(rows.Zagreb.y<rows['Creative director'].y);}
+ assert.ok(geometry(results[0])['Creative director'].x>geometry(results[1])['Creative director'].x);
+});
+test('PDF entry roles embed independent fonts, sizes and opacity while retaining selectable text',async()=>{
+ const bytes=await page.evaluate(async()=>Array.from(await window.assets.cvPdf({display_name:'Typography',presentation:{entryTitleFont:'liberation-bold',entryTitleScale:125,entryTitleOpacity:100,entryOrganizationFont:'noto-serif',entryOrganizationScale:110,entryOrganizationOpacity:37,entryMetadataFont:'noto-mono',entryMetadataScale:90,entryMetadataOpacity:45,entryDescriptionFont:'liberation-italic',entryDescriptionScale:115,entryDescriptionOpacity:80},experience:[{title:'Role title',organization:'Company name',location:'Location',start:'2025-01-01',description:'Selectable supporting details.'}]},[{id:'experience',label:'Experience'}])));
+ const pdf=await PDFDocument.load(Uint8Array.from(bytes)),sizes=[],opacities=[];let fontCount=0;
+ if(process.env.PROFILE_PDF_REVIEW)await writeFile(process.env.PROFILE_PDF_REVIEW,Uint8Array.from(bytes));
+ for(const [,object]of pdf.context.enumerateIndirectObjects())if(object instanceof PDFRawStream){const operators=new TextDecoder().decode(decodePDFRawStream(object).decode());for(const match of operators.matchAll(/([0-9.]+)\s+Tf\b/g))sizes.push(Number(match[1]));}
+ for(const sheet of pdf.getPages()){const fonts=sheet.node.Resources().lookup(PDFName.of('Font'));fontCount=Math.max(fontCount,fonts?.keys().length||0);const states=sheet.node.Resources().lookup(PDFName.of('ExtGState'));for(const key of states?.keys()||[]){const value=states.lookup(key).get(PDFName.of('ca'));if(value)opacities.push(value.asNumber());}}
+ assert.ok(fontCount>=5);const base=config.presentation.scales.find(field=>field.id==='bodyScale').base;assert.ok(sizes.some(size=>Math.abs(size-base*1.25)<.001));assert.ok(opacities.includes(.37));assert.ok(opacities.includes(.45));assert.ok(opacities.includes(.8));const items=(await page.evaluate(bytes=>window.inspectAssetPdf(bytes),bytes)).flat();assert.ok(items.some(item=>item.text==='Selectable supporting details.'));
 });
 test('Profile PDF preserves the historical nationality flag as coloured vector artwork',async()=>{
  const path='core/identity/profile/iran-lion-sun.svg',source=await readFile(new URL('../registry/icons/source/'+path,import.meta.url),'utf8');

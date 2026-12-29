@@ -13,11 +13,20 @@ test.beforeAll(async()=>{
   import {mountCvPublicProfile} from './assets/js/layers/control-center/operations/cv-public-profile.js';
   import {bindCvEntryOptions,entryOptions} from './assets/js/layers/control-center/operations/cv-entry-options.js';
   import {cvPdf} from './assets/js/layers/control-center/operations/cv-pdf.js';
+  import {applyCvPresentation,renderCvLayoutControls} from './assets/js/layers/control-center/operations/cv-layout.js';
   import {percentageRingTokens} from './assets/js/layers/control-center/operations/shared/percentage-ring.js';
   import {getDocument,GlobalWorkerOptions,OPS} from 'pdfjs-dist/legacy/build/pdf.mjs';
   import worker from 'pdfjs-dist/legacy/build/pdf.worker.mjs';
   const escape=value=>String(value??'').replaceAll('&','&amp;').replaceAll('"','&quot;').replaceAll('<','&lt;');
   let workerUrl;
+  window.mountEntryTypography=async(preferences={},entry={})=>{
+   const canvas=document.createElement('canvas');canvas.width=canvas.height=32;canvas.getContext('2d').fillRect(0,0,32,32);
+   const row={title:'Designer',organization:'Company',location:'Zagreb',description:'Entry description',start:'2024',entry_display:'both'};
+   const cv=normalizeCv({first_name:'Typography',last_name:'Fixture',experience:[{...row,...entry,logos:{icon:canvas.toDataURL(),symbol:canvas.toDataURL(),favicon:canvas.toDataURL()}},{...row,title:'No-logo designer',organization:'No-logo company'}],skills:[{title:'Typography skill',organization:'80%',description:'Skill description'}],languages:[{title:'English',organization:'Fluent',description:'Language description'}],publicPresentation:{photo:false,...preferences}});
+   document.body.dataset.cvPublic='true';document.body.innerHTML='<div class="control-center-app"><main class="control-center-cv-public"><div id="type-profile"></div></main><div id="type-controls"></div></div>';
+   const mounted=mountCvPublicProfile({host:document.getElementById('type-profile'),cv,e:escape,chrome:false,icon:()=>'<svg></svg>'});await applyCvPresentation(mounted.root,cv.publicPresentation);
+   let p=cv.publicPresentation;renderCvLayoutControls(document.getElementById('type-controls'),{read:()=>p,update:value=>{p=value;window.typographySaved=p;},channel:()=> 'public',e:escape,icon:()=>'<svg></svg>',groups:config.entryTypography.roles.map(role=>role.font.slice(0,-4))});return p;
+  };
   window.mountEntryTarget=(section,role,target,display)=>{
    const canvas=document.createElement('canvas');canvas.width=canvas.height=32;canvas.getContext('2d').fillRect(0,0,32,32);const logo=canvas.toDataURL();
    const title='Target '+section,organization=section==='skills'?'75%':'Target Organization';
@@ -55,6 +64,38 @@ test.beforeAll(async()=>{
 });
 test.beforeEach(async({page})=>{
  await page.goto('/');await page.setContent('<!doctype html><html><body></body></html>');await page.addStyleTag({content:tokens});await page.addStyleTag({url:'/assets/css/layers/control-center/operations.css'});await page.addScriptTag({content:source});
+});
+
+test('Company logo and text share a grid edge with title and left-default location; no-logo entries reserve no track',async({page})=>{
+ const defaults=await page.evaluate(async()=>{const p=await window.mountEntryTypography();document.getElementById('type-controls').hidden=true;return p;});expect(defaults.metadataPosition).toBe('left');await page.getByRole('tab',{name:'Experience',exact:true}).click();
+ const entries=page.locator('.control-center-cv-public-entry');await expect(entries.nth(0)).toHaveAttribute('data-has-logo-column','true');await expect(entries.nth(1)).toHaveAttribute('data-has-logo-column','false');
+ const boxes=await entries.evaluateAll(nodes=>nodes.map(node=>{const box=selector=>node.querySelector(selector).getBoundingClientRect(),organization=box('[data-entry-organization]'),title=box('[data-entry-title]'),location=box('.control-center-cv-public-location'),content=box(':scope > div'),logo=node.querySelector('.control-center-cv-public-entry-logo');return {company:organization.x,title:title.x,location:location.x,content:content.x,logoRight:logo?.getBoundingClientRect().right,companyCenter:organization.y+organization.height/2,logoCenter:logo?logo.getBoundingClientRect().y+logo.getBoundingClientRect().height/2:null};}));
+ for(const box of boxes){expect(Math.abs(box.company-box.title)).toBeLessThan(1);expect(Math.abs(box.company-box.location)).toBeLessThan(1);}
+ expect(boxes[0].company).toBeGreaterThan(boxes[0].logoRight);expect(Math.abs(boxes[0].companyCenter-boxes[0].logoCenter)).toBeLessThan(1);expect(Math.abs(boxes[1].company-boxes[1].content)).toBeLessThan(1);
+ expect(await entries.evaluateAll(nodes=>nodes.every(node=>node.getBoundingClientRect().right<=innerWidth))).toBe(true);
+});
+test('Explicit title artwork keeps the same company, title and location text edge at every icon size',async({page})=>{
+ for(const [role,scale]of [['icon',50],['symbol',150],['favicon',200]]){
+  await page.evaluate(async({role,scale})=>{await window.mountEntryTypography({entryLogoRole:role,[role+'LogoScale']:scale},{name_as_logo:true,name_logo_target:'title',name_logo_role:role});document.getElementById('type-controls').hidden=true;},{role,scale});
+  await page.getByRole('tab',{name:'Experience',exact:true}).click();const entry=page.locator('.control-center-cv-public-entry').first();await expect(entry).toHaveAttribute('data-entry-logo-anchor','title');
+  const positions=await entry.evaluate(node=>['[data-entry-organization]','[data-entry-title]','.control-center-cv-public-location'].map(selector=>node.querySelector(selector).getBoundingClientRect().x));expect(Math.max(...positions)-Math.min(...positions)).toBeLessThan(1);
+ }
+});
+test('Entry role typography binds fonts, bounded scales and independent opacity through shared Edit layout controls',async({page})=>{
+ await page.evaluate(()=>window.mountEntryTypography({bodyFont:'noto',entryTitleFont:'noto-serif',entryOrganizationFont:'noto-mono',entryMetadataFont:'liberation',entryDescriptionFont:'noto-display',entryTitleScale:125,entryOrganizationScale:110,entryMetadataScale:90,entryDescriptionScale:120,entryTitleOpacity:85,entryOrganizationOpacity:70,entryMetadataOpacity:65,entryDescriptionOpacity:90,metadataPosition:'right'}));
+ await page.getByRole('tab',{name:'Experience',exact:true}).click();const entry=page.locator('.control-center-cv-public-entry').first();
+ await expect(entry.locator('[data-entry-title]')).toHaveCSS('font-family','CvNotoSerif');await expect(entry.locator('[data-entry-organization]')).toHaveCSS('font-family','CvNotoMono');await expect(entry.locator('.control-center-cv-public-location')).toHaveCSS('font-family','CvLiberationSans');await expect(entry.locator('[data-entry-description]')).toHaveCSS('font-family','CvNotoDisplay');
+ for(const [selector,opacity]of [['[data-entry-title]','0.85'],['[data-entry-organization]','0.7'],['.control-center-cv-public-location','0.65'],['[data-entry-description]','0.9']])await expect(entry.locator(selector)).toHaveCSS('opacity',opacity);
+ await expect(entry.locator('.control-center-cv-public-location')).toHaveCSS('text-align','end');
+ for(const role of ['Title','Organization','Metadata','Description']){await expect(page.locator('[name=entry'+role+'Font]')).toHaveCount(1);await expect(page.locator('[name=entry'+role+'Scale]')).toHaveAttribute('min','75');await expect(page.locator('[name=entry'+role+'Scale]')).toHaveAttribute('max','150');}
+ await page.locator('[name=entryTitleFont]').selectOption('inherit');expect(await page.evaluate(()=>window.typographySaved.entryTitleFont)).toBe('inherit');
+});
+test('Compact skill and language names and descriptions share role typography without compounded opacity',async({page})=>{
+ await page.evaluate(()=>window.mountEntryTypography({entryTitleFont:'noto-serif',entryTitleScale:125,entryTitleOpacity:80,entryDescriptionFont:'noto-mono',entryDescriptionScale:110,entryDescriptionOpacity:75}));
+ for(const name of ['Skills','Languages']){
+  await page.getByRole('tab',{name,exact:true}).click();const panel=page.locator('[data-workspace-panel='+name.toLowerCase()+']');
+  await expect(panel.locator('[data-entry-title]')).toHaveCSS('font-family','CvNotoSerif');await expect(panel.locator('[data-entry-title]')).toHaveCSS('opacity','0.8');await expect(panel.locator('[data-entry-description]')).toHaveCSS('font-family','CvNotoMono');await expect(panel.locator('[data-entry-description]')).toHaveCSS('opacity','0.75');await expect(panel.locator('[data-entry-title]').locator('..')).toHaveCSS('opacity','1');
+ }
 });
 
 test('Entry fields precede all toggles and captions use shared field typography',async({page})=>{
@@ -110,12 +151,12 @@ for(const section of sections){
  test('Public and PDF '+section+' honor all display modes with icon/symbol/favicon',async({page})=>{
   test.setTimeout(60000);
   for(const role of ['icon','symbol','favicon'])for(const display of section==='skills'?['both']:['organization','title','both']){
-   const target=display==='organization'?'organization':'title';
+   const target=display==='title'||section==='skills'?'title':'organization';
    const labels=await page.evaluate(({section,role,display})=>window.mountEntryTarget(section,role,'organization',display),{section,role,display});
    await page.locator('[data-workspace-tab="'+section+'"]').click();const panel=page.locator('[data-workspace-panel="'+section+'"]');
    const visible=section==='skills'?[labels.title]:display==='both'?[labels.title,labels.organization]:[display==='title'?labels.title:labels.organization],hidden=section==='skills'||display==='both'?[]:[display==='title'?labels.organization:labels.title];
    for(const text of visible)await expect(panel.getByText(text,{exact:true})).toBeVisible();for(const text of hidden)await expect(panel.getByText(text,{exact:true})).toHaveCount(0);
-   const images=panel.locator('img');await expect(images).toHaveCount(1);expect(await images.evaluate(node=>node.closest('.control-center-profile-employer,.ui-proficiency-row')?.textContent)).toContain(target==='title'?labels.title:labels.organization);
+   const images=panel.locator('img');await expect(images).toHaveCount(1);expect(await images.evaluate(node=>{const meter=node.closest('.ui-proficiency-row');if(meter)return meter.textContent;const entry=node.closest('.control-center-cv-public-entry');return entry.querySelector(entry.dataset.entryLogoAnchor==='organization'?'[data-entry-organization]':'[data-entry-title]')?.textContent;})).toContain(target==='title'?labels.title:labels.organization);
    const drawing=await page.evaluate(()=>window.inspectTargetPdf()),text=drawing.texts.map(item=>item.text);
    for(const value of visible)expect(text).toContain(value);for(const value of hidden)expect(text).not.toContain(value);
    const selected=drawing.texts.find(item=>item.text===(target==='title'?labels.title:labels.organization));expect(selected).toBeTruthy();expect(drawing.images).toHaveLength(1);
