@@ -1,6 +1,6 @@
 # Control Center Help
 
-Version 0.1.0 · Build 3caf81b5e443a08c
+Version 0.1.0 · Build ef1a32d8beb27e53
 
 Generated from `assets/data/control-center/help.json`. Do not edit this document directly.
 
@@ -121,6 +121,16 @@ Choose Public profile or PDF before applying a preset. The two layouts remain in
 Company / institution controls include font, size, opacity and extra space after a stacked company row. The same role settings apply to experience, education and certification entries. Inline identities keep their horizontal arrangement.
 
 Preview changes before saving. Save keeps the editor open. Publish or update your public profile when you want the new public layout and PDF settings to become available to viewers.
+
+### Link skills to experience
+
+Show which existing skills you applied in a role.
+
+Add your skills in Professional profile → Skills. In an Experience entry, Skills applied lets you select multiple existing skills without creating another skill record.
+
+Remove a tag to unlink it from that role. This does not delete the skill or change its proficiency rating, certification sources, or other experience links. Renamed skills use their current names; deleted skills are no longer linked.
+
+Save keeps the links in your private draft. Publish or update the public profile to share them. Public-profile and PDF output omit hidden skills and hidden experience entries; hiding the Skills section in an output also hides its applied-skill tags.
 
 ### Motion
 
