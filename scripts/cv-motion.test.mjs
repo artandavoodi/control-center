@@ -1,9 +1,42 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
-import {cvMotionSections,normalizeCvMotion,cvMotionRule} from '../assets/js/layers/control-center/operations/cv-motion-model.js';
+import {cvMotionSections,normalizeCvMotion,cvMotionRule,cvMotionPreset,detectCvMotionPreset} from '../assets/js/layers/control-center/operations/cv-motion-model.js';
 import config from '../assets/data/control-center/cv-motion.json' with {type:'json'};
 import {normalizeCvPresentation} from '../assets/js/layers/control-center/operations/cv-presentation.js';
+
+test('four data-owned presets materialize only the canonical schema with independent values',()=>{
+ assert.deepEqual(config.presets.map(preset=>preset.id),['none','gentle','balanced','crisp']);
+ for(const {id}of config.presets){const value=cvMotionPreset(id);assert.deepEqual(Object.keys(value),['version','targets','sections']);assert.deepEqual(value.sections,{});assert.deepEqual(normalizeCvMotion(value),value);assert.equal(detectCvMotionPreset(value),id);assert.deepEqual(normalizeCvPresentation({motion:value},{channel:'public'}).motion,value);}
+ const first=cvMotionPreset('gentle');first.targets.name.duration=99;assert.notEqual(cvMotionPreset('gentle').targets.name.duration,99);assert.notEqual(config.presets.find(row=>row.id==='gentle').settings.duration,99);
+ assert.throws(()=>cvMotionPreset('custom'),RangeError);assert.throws(()=>cvMotionPreset('invalid'),RangeError);
+});
+test('None explicitly disables portrait preview defaults and every exit; PDF stays inert for all presets',()=>{
+ const none=cvMotionPreset('none');
+ for(const target of config.targets){const rule=none.targets[target.id];assert.equal(rule.effect,'none');assert.equal(rule.fade,false);assert.equal(rule.scale,100);if(target.supportsExit){assert.equal(rule.exit,false);assert.equal(rule.exitEffect,'none');}}
+ assert.equal(normalizeCvMotion(none).targets.portraitPreview.effect,'none');
+ for(const {id}of config.presets){const pdf=cvMotionPreset(id,{channel:'pdf'});assert.equal(detectCvMotionPreset(pdf,{channel:'pdf'}),'none');for(const rule of Object.values(pdf.targets)){assert.equal(rule.effect,'none');if('exit'in rule)assert.equal(rule.exit,false);}assert.equal(normalizeCvPresentation({motion:cvMotionPreset(id)}).motion,undefined);}
+});
+test('preset speeds are ordered and never enable whole-panel and entry motion together',()=>{
+ const values=['gentle','balanced','crisp'].map(id=>cvMotionPreset(id));assert.ok(values[0].targets.name.duration>values[1].targets.name.duration);assert.ok(values[1].targets.name.duration>values[2].targets.name.duration);
+ for(const value of values){assert.equal(value.targets.panel.effect,'none');assert.equal(value.targets.entries.effect,'reveal');for(const target of config.targets.filter(target=>target.id!=='panel'))assert.equal(value.targets[target.id].effect,'reveal');}
+});
+test('preset moods have distinct movement shapes, with restrained popup overrides',()=>{
+ const moods=[['gentle',600,'none',100],['balanced',320,'up',100],['crisp',160,'none',98]],shapes=new Set();
+ for(const [id,duration,direction,scale]of moods){const value=cvMotionPreset(id);
+  for(const target of config.targets.filter(target=>!['panel','portraitPreview','more'].includes(target.id)))assert.deepEqual(value.targets[target.id],{effect:'reveal',duration,direction,fade:true,scale});
+  shapes.add(JSON.stringify({direction:value.targets.name.direction,scale:value.targets.name.scale}));
+  for(const id of ['portraitPreview','more']){assert.equal(value.targets[id].scale,95);assert.equal(value.targets[id].direction,'none');assert.equal(value.targets[id].exitScale,95);}
+ }
+ assert.equal(shapes.size,3);
+});
+test('manual settings and explicit section overrides are detected as Custom without mutation',()=>{
+ assert.equal(detectCvMotionPreset(), 'custom');
+ assert.equal(detectCvMotionPreset({targets:{portraitPreview:{effect:'reveal'}}}),'custom');assert.equal(detectCvMotionPreset(normalizeCvMotion()),'custom');
+ const value=cvMotionPreset('balanced');value.sections.skills={entries:{...value.targets.entries}};const snapshot=structuredClone(value);assert.equal(detectCvMotionPreset(value),'custom');assert.deepEqual(value,snapshot);
+ delete value.sections.skills;value.targets.name.duration++;assert.equal(detectCvMotionPreset(value),'custom');assert.equal(detectCvMotionPreset({...value,preset:'none'}),'custom');
+ const selected=cvMotionPreset('none');assert.deepEqual(selected.sections,{});assert.deepEqual(value.sections,{});assert.equal(value.targets.name.duration,config.presets.find(row=>row.id==='balanced').settings.duration+1);
+});
 
 test('Motion uses the shared layout dialog and governed toolbar icon, never a profile tab',async()=>{
  const root=new URL('../assets/js/layers/control-center/operations/',import.meta.url),cv=await readFile(new URL('cv.js',root),'utf8'),layout=await readFile(new URL('cv-layout.js',root),'utf8');

@@ -28,3 +28,12 @@ export function normalizeCvMotion(value,{channel='public'}={}){
  return result;
 }
 export function cvMotionRule(value,target,section){const normalized=normalizeCvMotion(value);return normalized.sections[section]?.[target]||normalized.targets[target]||{...config.defaults};}
+
+export function cvMotionPreset(id,{channel='public'}={}){
+ const preset=config.presets.find(item=>item.id===id);if(!preset)throw RangeError('Unknown profile motion preset.');
+ return normalizeCvMotion({version:config.version,targets:Object.fromEntries(config.targets.map(target=>[target.id,{...config.defaults,...config.exitDefaults,...preset.settings,...preset.targets?.[target.id]}])),sections:{}},{channel});
+}
+export function detectCvMotionPreset(value,{channel='public'}={}){
+ const normalized=normalizeCvMotion(value,{channel});
+ return config.presets.find(preset=>JSON.stringify(cvMotionPreset(preset.id,{channel}))===JSON.stringify(normalized))?.id||'custom';
+}

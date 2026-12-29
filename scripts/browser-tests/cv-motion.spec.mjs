@@ -12,6 +12,8 @@ test.beforeAll(async()=>{
   import {normalizeCv} from './assets/js/layers/control-center/operations/cv-model.js';
   import {openStaffProfile} from './assets/js/layers/control-center/operations/staff-profile.js';
   import {bindCvMotion} from './assets/js/layers/control-center/operations/cv-motion-runtime.js';
+  import {cvMotionPreset} from './assets/js/layers/control-center/operations/cv-motion-model.js';
+  window.motionPreset=cvMotionPreset;
   window.bindMotionRuntime=bindCvMotion;
   const e=value=>String(value??'').replaceAll('&','&amp;').replaceAll('"','&quot;').replaceAll('<','&lt;');
   const icon=()=>'<svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="1"/></svg>';
@@ -26,6 +28,7 @@ test.beforeAll(async()=>{
    if(editor){
     host.innerHTML='<form><input name="draft" value="Unsaved profile draft"><button data-cv-save data-save-state="unsaved">Save</button></form><p data-cv-status></p>';
     let value=cv.publicPresentation,channel='pdf';const pdf={fontSize:17};const output=async({channel:target})=>target==='public'?value:pdf;output.preferences=target=>target==='public'?value:pdf;output.channel=()=>channel;output.selectChannel=next=>{channel=next;};output.update=(next,target)=>{if(target!=='public')throw Error('Motion changed PDF');value=normalizeCvPresentation(next,{channel:'public'});};window.readMotion=()=>value.motion;window.readOutput=()=>({channel,pdf,draft:host.querySelector('[name=draft]').value});window.saved=0;window.published=0;
+    window.readPresentation=()=>structuredClone(value);
     const options={host,output,renderPublic:render,e,icon,onSave:async()=>{window.saved++;return true;},onPublish:async()=>{window.published++;return true;},isPublished:()=>Boolean(window.published)};
     window.openMotion=bindCvLayoutEditor({...options,mode:'motion'});window.openLayout=bindCvLayoutEditor(options);window.openMotion();
    }else{window.profile=render(host,cv.publicPresentation);window.remountMotion=()=>{window.profile=render(host,cv.publicPresentation);};}
@@ -46,6 +49,36 @@ test.beforeEach(async({page})=>{
 });
 const reveal={effect:'reveal',duration:160,direction:'up',fade:true,scale:95};
 const motionField=(page,target,field)=>page.locator('dialog[open] [data-layout-controls] [name="motion:'+target+':'+field+'"]');
+
+test('Default motion offers four presets, confirms custom replacement and preserves manual section settings until chosen',async({page})=>{
+ await page.evaluate(()=>window.mountMotion({sections:{skills:{entries:{effect:'reveal',duration:450}}}},true,{textColor:'#123456',backgroundColor:'#eeeeee',nameScale:120}));
+ const otherPresentation=await page.evaluate(()=>{const {motion,...rest}=window.readPresentation();return rest;});expect(await page.evaluate(()=>window.readMotion().targets.portraitPreview.effect)).toBe('reveal');
+ const dialog=page.getByRole('dialog',{name:'Edit profile motion',exact:true}),preset=dialog.getByRole('combobox',{name:'Default motion',exact:true});
+ await expect(preset).toHaveValue('custom');await expect(preset.locator('option:not(:disabled)')).toHaveText(['None','Gentle','Balanced','Crisp']);await expect(preset.locator('option[value=custom]')).toHaveAttribute('disabled','');
+ expect(await dialog.locator('[data-cv-motion-controls]').evaluate(root=>root.firstElementChild.contains(root.querySelector('[data-motion-preset]')))).toBe(true);
+ const before=await page.evaluate(()=>window.readMotion());page.once('dialog',confirmation=>confirmation.dismiss());await preset.selectOption('gentle');await expect(preset).toHaveValue('custom');expect(await page.evaluate(()=>window.readMotion())).toEqual(before);
+ page.once('dialog',confirmation=>{expect(confirmation.message()).toContain('all section overrides');void confirmation.accept();});await preset.selectOption('gentle');await expect(preset).toHaveValue('gentle');expect(await page.evaluate(()=>window.readMotion())).toEqual(await page.evaluate(()=>window.motionPreset('gentle')));
+ await preset.selectOption('balanced');await expect(motionField(page,'name','duration')).toHaveValue('320');
+ await motionField(page,'name','duration').fill('400');await motionField(page,'name','duration').press('Tab');await expect(preset).toHaveValue('custom');
+ await dialog.getByRole('combobox',{name:'Motion section',exact:true}).selectOption('skills');await dialog.locator('[data-motion-inherit=entries]').uncheck();await motionField(page,'entries','direction').selectOption('left');const manual=await page.evaluate(()=>window.readMotion());
+ await dialog.getByRole('combobox',{name:'Motion section',exact:true}).selectOption('');expect(await page.evaluate(()=>window.readMotion())).toEqual(manual);
+ page.once('dialog',confirmation=>confirmation.accept());await preset.selectOption('crisp');expect(await page.evaluate(()=>window.readMotion())).toEqual(await page.evaluate(()=>window.motionPreset('crisp')));
+ await preset.selectOption('none');expect(await page.evaluate(()=>window.readMotion())).toEqual(await page.evaluate(()=>window.motionPreset('none')));await expect(motionField(page,'portraitPreview','effect')).toHaveValue('none');await expect(motionField(page,'portraitPreview','exit')).not.toBeChecked();
+ expect(await page.evaluate(()=>window.readOutput())).toEqual({channel:'pdf',pdf:{fontSize:17},draft:'Unsaved profile draft'});
+ expect(await page.evaluate(()=>{const {motion,...rest}=window.readPresentation();return rest;})).toEqual(otherPresentation);
+});
+test('Preset playback keeps None fully static, avoids whole-panel duplication and honors reduced motion and print',async({page})=>{
+ await page.evaluate(()=>window.mountMotion(window.motionPreset('none')));await page.getByRole('tab',{name:'Skills',exact:true}).click();await page.getByRole('button',{name:'More',exact:true}).click();await page.getByRole('button',{name:'Close profile',exact:true}).click();await page.getByRole('button',{name:'Open profile photo',exact:true}).click();await page.getByRole('button',{name:'Close photo',exact:true}).click();expect(await page.evaluate(()=>window.calls())).toEqual([]);
+ for(const id of ['gentle','balanced','crisp']){
+  await page.evaluate(id=>window.mountMotion(window.motionPreset(id)),id);await expect.poll(()=>page.evaluate(()=>window.calls().length)).toBeGreaterThan(0);expect(await page.evaluate(()=>window.calls().some(call=>call.panel))).toBe(false);
+  const shape=await page.evaluate(()=>{const call=window.motionCalls.find(({node})=>node.matches('.control-center-cv-public-name > h1'));return {start:call.frames[0],duration:call.timing.duration};});
+  if(id==='gentle'){expect(shape.duration).toBe(600);expect(shape.start).toEqual({opacity:0});}
+  else if(id==='balanced'){expect(shape.duration).toBe(320);expect(Object.keys(shape.start).sort()).toEqual(['opacity','translate']);expect(shape.start.translate).not.toBe('0px 0px');}
+  else{expect(shape.duration).toBe(160);expect(shape.start).toEqual({opacity:0,scale:'0.98'});}
+  await page.emulateMedia({reducedMotion:'reduce'});await expect.poll(()=>page.evaluate(()=>matchMedia('(prefers-reduced-motion: reduce)').matches)).toBe(true);await page.evaluate(()=>new Promise(requestAnimationFrame));await page.evaluate(()=>{window.motionCalls=[];window.profile.motion.replay();});expect(await page.evaluate(()=>window.calls())).toEqual([]);
+  await page.emulateMedia({reducedMotion:'no-preference',media:'print'});await expect.poll(()=>page.evaluate(()=>matchMedia('print').matches)).toBe(true);await page.evaluate(()=>{window.motionCalls=[];window.profile.motion.replay();});expect(await page.evaluate(()=>window.calls())).toEqual([]);await page.emulateMedia({media:'screen'});await expect.poll(()=>page.evaluate(()=>!matchMedia('print').matches&&!matchMedia('(prefers-reduced-motion: reduce)').matches)).toBe(true);
+ }
+});
 
 test('Whole-tab motion replays on switches and suppresses child animations; per-tab NONE restores them',async({page})=>{
  await page.evaluate(reveal=>window.mountMotion({targets:{panel:{...reveal,duration:1200},entries:reveal,links:reveal,meters:reveal},sections:{experience:{panel:{...reveal,duration:450}}}}),reveal);

@@ -8,6 +8,15 @@
  "inherit":"Use global motion",
  "scope":"Motion section",
  "global":"All sections",
+ "presetLabel":"Default motion",
+ "presetCustom":"Custom",
+ "presetReplace":"Replace your custom motion settings and all section overrides with this preset?",
+ "presets":[
+  {"id":"none","label":"None","settings":{"effect":"none","duration":null,"direction":"none","fade":false,"scale":100,"exit":false,"exitEffect":"none","exitDuration":null,"exitDirection":"none","exitFade":false,"exitScale":100}},
+  {"id":"gentle","label":"Gentle","settings":{"effect":"reveal","duration":600,"direction":"none","fade":true,"scale":100,"exit":true,"exitEffect":"reveal","exitDuration":600,"exitDirection":"none","exitFade":true,"exitScale":95},"targets":{"portraitPreview":{"direction":"none","scale":95},"more":{"direction":"none","scale":95},"panel":{"effect":"none","duration":null,"direction":"none","fade":false,"scale":100}}},
+  {"id":"balanced","label":"Balanced","settings":{"effect":"reveal","duration":320,"direction":"up","fade":true,"scale":100,"exit":true,"exitEffect":"reveal","exitDuration":320,"exitDirection":"none","exitFade":true,"exitScale":95},"targets":{"portraitPreview":{"direction":"none","scale":95},"more":{"direction":"none","scale":95},"panel":{"effect":"none","duration":null,"direction":"none","fade":false,"scale":100}}},
+  {"id":"crisp","label":"Crisp","settings":{"effect":"reveal","duration":160,"direction":"none","fade":true,"scale":98,"exit":true,"exitEffect":"reveal","exitDuration":160,"exitDirection":"none","exitFade":true,"exitScale":95},"targets":{"portraitPreview":{"direction":"none","scale":95},"more":{"direction":"none","scale":95},"panel":{"effect":"none","duration":null,"direction":"none","fade":false,"scale":100}}}
+ ],
  "sharedTiming":"Shared timing",
  "labels":{"effect":"Effect","duration":"Duration (ms)","direction":"Direction","fade":"Fade","scale":"Starting scale (%)","exit":"Animate More panel exit","exitEffect":"Exit effect","exitDuration":"Exit duration (ms)","exitDirection":"Exit direction","exitFade":"Exit fade","exitScale":"Exit scale (%)"},
  "effects":[{"id":"none","label":"None"},{"id":"reveal","label":"Reveal"}],
