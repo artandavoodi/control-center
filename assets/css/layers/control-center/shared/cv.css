@@ -164,6 +164,7 @@ body[data-cv-public] .control-center-cv-public:has(.control-center-cv-public-cov
 .control-center-cv-public-entry[data-has-logo-column=true] > div { grid-template-columns:max-content minmax(0,1fr); column-gap:var(--cv-logo-company-gap,var(--spacing-md)); }
 .control-center-cv-public-entry[data-has-logo-column=true] > div > :not(.control-center-cv-public-entry-logo) { grid-column:2; }
 .control-center-cv-public-entry[data-has-logo-column=true] > div > .control-center-cv-public-entry-logo { grid-column:1; grid-row:1; align-self:center; }
+.control-center-cv-public-entry[data-has-logo-column=true] > div > header { align-self:center; }
 .control-center-cv-public-entry[data-has-logo-column=true][data-has-employer=true][data-entry-logo-anchor=title] > div > .control-center-cv-public-entry-logo { grid-row:2; }
 .control-center-cv-public-entry[data-has-logo-column=true] [data-entry-organization-row] { grid-row:1; }
 .control-center-cv-public-entry header { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:baseline; gap:var(--spacing-md); }

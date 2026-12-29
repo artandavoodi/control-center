@@ -106,7 +106,7 @@ test('Actual fallback logo role and public spacing controls affect canonical lay
  await publicFixture(page,{symbolLogoScale:150,wordmarkLogoScale:75,logoCompanyGap:22,logoNameGap:18,publicSideMargin:14,bottomSpacing:40,footerGap:26,tabsPosition:'bottom'});
  const root=page.locator('.control-center-cv-public-profile');await expect(root).toHaveCSS('padding-bottom','40px');await expect(page.locator('[data-public-hero]')).toHaveCSS('gap','18px');await expect(page.locator('[data-public-sections] > nav')).toHaveCSS('padding-top','26px');
  const hero=page.locator('[data-public-hero]');expect(await hero.evaluate(node=>Math.abs(node.getBoundingClientRect().width-(node.parentElement.getBoundingClientRect().width-28)))).toBeLessThan(1);
- await page.getByRole('tab',{name:'Experience',exact:true}).click();await expect(page.locator('.control-center-cv-public-entry')).toHaveAttribute('data-logo-role','symbol');await expect(page.locator('div.control-center-profile-employer')).toHaveCSS('gap','22px');
+ await page.getByRole('tab',{name:'Experience',exact:true}).click();await expect(page.locator('.control-center-cv-public-entry')).toHaveAttribute('data-logo-role','symbol');await expect(page.locator('.control-center-cv-public-entry > div')).toHaveCSS('column-gap','22px');
  const ratio=await page.locator('.control-center-cv-public-entry-logo img').evaluate(node=>parseFloat(getComputedStyle(node).height)/node.parentElement.getBoundingClientRect().width);expect(ratio).toBeCloseTo(1);
  await expect(page.locator('.control-center-cv-public-entry')).toHaveCSS('--cv-logo-scale','1.5');
  await expect(page.locator('.control-center-cv-public-name h1 > img')).toHaveAttribute('data-logo-role','wordmark');

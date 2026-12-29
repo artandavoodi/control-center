@@ -63,11 +63,11 @@ for(const [scale,size]of [[100,24],[200,48],[300,72]]){
   await page.screenshot({path:test.info().outputPath('skills-'+size+'.png'),fullPage:true});
   await page.getByRole('tab',{name:'Certifications',exact:true}).click();
   const rows=page.locator('[data-workspace-panel=certifications] .control-center-cv-public-entry');
-  const heading=rows.nth(0).locator('h2'),independent=heading.locator('img');await square(independent,size);
-  await expect(rows.nth(0)).toHaveAttribute('data-has-logo-column','false');
-  const alignment=await heading.evaluate(node=>{const image=node.querySelector('img').getBoundingClientRect(),box=node.querySelector('[data-entry-title]').getBoundingClientRect();return {center:Math.abs(image.top+image.height/2-box.top-box.height/2),gap:box.left-image.right};});
+  const independent=rows.nth(0).locator('.control-center-cv-public-entry-logo img');await square(independent,size);
+  await expect(rows.nth(0)).toHaveAttribute('data-has-logo-column','true');
+  const alignment=await rows.nth(0).evaluate(node=>{const image=node.querySelector('.control-center-cv-public-entry-logo img').getBoundingClientRect(),box=node.querySelector('[data-entry-title]').getBoundingClientRect();return {center:Math.abs(image.top+image.height/2-box.top-box.height/2),gap:box.left-image.right};});
   expect(alignment).not.toBeNull();expect(alignment.center).toBeLessThan(2);expect(alignment.gap).toBeGreaterThanOrEqual(0);expect(alignment.gap).toBeLessThanOrEqual(32);
-  const employer=rows.nth(1).locator('div.control-center-profile-employer');await square(employer.locator('img'),size);await centersMatch(employer.locator('img'),employer.getByText('Institute',{exact:true}));
+  const employer=rows.nth(1).locator('div.control-center-profile-employer'),companyIcon=rows.nth(1).locator('.control-center-cv-public-entry-logo img');await square(companyIcon,size);await centersMatch(companyIcon,employer.getByText('Institute',{exact:true}));
   await square(rows.nth(2).locator('h2 img'),size);await page.screenshot({path:test.info().outputPath('certificates-'+size+'.png'),fullPage:true});
  });
 }
@@ -77,7 +77,7 @@ test('Company rows and heading rows remain independently selectable after shared
  const institution=page.locator('[data-workspace-panel=certifications] .control-center-cv-public-entry').nth(1);
  await expect(institution.locator('.control-center-profile-employer')).toHaveCount(2);
  const company=institution.locator('div.control-center-profile-employer'),heading=institution.locator('h2.control-center-profile-employer');await expect(company).toHaveCount(1);await expect(heading).toHaveCount(1);
- await expect(company).toHaveText('Institute');await expect(heading.locator('[data-entry-title]')).toHaveText('Institution Certificate');await square(company.locator('img'),72);
+ await expect(company).toHaveText('Institute');await expect(heading.locator('[data-entry-title]')).toHaveText('Institution Certificate');await square(institution.locator('.control-center-cv-public-entry-logo img'),72);
 });
 test('Inline career identities align icon title and issuer while keeping details below',async({page})=>{
  await setup(page);await page.evaluate(()=>{
