@@ -5,7 +5,7 @@
   "autosaveDelay": 1000,
   "sectionOrder":{"label":"Section order","icon":"core/actions/drag/drag.svg","visibilityLabel":"Show {section}","layoutNotice":"Applies to this layout only."},
   "certificationSkills":{"label":"Skills learned","placeholder":"Add a skill and press Enter","showSources":"Show certification sources"},
-  "experienceSkills":{"label":"Skills applied","placeholder":"Select an existing skill"},
+  "experienceSkills":{"label":"Skills applied","placeholder":"Select an existing skill","emptyPlaceholder":"Add skills in Skills first","completePlaceholder":"All skills selected"},
   "entryActions":{"up":{"label":"Move up","icon":"core/navigation/direction/arrow-up.svg"},"down":{"label":"Move down","icon":"core/navigation/direction/arrow-down.svg"},"visibility":"Show in profile","nameLogo":"Use logo for name","nameRole":"Logo type","nameTarget":"Show beside","replaceText":"Replace text"},
   "entryDisplay":{"label":"Display","default":"both","values":["organization","title","both","inline"]},
   "publicLinks":{"sectionsLabel":"Show links in","personalLabel":"Profile"},
