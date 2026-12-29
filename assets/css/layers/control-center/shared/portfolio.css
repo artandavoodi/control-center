@@ -49,8 +49,9 @@
 .control-center-portfolio-cover-preview:empty { display:none; }
 .control-center-portfolio-cover-preview > img { display:block; max-inline-size:100%; max-block-size:calc(var(--control-height-xl) * 3); object-fit:contain; }
 .control-center-portfolio-blocks { display:grid; gap:var(--layout-workspace-section-gap); }
+.control-center-portfolio-blocks:empty { display:none; }
 .control-center-portfolio-block { display:grid; gap:var(--spacing-lg); min-inline-size:0; }
 .control-center-portfolio-block > header { display:flex; align-items:center; gap:var(--spacing-md); }
 .control-center-portfolio-block > header > h3 { flex:1; }
-.control-center-portfolio-add-content { display:flex; flex-wrap:wrap; gap:var(--spacing-lg); padding-block-start:var(--spacing-xl); }
+.control-center-portfolio-add-content { display:flex; flex-wrap:wrap; gap:var(--spacing-lg); }
 @media(max-width:600px){.control-center-portfolio-grid,.control-center-portfolio-fields,.control-center-portfolio-gallery { grid-template-columns:minmax(0,1fr); }}
