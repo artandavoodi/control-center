@@ -18,6 +18,8 @@ test('PDF project projection preserves legacy rows and links published case stud
 test('Video sources are explicit HTTPS providers or direct video, never arbitrary embeds',()=>{
  for(const value of ['https://youtube.com/watch?v=dQw4w9WgXcQ','https://youtu.be/dQw4w9WgXcQ','https://www.youtube.com/shorts/dQw4w9WgXcQ'])assert.deepEqual(portfolioVideoSource(value),{kind:'youtube',src:'https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ'});
  assert.deepEqual(portfolioVideoSource('https://vimeo.com/123456'),{kind:'vimeo',src:'https://player.vimeo.com/video/123456'});
+ assert.equal(portfolioVideoSource('https://youtube.com/watch?v=abc123DEF45&v=xyz123ABC45'),null);
+ assert.equal(normalizePortfolio({blocks:[{id,type:'video',url:'https://youtube.com/watch?%76=abc123DEF45&feature=shared'}]}).blocks[0].url,'https://www.youtube-nocookie.com/embed/abc123DEF45');
  assert.deepEqual(portfolioVideoSource('https://cdn.example.test/demo.WEBM?token=x'),{kind:'file',src:'https://cdn.example.test/demo.WEBM?token=x'});
  for(const url of ['http://example.test/a.mp4','https://youtube.com.evil.test/watch?v=dQw4w9WgXcQ','https://user:pass@youtube.com/watch?v=dQw4w9WgXcQ','https://youtube.com/watch?v=wrong','https://vimeo.com/example','https://example.test/embed','https://youtube.com:8080/watch?v=dQw4w9WgXcQ','javascript:alert(1)'])assert.equal(portfolioVideoSource(url),null,url);
  assert.equal(portfolioShowcaseUrl('http://example.test'),'');assert.equal(portfolioShowcaseUrl('example.test'),'https://example.test/');

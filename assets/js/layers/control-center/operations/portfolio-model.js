@@ -9,7 +9,7 @@ export function portfolioVideoSource(value){
  const host=url.hostname.replace(/^www\./,''),path=url.pathname;let id;
  if(['youtube.com','youtube-nocookie.com','youtu.be'].includes(host)){
   if(host==='youtu.be')id=/^\/([\w-]{11})\/?$/.exec(path)?.[1];
-  else if(host==='youtube.com'&&path==='/watch')id=url.searchParams.get('v');
+  else if(host==='youtube.com'&&path==='/watch'){if(url.searchParams.getAll('v').length!==1)return null;id=url.searchParams.get('v');}
   else id=(host==='youtube.com'?/^\/(?:embed|shorts)\/([\w-]{11})\/?$/:/^\/embed\/([\w-]{11})\/?$/).exec(path)?.[1];
   return id&&/^[\w-]{11}$/.test(id)?{kind:'youtube',src:'https://www.youtube-nocookie.com/embed/'+id}:null;
  }
@@ -26,7 +26,7 @@ export function normalizePortfolio(value={}){
   if(['text','heading'].includes(row.type))block.text=text(row.text,row.type==='heading'?config.limits.title:config.limits.text);
   else if(row.type==='gallery'){block.layout=['grid','stack'].includes(row.layout)?row.layout:'grid';block.items=(Array.isArray(row.items)?row.items:[]).filter(item=>portfolioId(item?.file_id)).slice(0,config.limits.gallery).map(item=>({file_id:item.file_id,alt:text(item.alt,config.limits.caption),caption:text(item.caption,config.limits.caption)}));}
   else if(['video','website','application'].includes(row.type)){
-   block.url=portfolioShowcaseUrl(row.url);block.title=text(row.title,config.limits.title);block.description=text(row.description,config.limits.description);if(portfolioId(row.file_id))block.file_id=row.file_id;
+   block.url=row.type==='video'?portfolioVideoSource(row.url)?.src||'':portfolioShowcaseUrl(row.url);block.title=text(row.title,config.limits.title);block.description=text(row.description,config.limits.description);if(portfolioId(row.file_id))block.file_id=row.file_id;
   }
   else if(row.type==='link')block.url=portfolioUrl(row.url);
   else if(portfolioId(row.file_id)){block.file_id=row.file_id;if(row.type==='image')block.alt=text(row.alt,config.limits.caption);}
