@@ -40,6 +40,7 @@ test('Custom detection ignores branding, colors, privacy and Motion but observes
   const value=applyCvLayoutPreset({photo:false,dobDisplay:'age',nameLogoRole:'icon',textColor:'#aabbcc',motion:{targets:{panel:{effect:'reveal'}}}},'editorial',{channel}),before=structuredClone(value);
   assert.equal(detectCvLayoutPreset(value,{channel}),'editorial');assert.deepEqual(value,before);
   assert.equal(detectCvLayoutPreset({...value,bodyScale:101},{channel}),'custom');
+  assert.equal(detectCvLayoutPreset({...value,entryOrganizationOpacity:37},{channel}),'custom');assert.equal(detectCvLayoutPreset({...value,entryDescriptionOpacity:97},{channel}),'custom');
   const spacing=structuredClone(value);spacing.sectionSpacing.experience.before++;assert.equal(detectCvLayoutPreset(spacing,{channel}),'custom');
   const original=normalizeCvPresentation({},{channel});original.sectionSpacing=Object.fromEntries(config.sections.map(section=>[section.id,{before:channel==='pdf'?original.sectionGap:24,after:0,entry:original.entryGap,details:6}]));assert.equal(detectCvLayoutPreset(original,{channel}),'original');
  }

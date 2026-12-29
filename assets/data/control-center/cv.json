@@ -15,7 +15,7 @@
     "label":"Layout preset",
     "custom":"Custom",
     "replace":"Replace the custom typography and spacing in this layout? Branding, content and privacy settings will stay unchanged.",
-    "fields":["nameFont","bodyFont","biographyFont","entryTitleFont","entryOrganizationFont","entryMetadataFont","entryDescriptionFont","nameScale","bodyScale","biographyScale","headlineScale","entryTitleScale","entryOrganizationScale","entryMetadataScale","entryDescriptionScale","entryOrganizationGap","entryGap","footerGap","bottomSpacing","sectionSpacing"],
+    "fields":["nameFont","bodyFont","biographyFont","entryTitleFont","entryOrganizationFont","entryMetadataFont","entryDescriptionFont","nameScale","bodyScale","biographyScale","headlineScale","entryTitleScale","entryOrganizationScale","entryMetadataScale","entryDescriptionScale","entryTitleOpacity","entryOrganizationOpacity","entryMetadataOpacity","entryDescriptionOpacity","entryOrganizationGap","entryGap","footerGap","bottomSpacing","sectionSpacing"],
     "channelFields":{"public":["publicSideMargin"],"pdf":["identityGap","headlineGap","sectionGap","separatorGap","sectionHeadingScale","sectionHeadingGap"]},
     "items":[
       {"id":"original","label":"Original"},
