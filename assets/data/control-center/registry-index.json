@@ -113275,7 +113275,9 @@
         {
           "brand": "control-center",
           "evidence": [
-            "assets/data/control-center/portfolio.json"
+            "assets/data/control-center/portfolio.json",
+            "assets/js/layers/control-center/operations/dist.js",
+            "assets/js/layers/control-center/operations/public-cv.dist.js"
           ]
         }
       ]
@@ -115689,9 +115691,18 @@
       ],
       "category": "core/media",
       "hasArtwork": false,
-      "sha256": "e12059ce8e2de342f5d92213581641c5021c69effc241edc3eae4e30bf835c57",
-      "brands": [],
-      "usage": []
+      "sha256": "b655274de83e87b97b628fc5a52f944a667fb65615f5787a0b48da1a37ae399d",
+      "brands": [
+        "control-center"
+      ],
+      "usage": [
+        {
+          "brand": "control-center",
+          "evidence": [
+            "assets/data/control-center/portfolio.json"
+          ]
+        }
+      ]
     },
     {
       "id": "core/media/gallery/gallery",
@@ -115927,7 +115938,8 @@
         {
           "brand": "control-center",
           "evidence": [
-            "assets/data/control-center/portfolio.json"
+            "assets/js/layers/control-center/operations/dist.js",
+            "assets/js/layers/control-center/operations/public-cv.dist.js"
           ]
         },
         {
@@ -118537,7 +118549,9 @@
         {
           "brand": "control-center",
           "evidence": [
-            "assets/data/control-center/portfolio.json"
+            "assets/data/control-center/portfolio.json",
+            "assets/js/layers/control-center/operations/dist.js",
+            "assets/js/layers/control-center/operations/public-cv.dist.js"
           ]
         }
       ]
@@ -120535,7 +120549,9 @@
         {
           "brand": "control-center",
           "evidence": [
-            "assets/data/control-center/portfolio.json"
+            "assets/data/control-center/portfolio.json",
+            "assets/js/layers/control-center/operations/dist.js",
+            "assets/js/layers/control-center/operations/public-cv.dist.js"
           ]
         },
         {
