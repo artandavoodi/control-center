@@ -171,6 +171,8 @@ body[data-cv-public] .control-center-cv-public:has(.control-center-cv-public-cov
 .control-center-cv-public-profile[data-date-position=left] .control-center-cv-public-entry[data-has-logo-column=true] > div > header > .control-center-cv-public-dates { grid-column:2 / -1; grid-row:calc(var(--cv-entry-title-row) + 1); justify-self:start; }
 .control-center-cv-public-entry[data-has-logo-column=true][data-has-employer=true][data-entry-logo-anchor=title] > div > .control-center-cv-public-entry-logo { grid-row:2; }
 .control-center-cv-public-entry[data-has-logo-column=true] [data-entry-organization-row] { grid-row:1; }
+.control-center-cv-public-entry [data-entry-organization-row],
+.control-center-cv-public-entry[data-has-logo-column=true][data-has-employer=true][data-entry-logo-anchor=organization] > div > .control-center-cv-public-entry-logo { margin-block-end:var(--cv-entry-organization-gap,0px); }
 .control-center-cv-public-entry header { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:baseline; gap:var(--spacing-md); }
 .control-center-cv-public-entry h2 { margin:0; font-size:inherit; font-weight:var(--font-weight-medium); color:inherit; }
 .control-center-cv-public-profile [data-entry-title] { font-family:var(--cv-entry-title-font,var(--cv-body-font,inherit)); font-size:calc(var(--text-body-size) * var(--cv-body-scale,1) * var(--cv-entry-title-scale,1)); opacity:var(--cv-entry-title-opacity,1); }

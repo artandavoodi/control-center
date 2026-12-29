@@ -19,6 +19,7 @@ import {dobDisplayField} from './cv-presentation-dates.js';
 import {applyProfileLayoutVariables} from './cv-presentation-layout.js';
 import {tintLogoData} from './cv-asset-codec.js';
 import {renderCvMotionControls} from './cv-motion-controls.js';
+import {applyCvLayoutPreset,detectCvLayoutPreset} from './cv-layout-presets.js';
 const logoPaints=new WeakMap();
 
 export function applyCvPresentation(node,value){
@@ -107,8 +108,19 @@ export function bindCvLayoutEditor({host,output,render,renderPublic,pdfDocument,
   }catch(error){if(id===generation&&panel.open&&!signal.aborted){preview.dataset.renderState='error';loading?.fail(error.message);status.textContent='';}}
  }
  const controls=panel.querySelector('[data-layout-controls]');
+ let refreshPreset=()=>{};
  const motion=motionOnly?renderCvMotionControls(controls,{read:()=>output.preferences('public').motion,update:motion=>{output.update({...output.preferences('public'),motion},'public');if(panel.open)refresh();},channel,replay:section=>publicProfile?.motion?.replay(section)}):null;
- const fill=motionOnly?()=>{if(!controls.contains(document.activeElement))motion.refresh();}:renderCvLayoutControls(controls,{read:output.preferences,update:(value,target=channel())=>{output.update(value,target);refresh();},e,icon,channel,nameLogoAssets:output.nameLogoAssets,profile:pdfDocument,editPortrait,replayMotion:section=>publicProfile?.motion?.replay(section)});
+ const fillControls=motionOnly?()=>{if(!controls.contains(document.activeElement))motion.refresh();}:renderCvLayoutControls(controls,{read:output.preferences,update:(value,target=channel())=>{output.update(value,target);refreshPreset();refresh();},e,icon,channel,nameLogoAssets:output.nameLogoAssets,profile:pdfDocument,editPortrait,replayMotion:section=>publicProfile?.motion?.replay(section)});
+ const fill=()=>{fillControls();refreshPreset();};
+ if(!motionOnly){
+  const label=panel.ownerDocument.createElement('label'),caption=panel.ownerDocument.createElement('span'),preset=panel.ownerDocument.createElement('select');caption.dataset.cvLabel='';caption.textContent=config.layoutPresets.label;preset.setAttribute('aria-label',config.layoutPresets.label);preset.dataset.layoutPreset='';
+  for(const item of [...config.layoutPresets.items,{id:'custom',label:config.layoutPresets.custom}]){const option=panel.ownerDocument.createElement('option');option.value=item.id;option.textContent=item.label;option.disabled=item.id==='custom';preset.append(option);}label.append(caption,preset);controls.prepend(label);
+  refreshPreset=()=>{preset.value=detectCvLayoutPreset(output.preferences(channel()),{channel:channel()});};
+  preset.oninput=event=>event.stopPropagation();preset.onchange=event=>{event.stopPropagation();const target=channel(),current=output.preferences(target),selected=preset.value;
+   if(detectCvLayoutPreset(current,{channel:target})==='custom'&&!panel.ownerDocument.defaultView.confirm(config.layoutPresets.replace)){refreshPreset();return;}
+   output.update(applyCvLayoutPreset(current,selected,{channel:target}),target);fill();if(panel.open)refresh();
+  };refreshPreset();
+ }
  const formats=motionOnly?null:mountWorkspaceTabs({host:panel.querySelector('[data-layout-channels]'),id:'cv-layout-format',label:'Layout format',items:config.layoutTabs,selected:channel(),panelTarget:preview,e,icon,onSelect:id=>{output.selectChannel(id);fill();if(panel.open)refresh();}});
  if(motionOnly)panel.querySelector('[data-layout-channels]').textContent='Edit profile motion';
  panel.querySelector('[data-layout-save]').onclick=async()=>{if(panel.querySelector('[data-cv-logo-pending]')){showSaveConfirmation('Wait for the image to finish loading.',panel);return;}if(![...panel.querySelectorAll('input,select')].every(input=>input.checkValidity()))return;panel.inert=true;try{const saved=await (isPublished()&&onPublish?onPublish():onSave()),source=host.querySelector('[data-cv-status]');if(saved)syncPublicationActions();if(!saved&&source.textContent){showSaveConfirmation(source.textContent,panel);source.textContent='';}status.textContent='';}finally{panel.inert=false;}};
