@@ -36,6 +36,7 @@
   "addContent":"Add content",
   "emptyContent":"Add text, images, documents or links.",
   "previewTitle":"Project preview",
+  "imageViewer":{"open":"Open project image","title":"Project image","close":"Close image","loading":"Loading image","error":"This image could not be opened."},
   "untitled":"Untitled project",
   "requiredTitle":"Enter a project title.",
   "publishReady":"Add a cover image, creative field and an overview or content before publishing.",

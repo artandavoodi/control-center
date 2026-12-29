@@ -16,7 +16,8 @@
 .control-center-portfolio-project p { margin:0; }
 .control-center-portfolio-copy { white-space:pre-wrap; overflow-wrap:anywhere; line-height:var(--line-height-body); font-size:var(--font-size-body); }
 .control-center-portfolio-content-block { display:grid; gap:var(--spacing-sm); min-inline-size:0; }
-.control-center-portfolio-project :is(.control-center-portfolio-cover,.control-center-portfolio-media) > img { display:block; inline-size:auto; max-inline-size:100%; block-size:auto; margin-inline:auto; }
+.control-center-portfolio-image-action { display:grid; place-items:center; inline-size:100%; min-inline-size:0; padding:0; border:0; background:transparent; color:inherit; }
+.control-center-portfolio-project :is(.control-center-portfolio-cover,.control-center-portfolio-media) img { display:block; inline-size:auto; max-inline-size:100%; block-size:auto; margin-inline:auto; }
 .control-center-portfolio-tags { display:flex; flex-wrap:wrap; gap:var(--spacing-md); list-style:none; margin:0; padding:0; font-size:var(--text-caption-size); }
 .control-center-portfolio-view-body { min-block-size:0; overflow:auto; overscroll-behavior:contain; padding:var(--spacing-lg); }
 .control-center-portfolio-view-body > article { max-inline-size:var(--reading-width-md); margin-inline:auto; padding-block-end:var(--layout-workspace-section-gap); }
