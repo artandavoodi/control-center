@@ -1,26 +1,45 @@
 /* Portfolio workspace, editor and published case studies. Shared controls remain sovereign. */
 .control-center-portfolio { display:grid; gap:var(--layout-workspace-section-gap); }
 .control-center-portfolio-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:var(--spacing-xl); }
+.control-center-portfolio-filter,.control-center-portfolio-search-empty { grid-column:1 / -1; min-inline-size:0; }
+.control-center-portfolio-filter > input { inline-size:100%; min-inline-size:0; }
 .control-center-portfolio-card { display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:center; gap:var(--spacing-sm); min-inline-size:0; }
+.control-center-portfolio-card[hidden] { display:none; }
 .control-center-portfolio-card-action { grid-column:1 / -1; display:grid; gap:var(--spacing-md); padding:0; margin:0; border:0; background:transparent; color:inherit; font:inherit; text-align:start; min-inline-size:0; }
 .control-center-portfolio-card-cover { display:grid; place-items:center; aspect-ratio:4 / 3; overflow:hidden; background:var(--control-surface); border-radius:var(--cc-panel-card-radius); }
-.control-center-portfolio-card-cover > img { inline-size:100%; block-size:100%; object-fit:cover; }
+.control-center-portfolio-card-cover > img { inline-size:100%; block-size:100%; object-fit:cover; object-position:center var(--portfolio-cover-position,50%); }
+.control-center-portfolio-card[data-featured=true] { grid-column:1 / -1; }
+.control-center-portfolio-card[data-featured=true] .control-center-portfolio-card-cover { aspect-ratio:16 / 9; }
 .control-center-portfolio-card-cover > .control-center-operation-icon { inline-size:var(--icon-size-lg); block-size:var(--icon-size-lg); }
 .control-center-portfolio-card-copy { display:grid; gap:var(--spacing-xs); min-inline-size:0; }
 .control-center-portfolio-card-copy > strong { font-size:var(--font-size-h4); font-weight:var(--font-weight-medium); overflow-wrap:anywhere; }
 .control-center-portfolio-card > .ui-icon-button { justify-self:end; }
 .control-center-portfolio-state,.control-center-portfolio-meta { font-size:var(--text-caption-size); opacity:var(--state-opacity-muted); line-height:var(--line-height-body); }
-.control-center-portfolio-project { display:grid; gap:var(--spacing-xl); inline-size:100%; min-inline-size:0; color:var(--text-color); }
+.control-center-portfolio-project { display:grid; gap:var(--spacing-xl); inline-size:100%; max-inline-size:var(--reading-width-md); min-inline-size:0; margin-inline:auto; color:var(--text-color); }
+.control-center-portfolio-project:is([data-portfolio-layout=gallery],[data-portfolio-layout=media]) { max-inline-size:var(--reading-width-lg); }
 .control-center-portfolio-project header { display:grid; gap:var(--spacing-md); }
 .control-center-portfolio-project h1 { margin:0; font-size:var(--font-size-h2); font-weight:var(--font-weight-medium); overflow-wrap:anywhere; }
 .control-center-portfolio-project p { margin:0; }
 .control-center-portfolio-copy { white-space:pre-wrap; overflow-wrap:anywhere; line-height:var(--line-height-body); font-size:var(--font-size-body); }
 .control-center-portfolio-content-block { display:grid; gap:var(--spacing-sm); min-inline-size:0; }
+.control-center-portfolio-content-block h2 { margin:0; font-size:var(--font-size-h3); font-weight:var(--font-weight-medium); line-height:var(--line-height-heading); overflow-wrap:anywhere; }
+.control-center-portfolio-figure { display:grid; align-content:start; gap:var(--spacing-sm); min-inline-size:0; margin:0; }
+.control-center-portfolio-gallery { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:var(--spacing-xl); min-inline-size:0; }
+.control-center-portfolio-gallery[data-gallery-layout=stack] { grid-template-columns:minmax(0,1fr); }
+.control-center-portfolio-video-stage { display:grid; aspect-ratio:16 / 9; min-inline-size:0; overflow:hidden; background:var(--control-surface); border-radius:var(--cc-panel-card-radius); }
+.control-center-portfolio-video-stage > :is(video,iframe),.control-center-portfolio-video-poster { display:block; inline-size:100%; block-size:100%; min-inline-size:0; border:0; }
+.control-center-portfolio-video-stage > video { object-fit:contain; }
+.control-center-portfolio-video-poster > img { inline-size:100%; block-size:100%; object-fit:cover; }
+.control-center-portfolio-content-block > [role=status] { overflow-wrap:anywhere; }
 .control-center-portfolio-image-action { display:grid; place-items:center; inline-size:100%; min-inline-size:0; padding:0; border:0; background:transparent; color:inherit; }
 .control-center-portfolio-project :is(.control-center-portfolio-cover,.control-center-portfolio-media) img { display:block; inline-size:auto; max-inline-size:100%; block-size:auto; margin-inline:auto; }
+.control-center-portfolio-cover img { object-position:center var(--portfolio-cover-position,50%); }
+.control-center-portfolio-project[data-portfolio-layout=media] > .control-center-portfolio-cover { aspect-ratio:16 / 9; overflow:hidden; }
+.control-center-portfolio-project[data-portfolio-layout=media] > .control-center-portfolio-cover > .control-center-portfolio-image-action { block-size:100%; }
+.control-center-portfolio-project[data-portfolio-layout=media] > .control-center-portfolio-cover img { inline-size:100%; block-size:100%; object-fit:cover; }
 .control-center-portfolio-tags { display:flex; flex-wrap:wrap; gap:var(--spacing-md); list-style:none; margin:0; padding:0; font-size:var(--text-caption-size); }
 .control-center-portfolio-view-body { min-block-size:0; overflow:auto; overscroll-behavior:contain; padding:var(--spacing-lg); }
-.control-center-portfolio-view-body > article { max-inline-size:var(--reading-width-md); margin-inline:auto; padding-block-end:var(--layout-workspace-section-gap); }
+.control-center-portfolio-view-body > article { padding-block-end:var(--layout-workspace-section-gap); }
 .control-center-portfolio-fields { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:var(--spacing-xl) var(--spacing-lg); }
 .control-center-portfolio-fields label,.control-center-portfolio-block label { display:grid; gap:var(--spacing-sm); min-inline-size:0; }
 .control-center-portfolio-wide,.control-center-portfolio-cover-control { grid-column:1 / -1; }
@@ -34,4 +53,4 @@
 .control-center-portfolio-block > header { display:flex; align-items:center; gap:var(--spacing-md); }
 .control-center-portfolio-block > header > h3 { flex:1; }
 .control-center-portfolio-add-content { display:flex; flex-wrap:wrap; gap:var(--spacing-lg); padding-block-start:var(--spacing-xl); }
-@media(max-width:600px){.control-center-portfolio-grid,.control-center-portfolio-fields { grid-template-columns:minmax(0,1fr); }}
+@media(max-width:600px){.control-center-portfolio-grid,.control-center-portfolio-fields,.control-center-portfolio-gallery { grid-template-columns:minmax(0,1fr); }}

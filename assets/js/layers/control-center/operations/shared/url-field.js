@@ -15,10 +15,10 @@ export function normalizeProfileUrl(value,{base,handlePrefix='',allowHandle=true
  if(!['http:','https:'].includes(url.protocol)||!url.hostname.includes('.')||url.username||url.password)throw Error('Enter a public website or profile address.');
  return url.href;
 }
-export function bindUrlField(input,options){
+export function bindUrlField(input,options,{validateUrl}={}){
  const prefix=input.previousElementSibling;
  function display(value){const match=/^(https?):\/\//i.exec(value);input.dataset.urlScheme=match?match[1].toLowerCase():'https';prefix.textContent=input.dataset.urlScheme+'://';input.value=value.replace(/^https?:\/\//i,'');}
- function validate(){try{normalizeProfileUrl(input.value,options,input.dataset.urlScheme);input.setCustomValidity('');}catch(error){input.setCustomValidity(error.message);}}
+ function validate(){try{const href=normalizeProfileUrl(input.value,options,input.dataset.urlScheme);input.setCustomValidity(validateUrl?.(href)||'');}catch(error){input.setCustomValidity(error.message);}}
  input.addEventListener('input',()=>{if(/^https?:\/\//i.test(input.value))display(input.value);validate();});
  input.addEventListener('blur',()=>{try{display(normalizeProfileUrl(input.value,options,input.dataset.urlScheme));}catch{}validate();});
  return {set(value){display(value||'');validate();},read(){return normalizeProfileUrl(input.value,options,input.dataset.urlScheme);}};
