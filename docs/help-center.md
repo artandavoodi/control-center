@@ -1,6 +1,6 @@
 # Control Center Help
 
-Version 0.1.0 · Build 5502a75c5f801102
+Version 0.1.0 · Build 34c15acce2bdd0b7
 
 Generated from `assets/data/control-center/help.json`. Do not edit this document directly.
 
@@ -108,13 +108,23 @@ Deleting a project leaves its Library files intact. Library prevents deletion of
 
 Preview optional motion for your public profile.
 
-Open Professional profile and choose Motion in the toolbar, before Edit layout. The motion editor has settings on the left and a device preview on the right. Motion starts at None and applies only to the public profile, never its PDF. Edit layout also offers Motion controls for the public format.
+Open Professional profile and choose Motion in the toolbar. This standalone editor uses the same controls-left, preview-right frame as Edit layout; motion settings do not appear in Edit layout.
 
-Choose Reveal for the portrait, name, professional title, navigation, More panel, section content or meters. Each target has its own duration, direction, fade and starting scale. Leave duration empty to use shared timing. More panel exit has separate controls and is off by default.
+Default motion offers None, Gentle, Balanced and Crisp. None disables motion, including fullscreen image and panel transitions. Gentle uses a slower fade, Balanced a medium rise and Crisp a quick focus effect. Choosing a preset replaces motion settings and section overrides, after confirmation when the current settings are custom.
 
-Use Motion section to override section content and meters for one section. Use global motion restores inheritance. Replay preview runs the visible selection again. The preview uses the public profile renderer and offers device sizes.
+Custom indicates manual settings rather than a fifth preset. Adjust portrait, name, title, navigation, More panel, tab content, entries, links and meters independently. Motion section provides per-section overrides; Use global motion restores inheritance. Replay preview runs the selected motion again.
 
-Reduced-motion preferences and printing show content without these animations. Save keeps the editor open. Edits save privately; publish or update the public profile to share them.
+Motion applies only to the public profile, never its PDF. Reduced-motion preferences and printing show content immediately. Save keeps the editor open; publish or update the public profile to share changes.
+
+### Align and style profile entries
+
+Customize readable entry typography independently for public and PDF layouts.
+
+Edit layout has separate controls for Entry title, Company / institution, Dates / location and Description. Each role has its own font, size and opacity. Use body font inherits the current body typeface. Section spacing controls remain separate from typography.
+
+An entry with artwork uses a shared text edge for the organization, role and supporting details. Entries without artwork use the normal margin instead of an empty logo column. Location starts on the left for a new layout; saved right-alignment choices remain unchanged and can still be selected.
+
+Public profile and PDF settings remain independent. The public PDF viewer, download and print use the published PDF layout. Private edits do not change the public version until the profile is updated.
 
 ### Write and reuse internal documents
 
