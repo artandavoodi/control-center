@@ -161,10 +161,14 @@ body[data-cv-public] .control-center-cv-public:has(.control-center-cv-public-cov
 .control-center-cv-public-name h1 > img[data-logo-role=icon] { inline-size:calc(var(--icon-size-lg) / var(--accessibility-icon-scale,1) * var(--cv-name-logo-scale,1) * var(--cv-logo-scale,1)); block-size:calc(var(--icon-size-lg) / var(--accessibility-icon-scale,1) * var(--cv-name-logo-scale,1) * var(--cv-logo-scale,1)); }
 .control-center-cv-public-entry > div { display:grid; gap:var(--cv-detail-gap,var(--spacing-sm)); min-inline-size:0; }
 /* A real organization-logo track owns the shared text edge; no track exists without artwork. */
-.control-center-cv-public-entry[data-has-logo-column=true] > div { grid-template-columns:max-content minmax(0,1fr); column-gap:var(--cv-logo-company-gap,var(--spacing-md)); }
-.control-center-cv-public-entry[data-has-logo-column=true] > div > :not(.control-center-cv-public-entry-logo) { grid-column:2; }
+.control-center-cv-public-entry[data-has-logo-column=true] > div { --cv-entry-title-row:1; grid-template-columns:max-content minmax(0,1fr) auto; column-gap:var(--cv-logo-company-gap,var(--spacing-md)); }
+.control-center-cv-public-entry[data-has-logo-column=true][data-has-employer=true] > div { --cv-entry-title-row:2; }
+.control-center-cv-public-entry[data-has-logo-column=true] > div > :not(.control-center-cv-public-entry-logo) { grid-column:2 / -1; }
 .control-center-cv-public-entry[data-has-logo-column=true] > div > .control-center-cv-public-entry-logo { grid-column:1; grid-row:1; align-self:center; }
-.control-center-cv-public-entry[data-has-logo-column=true] > div > header { align-self:center; }
+.control-center-cv-public-entry[data-has-logo-column=true] > div > header { display:contents; }
+.control-center-cv-public-entry[data-has-logo-column=true] > div > header > h2 { grid-column:2; grid-row:var(--cv-entry-title-row); align-self:center; }
+.control-center-cv-public-entry[data-has-logo-column=true] > div > header > .control-center-cv-public-dates { grid-column:3; grid-row:var(--cv-entry-title-row); align-self:center; }
+.control-center-cv-public-profile[data-date-position=left] .control-center-cv-public-entry[data-has-logo-column=true] > div > header > .control-center-cv-public-dates { grid-column:2 / -1; grid-row:calc(var(--cv-entry-title-row) + 1); justify-self:start; }
 .control-center-cv-public-entry[data-has-logo-column=true][data-has-employer=true][data-entry-logo-anchor=title] > div > .control-center-cv-public-entry-logo { grid-row:2; }
 .control-center-cv-public-entry[data-has-logo-column=true] [data-entry-organization-row] { grid-row:1; }
 .control-center-cv-public-entry header { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:baseline; gap:var(--spacing-md); }

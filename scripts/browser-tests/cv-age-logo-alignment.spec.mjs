@@ -68,7 +68,7 @@ for(const [scale,size]of [[100,24],[200,48],[300,72]]){
   const alignment=await rows.nth(0).evaluate(node=>{const image=node.querySelector('.control-center-cv-public-entry-logo img').getBoundingClientRect(),box=node.querySelector('[data-entry-title]').getBoundingClientRect();return {center:Math.abs(image.top+image.height/2-box.top-box.height/2),gap:box.left-image.right};});
   expect(alignment).not.toBeNull();expect(alignment.center).toBeLessThan(2);expect(alignment.gap).toBeGreaterThanOrEqual(0);expect(alignment.gap).toBeLessThanOrEqual(32);
   const employer=rows.nth(1).locator('div.control-center-profile-employer'),companyIcon=rows.nth(1).locator('.control-center-cv-public-entry-logo img');await square(companyIcon,size);await centersMatch(companyIcon,employer.getByText('Institute',{exact:true}));
-  await square(rows.nth(2).locator('h2 img'),size);await page.screenshot({path:test.info().outputPath('certificates-'+size+'.png'),fullPage:true});
+  await square(rows.nth(2).locator('.control-center-cv-public-entry-logo img'),size);await centersMatch(rows.nth(2).locator('.control-center-cv-public-entry-logo img'),rows.nth(2).locator('[data-entry-title]'));await page.screenshot({path:test.info().outputPath('certificates-'+size+'.png'),fullPage:true});
  });
 }
 
