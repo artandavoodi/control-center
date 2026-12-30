@@ -13,6 +13,8 @@ before(async()=>{
   import {internalDocumentPdf} from './assets/js/layers/control-center/operations/cv-internal-document-pdf.js';
   import {normalizeInternalDocument} from './assets/js/layers/control-center/operations/cv-internal-document-model.js';
   import {internalDocumentLayout} from './assets/js/layers/control-center/operations/cv-internal-document-model.js';
+  import {applyInternalDocumentTemplate,detectInternalDocumentTemplate,internalDocumentProfileUrl} from './assets/js/layers/control-center/operations/cv-internal-document-model.js';
+  window.documentTemplates={apply:applyInternalDocumentTemplate,detect:detectInternalDocumentTemplate,url:internalDocumentProfileUrl};
   window.normalizeInternalDocument=normalizeInternalDocument;
   window.internalDocumentLayout=internalDocumentLayout;
   import {getDocument,GlobalWorkerOptions,OPS,Util} from 'pdfjs-dist/legacy/build/pdf.mjs';
@@ -49,6 +51,31 @@ const content=(pdf,index=0)=>{
  const streams=pdf.getPages()[index].node.Contents();let result='';for(let i=0;i<streams.size();i++)result+=new TextDecoder().decode(decodePDFRawStream(pdf.context.lookup(streams.get(i))).decode());return result;
 };
 const rules=(pdf,index=0)=>[...content(pdf,index).matchAll(/([\d.+-]+) ([\d.+-]+) m\s+([\d.+-]+) ([\d.+-]+) l\s+S/g)].map(match=>({left:Number(match[1]),y:Number(match[2]),right:Number(match[3]),endY:Number(match[4])}));
+
+test('Document layouts preserve private content and restore inherited defaults without changing identity',async()=>{
+ const result=await page.evaluate(()=>{
+  const source={title:'Application',body:'My reviewed letter.',recipient:'Hiring team',contactEmail:'private@example.test',profileUrl:'https://example.test/profile/',signature:'retained',layout:{fontSize:13,logoHeight:50,contactPlacement:'header'}};
+  const before=JSON.stringify(source),letter=window.documentTemplates.apply(source,'letter'),custom=window.documentTemplates.detect({...letter,layout:{...letter.layout,marginLeft:55}}),reset=window.documentTemplates.apply(letter,'original');
+  return {source,unchanged:before===JSON.stringify(source),letter,custom,reset,detected:window.documentTemplates.detect(letter),original:window.documentTemplates.detect(reset),effective:window.internalDocumentLayout(reset)};
+ });
+ assert.equal(result.unchanged,true);assert.equal(result.detected,'letter');assert.equal(result.custom,'custom');assert.equal(result.original,'original');
+ for(const field of ['title','body','recipient','contactEmail','profileUrl','signature'])assert.equal(result.letter[field],result.source[field]);
+ assert.equal(result.letter.layout.logoHeight,50);assert.equal(result.letter.layout.contactPlacement,'header');assert.equal(result.letter.layout.marginLeft,54);assert.equal(result.effective.fontSize,11);assert.equal(Object.hasOwn(result.reset.layout,'titleFont'),false);
+ await assert.rejects(page.evaluate(()=>window.documentTemplates.apply({},'unknown')),/Unknown document layout/);
+});
+
+test('Private letters export optional HTTPS profile links in the selected position with selectable text',async()=>{
+ const url='https://example.test/profile/?name=fixture&ref=1234567890123456';
+ for(const profileLinkPlacement of ['none','header','body','footer'])for(const profileLinkClickable of [true,false]){
+  const result=await generate({title:'Opportunity letter',category:'cover-letter',recipient:'Hiring team',body:'A reviewed letter with résumé details, not invented claims.',profileUrl:url,profileLinkLabel:'Professional profile',profileLinkClickable,layout:{profileLinkPlacement}}),pdf=await PDFDocument.load(Uint8Array.from(result.bytes));
+  const text=result.pages.flat().map(item=>item.text).join(' ');assert.match(text,/résumé/);
+  const annotations=pdf.getPages().flatMap(sheet=>(sheet.node.Annots()?.asArray()||[]).map(ref=>pdf.context.lookup(ref).lookup(PDFName.of('A')).lookup(PDFName.of('URI')).decodeText()));
+  assert.deepEqual(annotations,profileLinkPlacement!=='none'&&profileLinkClickable?[url]:[]);
+  if(profileLinkPlacement==='none')assert.doesNotMatch(text,/Professional profile|example\.test/);else assert.match(text,/Professional profile/);
+  if(profileLinkPlacement!=='none'&&!profileLinkClickable)assert.match(text,/example\.test/);
+ }
+ for(const profileUrl of ['javascript:alert(1)','http://example.test','https://user:secret@example.test/','https://example.test/\nInjected','https://example.test\\path','https://example.test:0','https://example.test.','https://-example.test'])await assert.rejects(generate({body:'Letter',profileUrl}),/HTTPS professional profile URL/);
+});
 
 test('optional letter customizations remain sparse, bounded and independent of legacy defaults',async()=>{
  const legacy=await normalize({body:'Legacy',layout:{fontSize:14,headerAlignment:'right'}});

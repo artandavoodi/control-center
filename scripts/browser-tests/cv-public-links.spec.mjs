@@ -27,6 +27,14 @@ test('Section visibility and tooltip labels preserve the underlying public conte
 test('Hiding Links hides its footer without creating an empty tab',async({page})=>{
  await open(page,{hiddenSections:['links'],publicLinksPlacement:'footer'});await expect(page.locator('[data-public-links-footer]')).toHaveCount(0);await expect(page.getByRole('tab',{name:'Links',exact:true})).toHaveCount(0);await expect(page.getByRole('tab',{name:'Profile',exact:true})).toBeVisible();
 });
+test('PDF mode hides the web footer and restores only its selected section visibility',async({page})=>{
+ await open(page,{publicLinksPlacement:'footer',publicLinksSections:['personal']});
+ const footer=page.locator('[data-public-links-footer]');
+ async function togglePdf(){await page.getByRole('button',{name:'More',exact:true}).click();await page.getByRole('switch',{name:'View as PDF',exact:true}).click();}
+ await expect(footer).toBeVisible();await togglePdf();await expect(page.locator('[data-cv-preview] canvas')).not.toHaveCount(0);await expect(footer).toBeHidden();await expect(page.locator('[data-public-hero]')).toBeHidden();
+ await togglePdf();await expect(footer).toBeVisible();await expect(page.getByRole('heading',{name:'Public Person',exact:true})).toBeVisible();
+ await page.getByRole('tab',{name:'Experience',exact:true}).click();await expect(footer).toBeHidden();await togglePdf();await expect(footer).toBeHidden();await togglePdf();await expect(footer).toBeHidden();await expect(page.getByRole('tab',{name:'Experience',exact:true})).toHaveAttribute('aria-selected','true');
+});
 test('Contact details share a desktop row and never leave age isolated from phone',async({page},info)=>{
  await open(page);const geometry=await page.locator('.control-center-cv-public-contacts').evaluate(node=>[...node.children].map(child=>({label:child.getAttribute('aria-label'),y:child.getBoundingClientRect().y})));
  const age=geometry.find(row=>row.label==='Age'),phone=geometry.find(row=>row.label==='Phone number');expect(age).toBeTruthy();expect(phone).toBeTruthy();expect(Math.abs(age.y-phone.y)).toBeLessThan(1);

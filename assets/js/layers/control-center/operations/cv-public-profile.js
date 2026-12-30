@@ -1,6 +1,6 @@
 import config from '../../../../data/control-center/cv.json';
 import {cvBlocks,visibleCv} from './cv-model.js';
-import {cvBlockMarkup} from './cv-document.js';
+import {cvBlockMarkup,cvSkillsMarkup} from './cv-document.js';
 import {mountWorkspaceTabs} from './shared/workspace-tabs.js';
 import {bindRecordOptions} from './shared/record-options.js';
 import {normalizeProfileUrl} from './shared/url-field.js';
@@ -64,8 +64,10 @@ export function mountCvPublicProfile({host,cv,e,icon,toolbar,documents=true,prev
   if(id==='links'){panel.innerHTML=profileLinksMarkup(cv,p,e,icon);return;}
   if(id==='projects'&&portfolio.length){const cards=host.ownerDocument.createElement('div');panel.append(cards);mountPortfolioCards(cards,portfolio,{fileUrl:portfolioFileUrl||(id=>documentUrl?.({id})),icon,presentation:p,readMotion:()=>mountedMotion.get(host)});if(!cv.projects.length)return;}
   if(['skills','languages'].includes(id)){
+   const rows=cv[id].filter(row=>row.title||row.organization),blocks=cvBlocks(cv,config.sections.filter(section=>section.id===id)).slice(1+(cv.summary?1:0)),after=index=>documentLinksMarkup(rows[index]?.documents,e,icon,documentUrl,p);
+   if(id==='skills'&&blocks[0]?.skillsLayout.display!=='indicator'){panel.innerHTML=cvSkillsMarkup(blocks,e,{after});return;}
    panel.dataset.meterList='';
-   const rows=cv[id].filter(row=>row.title||row.organization);panel.innerHTML=cvBlocks(cv,config.sections.filter(section=>section.id===id)).slice(1+(cv.summary?1:0)).map((block,index)=>cvBlockMarkup(block,e,{heading:false,hover:true,after:documentLinksMarkup(rows[index]?.documents,e,icon,documentUrl,p)})).join('');
+   panel.innerHTML=blocks.map((block,index)=>cvBlockMarkup(block,e,{heading:false,hover:true,after:after(index)})).join('');
    for(const [index,entry]of [...panel.children].entries()){const logo=entry.querySelector('.control-center-cv-entry-logo'),name=entry.querySelector('.control-center-profile-name-logo');if(logo)logo.dataset.logoRole=rows[index].publicLogoRole;if(name)name.dataset.logoRole=rows[index].name_logo_role||'wordmark';}
   }else {const rows=cv[id].filter(row=>row.title||row.organization),logoColumn=rows.some(row=>row.logo);panel.insertAdjacentHTML('beforeend',rows.map(row=>entryMarkup(row,e,{logoColumn,icon,presentation:p,certification:id==='certifications',appliedSkills:id==='experience'?appliedSkillNames(cv,row):[],documents:documentLinksMarkup(row.documents,e,icon,documentUrl,p)})).join(''));}
  }});

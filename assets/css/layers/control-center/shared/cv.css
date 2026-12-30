@@ -1,4 +1,14 @@
 /* CV-specific composition; all spacing, typography, controls and colors stay token-owned. */
+/* Text skills retain native list/table semantics without meter layout constraints. */
+.control-center-cv-skills-list { display:grid; gap:var(--cv-entry-gap,var(--spacing-lg)); list-style:none; margin:0; padding:0; }
+.control-center-cv-skills-table { inline-size:100%; table-layout:fixed; border-collapse:collapse; }
+.control-center-cv-skills-table :is(th,td) { text-align:start; vertical-align:top; overflow-wrap:anywhere; padding-block:var(--spacing-sm); padding-inline:var(--spacing-sm); font-weight:var(--font-weight-regular); }
+.control-center-cv-skills-table thead th { font-size:var(--table-heading-size); font-weight:var(--table-heading-weight); line-height:var(--table-heading-line-height); }
+.control-center-cv-skills-table :is(th,td):first-child { padding-inline-start:0; }
+.control-center-cv-skills-table :is(th,td):last-child { padding-inline-end:0; }
+.control-center-cv-skills-table :is(th,td):nth-child(2) { inline-size:30%; text-align:end; }
+.control-center-cv-skills-table [data-skill-rating] { white-space:nowrap; }
+.control-center-cv-skills-table [data-entry-description],.control-center-cv-skills-table [data-entry-metadata] { margin-block-start:var(--cv-detail-gap,var(--spacing-sm)); }
 .control-center-cv,.control-center-cv-section,.control-center-cv-entry,.control-center-cv-document { display:grid; gap:var(--spacing-lg); min-inline-size:0; }
 .control-center-cv { box-sizing:border-box; }
 .control-center-cv-identity { display:grid; gap:var(--spacing-sm); align-content:start; }

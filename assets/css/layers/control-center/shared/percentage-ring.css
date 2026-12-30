@@ -4,5 +4,5 @@
 .ui-percentage-ring path { fill:none; stroke:currentColor; stroke-width:var(--percentage-ring-stroke-width); stroke-linecap:round; vector-effect:non-scaling-stroke; }
 .ui-percentage-ring .ui-percentage-ring__track { opacity:var(--percentage-ring-track-opacity); }
 .ui-proficiency-row { display:flex; align-items:center; gap:var(--spacing-md); }
-.ui-proficiency-row > span:not(:last-child) { min-inline-size:0; overflow-wrap:anywhere; }
-.ui-proficiency-row > :last-child { margin-inline-start:auto; font:var(--type-label); }
+.ui-proficiency-row > span:not(:last-child),.ui-proficiency-row > span:only-child { min-inline-size:0; overflow-wrap:anywhere; }
+.ui-proficiency-row > :last-child:not(:only-child) { margin-inline-start:auto; font:var(--type-label); }

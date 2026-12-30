@@ -15,7 +15,7 @@
     "label":"Layout preset",
     "custom":"Custom",
     "replace":"Replace the custom typography and spacing in this layout? Branding, content and privacy settings will stay unchanged.",
-    "fields":["nameFont","bodyFont","biographyFont","entryTitleFont","entryOrganizationFont","entryMetadataFont","entryDescriptionFont","nameScale","bodyScale","biographyScale","headlineScale","entryTitleScale","entryOrganizationScale","entryMetadataScale","entryDescriptionScale","entryTitleOpacity","entryOrganizationOpacity","entryMetadataOpacity","entryDescriptionOpacity","entryOrganizationGap","entryGap","footerGap","bottomSpacing","sectionSpacing"],
+    "fields":["nameFont","bodyFont","biographyFont","entryTitleFont","entryOrganizationFont","entryMetadataFont","entryDescriptionFont","nameScale","bodyScale","biographyScale","headlineScale","entryTitleScale","entryOrganizationScale","entryMetadataScale","entryDescriptionScale","entryTitleOpacity","entryOrganizationOpacity","entryMetadataOpacity","entryDescriptionOpacity","entryOrganizationGap","entryGap","footerGap","bottomSpacing","sectionSpacing","skillsDisplay","showSkillRatings"],
     "channelFields":{"public":["publicSideMargin"],"pdf":["identityGap","headlineGap","sectionGap","separatorGap","sectionHeadingScale","sectionHeadingGap"]},
     "items":[
       {"id":"original","label":"Original"},
@@ -154,6 +154,12 @@
   "entryTypography":{"inherit":{"id":"inherit","label":"Use body font"},"roles":[{"id":"title","label":"Entry title","font":"entryTitleFont","cssFont":"--cv-entry-title-font"},{"id":"organization","label":"Company / institution","font":"entryOrganizationFont","cssFont":"--cv-entry-organization-font"},{"id":"metadata","label":"Dates / location","font":"entryMetadataFont","cssFont":"--cv-entry-metadata-font"},{"id":"description","label":"Description","font":"entryDescriptionFont","cssFont":"--cv-entry-description-font"}]},
   "layoutGroups":[{"id":"personal","label":"Personal details","fields":["dobDisplay"]},{"id":"logoSizes","label":"Logo sizes","fields":["iconLogoScale","symbolLogoScale","wordmarkLogoScale","faviconLogoScale"]},{"id":"pageSpacing","label":"Page spacing","fields":["publicSideMargin","footerGap","bottomSpacing"]},{"id":"photo","label":"Profile photo","fields":["photo","photoPosition","photoShape","photoScale","photoBorderWidth"]},{"id":"name","label":"Name","fields":["useNameLogo","nameLogoRole","nameLogoScale","nameFont","namePosition","nameScale","identityGap","logoNameGap"]},{"id":"title","label":"Professional title","fields":["headlineScale","headlineGap"]},{"id":"biography","label":"Biography","fields":["biographyFont","biographyPosition","biographyScale"]},{"id":"body","label":"Body text","fields":["bodyFont","bodyScale"]},{"id":"sectionStyle","label":"PDF sections","fields":["sectionHeadingScale","sectionHeadingGap","sectionMarker","sectionMarkerSize","sectionGuideWidth"]},{"id":"entries","label":"Entries","fields":["entryLogoRole","logoCompanyGap","datePosition","metadataPosition","entryGap","languageIcons","entrySeparators","separator","sectionGap","separatorGap"]},{"id":"entryTitle","label":"Entry title","fields":["entryTitleFont","entryTitleScale","entryTitleOpacity"]},{"id":"entryOrganization","label":"Company / institution","fields":["entryOrganizationFont","entryOrganizationScale","entryOrganizationGap","entryOrganizationOpacity"]},{"id":"entryMetadata","label":"Dates / location","fields":["entryMetadataFont","entryMetadataScale","entryMetadataOpacity"]},{"id":"entryDescription","label":"Description","fields":["entryDescriptionFont","entryDescriptionScale","entryDescriptionOpacity"]},{"id":"links","label":"Links","fields":["publicLinksPlacement","linksPlacement","linksPosition","linksStyle","linksDirection"]},{"id":"interaction","label":"Hover behaviour","fields":["linkInteraction","tooltipContent"]},{"id":"navigation","label":"Navigation","fields":["tabsPosition","tabsAlignment"]},{"id":"qr","label":"PDF QR code","fields":["qr","qrPlacement","qrPosition","qrSize","qrCaptionVisible","qrCaption","qrCaptionPosition","qrCaptionScale"]}],
   "meterLayout":{"id":"meters","label":"Skills and languages","fields":["meterView","meterGap"]},
+  "skillsLayout":{
+    "id":"skillsDisplay","label":"Skills display","fields":["skillsDisplay","showSkillRatings"],
+    "selects":[{"id":"skillsDisplay","label":"Skills format","default":"indicator","options":[{"id":"indicator","label":"Existing indicators"},{"id":"list","label":"Vertical text list"},{"id":"table","label":"Table"}]}],
+    "effects":[{"id":"showSkillRatings","label":"Show skill ratings","default":true}],
+    "columns":{"name":"Skill","rating":"Self-assessed proficiency"}
+  },
   "layoutConditions":{
     "meterGap":[{"meterView":"custom"}],
     "tooltipContent":[{"linkInteraction":"tooltip"}],
@@ -283,6 +289,10 @@
       {
         "id": "motivation",
         "label": "Motivation letter"
+      },
+      {
+        "id": "cover-letter",
+        "label": "Cover letter"
       },
       {
         "id": "portfolio",

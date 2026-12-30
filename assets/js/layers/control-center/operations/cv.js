@@ -209,7 +209,13 @@ export async function mountPublicCv({root,client,token,e,icon}){
  const profile=mountCvPublicProfile({host:body,cv,e,icon,toolbar:tools,portfolio,documentUrl:file=>publicDocumentUrl(token,file)});profile.root.querySelector('[data-public-hero]').after(preview);
  const fontReady=applyCvPresentation(profile.root,{...(cv.publicPresentation||cv.presentation),textColor:undefined,backgroundColor:undefined});
  bindExports(root,()=>({...cv,projects:mergePortfolioRows(cv.projects,portfolio,{profileUrl:publicProfileLink(token,cv.display_name)}),personal_details:cv.pdf_personal_details||{}}),async()=>{const p=normalizeCvPresentation(cv.presentation);return {...p,ring:percentageRingTokens(root),...(p.qr?await prepareProfileQr(publicProfileLink(token,cv.display_name),p.qrColor,p.qrSize):{})};},async()=>{const latest=await load();if(latest.error||!latest.data)throw Error('This profile is no longer available.');cv=normalizeCv(latest.data);portfolio=Array.isArray(latest.data.portfolio)?latest.data.portfolio:[];});
- const toggle=root.querySelector('[data-cv-pdf]'),change=toggle.onchange;toggle.onchange=async event=>{profile.options.panel.close();const surfaces=[profile.root.querySelector('[data-public-hero]'),profile.root.querySelector('.control-center-cv-public-cover')].filter(Boolean);for(const surface of surfaces)surface.hidden=toggle.checked;await change(event);for(const surface of surfaces)surface.hidden=toggle.checked;};
+ const toggle=root.querySelector('[data-cv-pdf]'),change=toggle.onchange,webVisibility=new Map();
+ toggle.onchange=async event=>{
+  profile.options.panel.close();
+  if(toggle.checked)for(const surface of profile.root.querySelectorAll('[data-public-hero],.control-center-cv-public-cover,[data-public-links-footer]')){webVisibility.set(surface,surface.hidden);surface.hidden=true;}
+  await change(event);
+  if(!toggle.checked){for(const [surface,hidden]of webVisibility)surface.hidden=hidden;webVisibility.clear();}
+ };
  for(const button of tools.querySelectorAll('button'))button.addEventListener('click',()=>profile.options.panel.close(),{capture:true});await fontReady;
  const requestedProject=new URL(location.href).searchParams.get('project'),project=portfolio.find(row=>row.id===requestedProject);if(project&&!cv.publicPresentation?.hiddenSections?.includes('projects'))openPortfolioProject({host:root,project,fileUrl:id=>publicDocumentUrl(token,{id}),icon,presentation:cv.publicPresentation,readMotion:()=>profile.motion});
 }

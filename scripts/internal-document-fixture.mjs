@@ -9,7 +9,7 @@ export function mountInternalDocumentFixture(){
   ?baseFrom('control_center_cv_files').in('id',rows.filter(row=>!exports.has(row.id)).map(row=>row.id))
   :baseFrom(table);
  const canvas=document.createElement('canvas');canvas.width=240;canvas.height=60;const ctx=canvas.getContext('2d');ctx.beginPath();ctx.moveTo(20,40);ctx.lineTo(80,10);ctx.lineTo(180,45);ctx.lineWidth=3;ctx.stroke();const signature=canvas.toDataURL('image/png').split(',')[1];
- const state={...fixture,sources,exports,saveCalls:0,exportCalls:0,failSaveAfterCommit:false,failExportAfterCommit:false,failExportBeforeCommit:false,signatureSaves:0};
+ const state={...fixture,sources,exports,saveCalls:0,exportCalls:0,failSaveAfterCommit:false,failExportAfterCommit:false,failExportBeforeCommit:false,signatureSaves:0,documentDefaults:{sender:'Synthetic Staff',signerName:'Synthetic Staff'}};
  const response=value=>({data:structuredClone(value)});
  client.rpc=async(name,args={})=>{
   if(name==='signature_library_list')return response([{id:'96000000-0000-0000-0000-000000000092',title:'Saved mark',image_base64:signature,is_default:true}]);
@@ -33,6 +33,6 @@ export function mountInternalDocumentFixture(){
   return baseRpc(name,args);
  };
  const escape=value=>String(value??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('"','&quot;'),icon=()=>'<svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="2"/></svg>';
- const refresh=bindCvLibrary({host:document.getElementById('document-library'),client,user,e:escape,icon,isCurrent:()=>true,documentDefaults:()=>({sender:'Synthetic Staff',signerName:'Synthetic Staff'})});refresh();
+ const refresh=bindCvLibrary({host:document.getElementById('document-library'),client,user,e:escape,icon,isCurrent:()=>true,documentDefaults:()=>state.documentDefaults});refresh();
  const links=bindProfileDocuments({host:root,client,user,initial:{},changed:()=>{},e:escape,icon,isCurrent:()=>true});links.bind(document.getElementById('document-link-target'),[]);state.links=links;window.internalFixture=state;return state;
 }

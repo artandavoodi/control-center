@@ -6,7 +6,7 @@ import {cvLayoutPresetFields,cvLayoutPresetValues,applyCvLayoutPreset,detectCvLa
 
 test('Layout presets use canonical channel defaults and existing supported fields only',()=>{
  assert.deepEqual(config.layoutPresets.items.map(item=>item.id),['original','editorial','compact','spacious']);
- const allowed=new Set([...config.presentation.scales.map(field=>field.id),'nameFont','bodyFont','biographyFont',...config.entryTypography.roles.map(role=>role.font),'sectionSpacing']);
+ const allowed=new Set([...config.presentation.scales.map(field=>field.id),'nameFont','bodyFont','biographyFont',...config.entryTypography.roles.map(role=>role.font),'sectionSpacing',...config.skillsLayout.fields]);
  for(const channel of ['public','pdf']){
   const defaults=normalizeCvPresentation({},{channel}),fields=cvLayoutPresetFields(channel);
   assert.ok(fields.every(field=>allowed.has(field)));assert.equal(new Set(fields).size,fields.length);

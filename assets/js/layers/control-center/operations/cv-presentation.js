@@ -10,7 +10,9 @@ export function layoutFieldVisible(field,values,channel){
  return !conditions||conditions.some(condition=>Object.entries(condition).every(([key,expected])=>typeof expected==='boolean'?Boolean(values[key])===expected:Array.isArray(values[key])?values[key].includes(expected):values[key]===expected));
 }
 export function normalizeCvPresentation(value={}, {channel='pdf'}={}){
- const result={...cvPresentationDefaults,dobDisplay:dobDisplayField.default};if(channel==='public')result.motion=normalizeCvMotion(value?.motion);if(!value||typeof value!=='object')return result;
+ const result={...cvPresentationDefaults,...Object.fromEntries([...config.skillsLayout.selects,...config.skillsLayout.effects].map(field=>[field.id,field.default])),dobDisplay:dobDisplayField.default};if(channel==='public')result.motion=normalizeCvMotion(value?.motion);if(!value||typeof value!=='object')return result;
+ for(const field of config.skillsLayout.selects)result[field.id]=field.options.some(option=>option.id===value[field.id])?value[field.id]:field.default;
+ for(const field of config.skillsLayout.effects)result[field.id]=typeof value[field.id]==='boolean'?value[field.id]:field.default;
  result.dobDisplay=normalizeDobDisplay(value.dobDisplay);
  for(const field of config.presentation.selects||[])result[field.id]=field.options.some(option=>option.id===value[field.id])?value[field.id]:field.default;
  result.sectionOrder=profileSectionOrder(value.sectionOrder,channel);

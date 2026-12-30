@@ -6,6 +6,8 @@ import {build} from 'esbuild';
 import {chromium} from '@playwright/test';
 import {PDFDocument,PDFName,PDFRawStream,decodePDFRawStream} from 'pdf-lib';
 import config from '../assets/data/control-center/cv.json' with {type:'json'};
+import {execFileSync} from 'node:child_process';
+import {relative} from 'node:path';
 
 let server,browser,page;
 const svg='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 80"><defs><linearGradient id="g"><stop offset="0" stop-color="#ff0000"/><stop offset="1" stop-color="#0000ff"/></linearGradient></defs><path fill="url(#g)" d="M0 0H200V60H0Z"/></svg>';
@@ -16,6 +18,21 @@ before(async()=>{
  await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));browser=await chromium.launch({headless:true});page=await browser.newPage();await page.goto('http://127.0.0.1:'+server.address().port);await page.waitForFunction(()=>window.assets);
 });
 after(async()=>{await browser?.close();if(server)await new Promise(resolve=>server.close(resolve));});
+
+test('Default skill indicators retain release PDF drawing streams exactly',async()=>{
+ const root=new URL('../',import.meta.url).pathname;
+ const legacy=await build({stdin:{resolveDir:root,contents:`import {cvPdf} from './assets/js/layers/control-center/operations/cv-pdf.js';window.releaseCvPdf=cvPdf;`},bundle:true,format:'iife',platform:'browser',write:false,loader:{'.ttf':'binary'},plugins:[{name:'release-profile-owners',setup(b){b.onLoad({filter:/[/\\]cv-(?:pdf|model|presentation|presentation-layout)\.js$|[/\\]cv\.json$/},args=>({contents:execFileSync('git',['show','8975a08:'+relative(root,args.path)],{cwd:root,encoding:'utf8'}),loader:args.path.endsWith('.json')?'json':'js'}));}}]});
+ await page.addScriptTag({content:legacy.outputFiles[0].text});
+ const results=await page.evaluate(async()=>{
+  const sections=[{id:'skills',label:'Skills'},{id:'languages',label:'Languages'}],result=[];
+  for(const meterView of ['default','compact','custom'])for(const explicit of [false,true]){
+   const cv={display_name:'Baseline fixture',presentation:{photo:false,meterView,meterGap:22,...(explicit?{skillsDisplay:'indicator',showSkillRatings:true}:{})},skills:[{title:'Research',organization:'73%'},{title:'Unrated'},{title:'Zero assessment',organization:'0%'}],languages:[{title:'English',organization:'Advanced'}]},options={ring:{width:1,opacity:.25}};
+   result.push({current:Array.from(await window.assets.cvPdf(cv,sections,options)),release:Array.from(await window.releaseCvPdf(cv,sections,options))});
+  }return result;
+ });
+ const streams=async bytes=>{const pdf=await PDFDocument.load(Uint8Array.from(bytes));return pdf.getPages().map(page=>page.node.Contents().asArray().map(ref=>Buffer.from(decodePDFRawStream(pdf.context.lookup(ref)).decode()).toString('base64')));};
+ for(const result of results)assert.deepEqual(await streams(result.current),await streams(result.release));
+});
 
 test('SVG upload preserves shapes and gradients; PNG remains an unchanged raster',async()=>{
  const result=await page.evaluate(async svg=>{const a=window.assets,file=new File([svg],'name.svg',{type:'image/svg+xml'}),data=await a.encodeCvLogo(file);const canvas=document.createElement('canvas');canvas.width=canvas.height=2;canvas.getContext('2d').fillRect(0,0,1,1);const png=await (await fetch(canvas.toDataURL())).blob(),pngFile=new File([png],'name.png',{type:'image/png'});return {data,svg:a.svgText(data),png:await a.encodeCvLogo(pngFile),original:await a.blobData(pngFile)};},svg);

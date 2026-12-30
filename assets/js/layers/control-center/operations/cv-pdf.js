@@ -10,7 +10,7 @@ import {percentageRingPath} from './shared/percentage-ring.js';
 import {selectedLogo,selectedLogoRole,profileNameLogo,entryNameLogo,entryLogoRole} from './cv-logo.js';
 import {formatProfileDate} from './cv-presentation-dates.js';
 import {displayedEntry} from './cv-entry-display.js';
-import {profileLogoScale,profileEntryLogoAnchor} from './cv-presentation-layout.js';
+import {profileLogoScale,profileEntryLogoAnchor,profileSkillsLayout} from './cv-presentation-layout.js';
 import {personalDetailItems} from './profile-personal.js';
 import {orderedProfileSections} from './cv-section-order.js';
 import {appliedSkillNames} from './cv-experience-skills.js';
@@ -47,9 +47,9 @@ export async function cvPdf(cv,sections,output={}){
   }
   if(current)lines.push(current);return lines;
  }
- function paragraph(value,{x=left,maximum=width,size=bodySize,opacity=1,paint=textColor,type=font,align='left',href,trailing=0}={}){
+ function paragraph(value,{x=left,maximum=width,size=bodySize,opacity=1,paint=textColor,type=font,align='left',href,trailing=0,pageHeader}={}){
   const lines=String(value||'').split('\n').flatMap(segment=>wrap(segment,maximum,size,type));
-  for(const [index,line]of lines.entries()){ensure(size*layout.lineHeight+(index===lines.length-1?trailing:0));const measured=type.widthOfTextAtSize(line,size),start=align==='center'?(layout.width-measured)/2:align==='right'?right-measured:x;draw(line,start,y,{size,opacity,paint,type,href});y-=size*layout.lineHeight;}
+  for(const [index,line]of lines.entries()){const previous=page;ensure(size*layout.lineHeight+(index===lines.length-1?trailing:0)+(pageHeader?.height||0));if(page!==previous)pageHeader?.draw();const measured=type.widthOfTextAtSize(line,size),start=align==='center'?(layout.width-measured)/2:align==='right'?right-measured:x;draw(line,start,y,{size,opacity,paint,type,href});y-=size*layout.lineHeight;}
  }
  const icon=path=>image(output.iconImages?.[path]);
  const safeUrl=value=>{try{return normalizeProfileUrl(value);}catch{return '';}};
@@ -95,6 +95,28 @@ export async function cvPdf(cv,sections,output={}){
   };
   if(['skills','languages'].includes(section.id)){
    const blocks=cvBlocks({...cv,publicPresentation:p},[section]).slice(1+(cv.summary?1:0));
+   const skillsLayout=profileSkillsLayout(p);
+   if(section.id==='skills'&&(skillsLayout.display!=='indicator'||!skillsLayout.ratings)){
+    const table=skillsLayout.display==='table',ratingWidth=skillsLayout.ratings?width*0.3:0,nameWidth=width-(ratingWidth?ratingWidth+gap:0),lineHeight=titleStyle.size*layout.lineHeight;
+    const headings=[wrap(config.skillsLayout.columns.name,nameWidth,metadataStyle.size,metadataStyle.type),skillsLayout.ratings?wrap(config.skillsLayout.columns.rating,ratingWidth,metadataStyle.size,metadataStyle.type):[]];
+    const headerHeight=table?Math.max(...headings.map(lines=>lines.length))*metadataStyle.size*layout.lineHeight+small:0;
+    const tableHeader=()=>{headings.forEach((lines,column)=>lines.forEach((line,index)=>draw(line,column?right-metadataStyle.type.widthOfTextAtSize(line,metadataStyle.size):left,y-index*metadataStyle.size*layout.lineHeight,metadataStyle)));y-=headerHeight;};
+    const pageHeader=table?{height:headerHeight,draw:tableHeader}:undefined;
+    for(const [index,block] of blocks.entries()){
+     const lines=wrap(block.label||rows[index]?.title||'',nameWidth,titleStyle.size,titleStyle.type),height=Math.max(1,lines.length)*lineHeight;
+     const lead=height+(block.description?detailGap+descriptionStyle.size*layout.lineHeight:block.sources?.length?detailGap+metadataStyle.size*layout.lineHeight:0)+small;
+     const previous=page;ensureEntry(lead+headerHeight);
+     // Keep the table header with its first row and repeat it after a page break.
+     if(table&&(index===0||page!==previous))tableHeader();
+     lines.forEach((line,lineIndex)=>draw(line,left,y-lineIndex*lineHeight,{...titleStyle,href:safeUrl(rows[index]?.url)}));
+     if(skillsLayout.ratings&&block.proficiency!==undefined){const rating=block.proficiency+'%';draw(rating,right-metadataStyle.type.widthOfTextAtSize(rating,metadataStyle.size),y,metadataStyle);}
+     y-=height;
+     if(block.description){y-=detailGap;paragraph(block.description,{...descriptionStyle,pageHeader});}
+     if(block.sources?.length){y-=detailGap;paragraph(block.sources.join(' · '),{...metadataStyle,pageHeader});}
+     y-=entryGap;
+    }
+    finishSectionGuide(y+entryGap);sectionGuide=null;y-=sectionSpacing.after??0;continue;
+   }
    const compact=p.meterView==='compact'||p.meterView==='custom',meterGap=p.meterView==='custom'?p.meterGap:gap,metrics=[];
    for(const block of blocks){
     const label=block.label||rows[blocks.indexOf(block)]?.title||'',rowLogo=Boolean(block.logo||block.languageCode&&p.languageIcons),rowAsset=block.logo?await image(block.logo):null,logoBox=rowAsset?logoDimensions(rowAsset,block.logoRole):{width:layout.iconSize*2,height:layout.iconSize*2},nameAsset=block.nameLogo?await image(block.nameLogo):null;

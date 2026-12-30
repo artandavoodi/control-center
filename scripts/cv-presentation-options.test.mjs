@@ -7,7 +7,42 @@ import {normalizeCvPresentation} from '../assets/js/layers/control-center/operat
 import {profileLinkAttributes,profileLinkTooltipClass,profileLogoScale,profileEntryLogoAnchor} from '../assets/js/layers/control-center/operations/cv-presentation-layout.js';
 import {entryOptions} from '../assets/js/layers/control-center/operations/cv-entry-options.js';
 import config from '../assets/data/control-center/cv.json' with {type:'json'};
+import {normalizeCv,cvBlocks} from '../assets/js/layers/control-center/operations/cv-model.js';
+import {cvDocument,cvSkillsMarkup} from '../assets/js/layers/control-center/operations/cv-document.js';
+import {applyCvLayoutPreset,detectCvLayoutPreset} from '../assets/js/layers/control-center/operations/cv-layout-presets.js';
 const e=value=>String(value).replaceAll('&','&amp;').replaceAll('"','&quot;').replaceAll('<','&lt;');
+
+test('Skills formats are independent, config-owned, default-compatible and included in preset reset/detection',()=>{
+ for(const channel of ['pdf','public']){
+  assert.equal(normalizeCvPresentation(null,{channel}).skillsDisplay,'indicator');assert.equal(normalizeCvPresentation({},{channel}).showSkillRatings,true);
+  for(const skillsDisplay of ['indicator','list','table'])for(const showSkillRatings of [false,true]){
+   const value=normalizeCvPresentation({skillsDisplay,showSkillRatings},{channel});assert.equal(value.skillsDisplay,skillsDisplay);assert.equal(value.showSkillRatings,showSkillRatings);assert.deepEqual(normalizeCvPresentation(value,{channel}),value);
+  }
+  for(const skillsDisplay of [null,'LIST','bars',{},[]])assert.equal(normalizeCvPresentation({skillsDisplay},{channel}).skillsDisplay,'indicator');
+  for(const showSkillRatings of [null,'false',0,{},[]])assert.equal(normalizeCvPresentation({showSkillRatings},{channel}).showSkillRatings,true);
+  assert.equal(detectCvLayoutPreset({skillsDisplay:'table'},{channel}),'custom');assert.equal(detectCvLayoutPreset({showSkillRatings:false},{channel}),'custom');
+  const reset=applyCvLayoutPreset({skillsDisplay:'table',showSkillRatings:false},'original',{channel});assert.equal(reset.skillsDisplay,'indicator');assert.equal(reset.showSkillRatings,true);
+ }
+ const cv=normalizeCv({presentation:{skillsDisplay:'list',showSkillRatings:false},publicPresentation:{skillsDisplay:'table',showSkillRatings:true}});assert.equal(cv.presentation.skillsDisplay,'list');assert.equal(cv.publicPresentation.skillsDisplay,'table');
+});
+
+test('Skills text rendering preserves ratings and relationships, hides meters/numbers, and never invents zero',()=>{
+ const id='96280800-0000-0000-0000-000000000010',certificate='96280800-0000-0000-0000-000000000020';
+ const original={first_name:'Fixture',skills:[{id,title:'Research <safe>',organization:'73%',certification_sources:[certificate]},{title:'Unrated'},{title:'Secret',organization:'99%',visible:false}],experience:[{title:'Role',skill_ids:[id]}],certifications:[{id:certificate,title:'Evidence',url:'https://example.test/credential',learned_skills:['Research <safe>']}],languages:[{title:'English',organization:'Advanced'}]};
+ for(const skillsDisplay of ['indicator','list','table'])for(const showSkillRatings of [true,false]){
+  const cv=normalizeCv({...original,presentation:{skillsDisplay,showSkillRatings}}),before=JSON.stringify(cv),blocks=cvBlocks(cv,config.sections.filter(section=>section.id==='skills')).slice(1),html=cvSkillsMarkup(blocks,e);
+  assert.match(html,/Research &lt;safe>/);assert.match(html,/Unrated/);assert.match(html,/Evidence/);assert.doesNotMatch(html,/Secret|99%|>0%/);
+  assert.equal(blocks[0].proficiency,73);assert.equal(blocks[1].proficiency,undefined);
+  if(!showSkillRatings)assert.doesNotMatch(html,/73%|role="meter"|aria-valuenow/);
+  if(skillsDisplay!=='indicator'){assert.doesNotMatch(html,/role="meter"/);if(showSkillRatings)assert.match(html,/73%/);}
+  if(skillsDisplay==='table')assert.match(html,/<table.*<th scope="row">/);
+  if(skillsDisplay==='list')assert.match(html,/<ul.*<li>/);
+  const language=cvBlocks(cv,config.sections.filter(section=>section.id==='languages')).slice(1)[0];assert.equal(language.proficiency,config.languageScale.find(level=>level.label==='Advanced').value);assert.equal(language.skillsLayout,undefined);
+  assert.equal(JSON.stringify(cv),before);assert.equal(cv.skills[0].organization,'73%');assert.deepEqual(cv.experience[0].skill_ids,[id]);assert.deepEqual(cv.skills[0].certification_sources,[certificate]);
+  assert.doesNotMatch(cvDocument({...cv,presentation:{...cv.presentation,hiddenSections:['skills']}},e),/Research &lt;safe>|Unrated/);
+ }
+ const legacy=normalizeCv(original),explicit=normalizeCv({...original,presentation:{skillsDisplay:'indicator',showSkillRatings:true}});assert.equal(cvDocument(legacy,e),cvDocument(explicit,e));
+});
 
 test('Entry logo anchor preserves semantic title choices without a generated both-mode override',()=>{
  const row={title:'Role',organization:'Company',logo_beside_title:true};assert.equal(profileEntryLogoAnchor(row),'organization');

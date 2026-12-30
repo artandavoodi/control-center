@@ -3,6 +3,13 @@ import profileConfig from '../../../../data/control-center/cv.json' with {type:'
 import {readLogoData} from './cv-asset-codec.js';
 
 const limits=config.limits;
+export function internalDocumentProfileUrl(value){
+ if(typeof value!=='string'||value.length>config.customization.textLimits.profileUrl||/[\s\u0000-\u001f<>"\\]/.test(value))return '';
+ const authority=/^https:\/\/([^/?#]+)(?:[/?#]|$)/i.exec(value),parts=authority&&/^([a-z0-9.-]+|\[[0-9a-f:]+\])(?::([0-9]{1,5}))?$/i.exec(authority[1]);
+ if(!parts||parts[2]&&(Number(parts[2])<1||Number(parts[2])>65535))return '';
+ if(!parts[1].startsWith('[')&&(parts[1].length>253||parts[1].split('.').some(label=>!/^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/i.test(label))))return '';
+ try{const url=new URL(value);return url.protocol==='https:'&&url.hostname&&!url.username&&!url.password?url.href:'';}catch{return '';}
+}
 function pngSize(value){
  try{
   const bytes=Uint8Array.from(atob(value),char=>char.charCodeAt(0));
@@ -32,6 +39,8 @@ export function normalizeInternalDocument(value={}){
  for(const field of config.customization.fonts)if(profileConfig.presentation.fonts.some(font=>font.id===layout[field]))result.layout[field]=layout[field];
  for(const field of config.customization.alignments)if(config.alignments.some(choice=>choice.id===layout[field]))result.layout[field]=layout[field];
  if(config.customization.placements.some(choice=>choice.id===layout.contactPlacement))result.layout.contactPlacement=layout.contactPlacement;
+ if(config.profileLink.placements.some(choice=>choice.id===layout.profileLinkPlacement))result.layout.profileLinkPlacement=layout.profileLinkPlacement;
+ if(typeof value.profileLinkClickable==='boolean')result.profileLinkClickable=value.profileLinkClickable;
  return result;
 }
 
@@ -39,4 +48,17 @@ export function internalDocumentLayout(value={}){
  const {layout}=normalizeInternalDocument(value),result={...config.customization.defaults,...layout};
  for(const [field,parent] of Object.entries(config.customization.inherit))if(result[field]===undefined)result[field]=layout[parent];
  return result;
+}
+
+export function applyInternalDocumentTemplate(value,id){
+ const template=config.templates.items.find(item=>item.id===id);
+ if(!template)throw RangeError('Unknown document layout.');
+ const layout={...value.layout};for(const field of config.templates.fields)delete layout[field];
+ return {...value,layout:{...layout,...template.layout}};
+}
+
+export function detectInternalDocumentTemplate(value){
+ const signature=input=>{const layout=internalDocumentLayout(input);return JSON.stringify(config.templates.fields.map(field=>layout[field]));};
+ const current=signature(value);
+ return config.templates.items.find(item=>signature({layout:item.layout})===current)?.id||'custom';
 }

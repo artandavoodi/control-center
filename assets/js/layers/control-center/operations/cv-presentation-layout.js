@@ -1,5 +1,10 @@
 import config from '../../../../data/control-center/cv.json' with {type:'json'};
 
+export function profileSkillsLayout(presentation={}){
+ const field=config.skillsLayout.selects.find(field=>field.id==='skillsDisplay');
+ return {display:field.options.some(option=>option.id===presentation.skillsDisplay)?presentation.skillsDisplay:field.default,ratings:typeof presentation.showSkillRatings==='boolean'?presentation.showSkillRatings:config.skillsLayout.effects.find(field=>field.id==='showSkillRatings').default};
+}
+
 export function profileEntryLogoAnchor(row,nameLogo=''){
  return !row.organization||!row.title||row.identity_inline||Boolean(row.name_as_logo&&!nameLogo&&row.name_logo_target==='title')?'title':'organization';
 }

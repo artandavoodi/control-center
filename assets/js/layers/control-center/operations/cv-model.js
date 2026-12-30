@@ -9,6 +9,7 @@ import {profileDocuments} from './cv-document-links.js';
 import {projectBirthDetails,normalizeDatePrecision} from './cv-presentation-dates.js';
 import {normalizeContactOverrides,profileContacts} from './cv-contact.js';
 import {experienceSkillIds,appliedSkillNames} from './cv-experience-skills.js';
+import {profileSkillsLayout} from './cv-presentation-layout.js';
 export const cvSections=config.sections.map(section=>section.id);
 const text=(value,max=200)=>String(value??'').trim().slice(0,max);
 export function normalizeCv(value={}){
@@ -30,10 +31,10 @@ export function normalizeCv(value={}){
 }
 export function visibleCv(cv){const links=cvLinks(cv,{visibleOnly:true});return {...profileContacts(cv,cv.contact_overrides),links,...Object.fromEntries(config.socialLinks.filter(field=>!field.dynamicOnly).map(field=>[field.id,links.find(row=>row.platform===field.id)?.url||''])),...Object.fromEntries(cvSections.map(section=>[section,(cv[section]||[]).filter(row=>row.visible!==false)]))};}
 export function cvBlocks(cv,labels){
- const presentation=cv.publicPresentation||cv.presentation||{};
+ const presentation=cv.publicPresentation||cv.presentation||{},skillsLayout=profileSkillsLayout(presentation);
  const entries=labels.flatMap(section=>(cv[section.id]||[]).filter(row=>row.visible!==false&&(row.title||row.organization)).map((row,index)=>{
   const nameLogo=entryNameLogo(row),language=section.id==='languages',role=entryLogoRole(row,presentation.entryLogoRole),logo=language&&presentation.languageIcons===false?'':selectedLogo(row,role),level=language?config.languageScale.find(level=>level.value&&level.label===row.organization):null,proficiency=section.id==='skills'?percentageValue(row.organization):level?.value;
-  return {description:row.description,appliedSkills:section.id==='experience'?appliedSkillNames(cv,row):[],sources:section.id==='skills'?certificationSources(cv,row):[],...(logo&&logo!==nameLogo?{logo,logoRole:selectedLogoRole(row,role)}:{}),...(nameLogo?{nameLogo,nameLogoRole:row.name_logo_role||'wordmark'}:{}),logoLabel:row.title||row.organization,isLanguage:language,...(language&&!nameLogo?{languageCode:recognizeLanguage(row.title)}:{}),title:index===0?section.label:'',text:[row.title,row.organization,[row.start,row.end].filter(Boolean).join(' – '),row.location,row.description,row.url].filter(Boolean).join('\n'),...(proficiency!==undefined&&proficiency!==null?{proficiency,label:row.title,...(level?{levelLabel:row.organization}:{})}:{})};
+  return {description:row.description,...(section.id==='skills'?{isSkill:true,label:row.title,skillsLayout}:{}),appliedSkills:section.id==='experience'?appliedSkillNames(cv,row):[],sources:section.id==='skills'?certificationSources(cv,row):[],...(logo&&logo!==nameLogo?{logo,logoRole:selectedLogoRole(row,role)}:{}),...(nameLogo?{nameLogo,nameLogoRole:row.name_logo_role||'wordmark'}:{}),logoLabel:row.title||row.organization,isLanguage:language,...(language&&!nameLogo?{languageCode:recognizeLanguage(row.title)}:{}),title:index===0?section.label:'',text:[row.title,row.organization,[row.start,row.end].filter(Boolean).join(' – '),row.location,row.description,row.url].filter(Boolean).join('\n'),...(proficiency!==undefined&&proficiency!==null?{proficiency,label:row.title,...(level?{levelLabel:row.organization}:{})}:{})};
  }));
  return [{title:cv.display_name,text:[cv.headline,cv.location,[cv.email,cv.phone].filter(Boolean).join(' · '),...cvLinks(cv).map(link=>link.url)].filter(Boolean).join('\n')},...(cv.summary?[{title:'Profile',text:cv.summary}]:[]),...entries];
 }
