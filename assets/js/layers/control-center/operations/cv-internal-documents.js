@@ -16,7 +16,7 @@ import {showSaveConfirmation} from './shared/toast.js';
 
 const bucket='control-center-cv-files';
 export function bindInternalDocuments({host,client,user,e,icon,isCurrent,isActive=isCurrent,defaults=()=>({})}){
- const context={host,client,user,isCurrent};let loading=false,offset=0;
+ const context={host,client,user,isCurrent};let loading=false,offset=0,archived=false;
  const owner=()=>verifyAssetOwner(context);
  const notify=(message,target=host)=>showSaveConfirmation(message,target.closest('dialog[open]')||target.ownerDocument.body);
  async function read(id){await owner();const result=await client.rpc('control_center_internal_document_read',{target:id});if(result.error||!result.data)throw Error('The internal document could not be opened.');await owner();return result.data;}
@@ -58,26 +58,31 @@ export function bindInternalDocuments({host,client,user,e,icon,isCurrent,isActiv
  async function load(append=false){
   if(loading||!isActive())return;loading=true;if(!append)offset=0;const progress=append?null:showLoading(host,'Loading internal documents');
   try{
-   await owner();const result=await client.rpc('control_center_internal_document_list',{page_offset:offset});if(result.error)throw Error('Internal documents could not be loaded. Try Refresh.');if(!isActive())return;
-   progress?.finish();if(!append)host.replaceChildren();else host.querySelector('[data-internal-more]')?.remove();const rows=result.data||[];offset+=rows.length;
-   if(!rows.length&&!offset){const empty=host.ownerDocument.createElement('p');empty.textContent=config.empty;host.append(empty);}
+   await owner();const result=await client.rpc(archived?'control_center_internal_document_archived':'control_center_internal_document_list',{page_offset:offset});if(result.error)throw Error('Internal documents could not be loaded. Try Refresh.');if(!isActive())return;
+   progress?.finish();if(!append){host.replaceChildren();archiveControl();}else host.querySelector('[data-internal-more]')?.remove();const rows=result.data||[];offset+=rows.length;
+   if(!rows.length&&!offset){const empty=host.ownerDocument.createElement('p');empty.textContent=archived?config.archiveView.empty:config.empty;host.append(empty);}
    host.querySelector('[data-internal-add]')?.remove();
    for(const row of rows){
-    const entry=host.ownerDocument.createElement('article');entry.className='control-center-cv-library-entry';entry.dataset.internalDocument=row.id;entry.dataset.exportReady=String(Boolean(row.export_file_id&&row.export_revision===row.revision));entry.innerHTML=`<div><button type="button" class="control-center-inline-action" data-internal-edit>${e(row.title)}</button><p class="control-center-field-note"><span class="control-center-internal-document-state" role="img" aria-label="${row.export_file_id&&row.export_revision===row.revision?'Saved PDF':'Draft'}"></span>${e(config.categories.find(item=>item.id===row.category)?.label||'Document')}</p></div><span data-internal-options></span>`;host.append(entry);entry.querySelector('[data-internal-edit]').onclick=()=>openSaved(row).catch(error=>notify(error.message));
-    bindRecordOptions({host:entry,before:entry.querySelector('[data-internal-options]'),icon,title:config.title,triggerLabel:'More',actions:[
+    const entry=host.ownerDocument.createElement('article');entry.className='control-center-cv-library-entry';entry.dataset.internalDocument=row.id;entry.dataset.exportReady=String(Boolean(row.export_file_id&&row.export_revision===row.revision));entry.innerHTML=`<div>${archived?`<span>${e(row.title)}</span>`:`<button type="button" class="control-center-inline-action" data-internal-edit>${e(row.title)}</button>`}<p class="control-center-field-note"><span class="control-center-internal-document-state" role="img" aria-label="${archived?config.archiveView.status:row.export_file_id&&row.export_revision===row.revision?'Saved PDF':'Draft'}"></span>${e(config.categories.find(item=>item.id===row.category)?.label||'Document')}</p></div><span data-internal-options></span>`;host.append(entry);const edit=entry.querySelector('[data-internal-edit]');if(edit)edit.onclick=()=>openSaved(row).catch(error=>notify(error.message));
+    bindRecordOptions({host:entry,before:entry.querySelector('[data-internal-options]'),icon,title:config.title,triggerLabel:'More',actions:archived?[{label:config.archiveView.restore,icon:config.icons.restore,run:async()=>{
+     await owner();const result=await client.rpc('control_center_internal_document_restore',{target:row.id,expected_revision:row.revision});await owner();
+     if(result.error||result.data!==true){const confirmed=await read(row.id).catch(()=>null);if(confirmed?.revision!==row.revision+1)throw Error(config.archiveView.failed);}
+     await load();notify(config.archiveView.restored);
+    }}]:[
      {label:config.labels.edit,icon:config.icons.edit,run:()=>openSaved(row)},
      {label:config.labels.preview,icon:config.icons.document,run:()=>openSaved(row,{pdf:true})},
      {label:config.labels.download,icon:config.icons.download,run:async()=>download((await read(row.id)).content)},
      {label:config.labels.print,icon:config.icons.print,run:async()=>{let url;try{await printAgreementPdf(async()=>url=URL.createObjectURL(new Blob([await internalDocumentPdf((await read(row.id)).content)],{type:'application/pdf'})),row.title);}finally{if(url)URL.revokeObjectURL(url);}}},
      {label:config.labels.duplicate,icon:profileConfig.icons.add,run:async()=>{const source=await read(row.id);if(isActive())open({content:{...source.content,title:source.content.title+' copy'},revision:0});}},
      {label:config.labels.archive,icon:config.icons.archive,run:async()=>{if(!confirm(config.labels.archiveConfirm))return;await owner();const result=await client.rpc('control_center_internal_document_archive',{target:row.id,expected_revision:row.revision});if(result.error)throw Error('The document changed. Refresh before archiving it.');await load();}}
-    ],renderContent:exportSharing(row,entry)});entry.querySelector('[data-internal-options]').remove();
+    ],renderContent:archived?undefined:exportSharing(row,entry)});entry.querySelector('[data-internal-options]').remove();
    }
    if(rows.length===50){const more=host.ownerDocument.createElement('button');more.type='button';more.className='control-center-inline-action';more.dataset.internalMore='';more.textContent='Load more';more.onclick=()=>load(true);host.append(more);}
-   host.insertAdjacentHTML('beforeend',profileAddAction(config.add,'data-internal-add',e));host.querySelector('[data-internal-add]').onclick=()=>open({content:defaults(),revision:0});
-  }catch(error){if(isActive()){progress?.finish();host.replaceChildren();const message=host.ownerDocument.createElement('p');message.setAttribute('role','status');message.textContent=error.message;host.append(message);}}
+   if(!archived){host.insertAdjacentHTML('beforeend',profileAddAction(config.add,'data-internal-add',e));host.querySelector('[data-internal-add]').onclick=()=>open({content:defaults(),revision:0});}
+  }catch(error){if(isActive()){progress?.finish();host.replaceChildren();archiveControl();const message=host.ownerDocument.createElement('p');message.setAttribute('role','status');message.textContent=error.message;host.append(message);}}
   finally{loading=false;}
  }
+ function archiveControl(){const toggle=createSwitchControl({document:host.ownerDocument,label:config.archiveView.label,checked:archived,onChange:async checked=>{if(loading)return false;archived=checked;await load();}});host.prepend(toggle.row);}
  async function openSaved(row,options){const source=await read(row.id);if(isActive())open(source,options);}
  async function download(value){const url=URL.createObjectURL(new Blob([await internalDocumentPdf(normalizeInternalDocument(value))],{type:'application/pdf'})),link=host.ownerDocument.createElement('a');link.href=url;link.download=(value.title||'Document').replace(/[\\/\u0000-\u001f]/g,'').slice(0,180)+'.pdf';link.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
  function open(initial={},options={}){

@@ -139,11 +139,11 @@ Verified primary guidance on 30 December 2026: [Google noindex](https://develope
 
 ## Letter Integration And Rollback Gate
 
-Local verification: 251 source checks and 112 document/browser checks passed before the additional registered-artwork regression; the latter separately verifies the recovered Motion SVG in both themes across Chrome, WebKit, tablet and mobile. The letter migration passed 156 migrations, 81 disposable isolation suites and concurrency checks. These are local/fixture results, not proof of a production migration or a real user's saved letter.
+Local verification: 252 source checks, 120 document/browser checks and four registered-Motion artwork checks passed. The latter verifies the recovered SVG in both themes across Chrome, WebKit, tablet and mobile. The document migrations passed 157 migrations, 82 disposable isolation suites and concurrency checks. These are local/fixture results, not proof of a production migration or a real user's saved letter.
 
 The new document fields and `cover-letter` category require backend migration `202612280009` before exposing new creation/save controls in production. It is additive and transactional; it rewrites no historical source, signature, published profile or export. Keep the compatibility validator/readers after any new records are saved. A rollback must retain those readers and accepted fields; reverting to an older client that drops unknown category/link fields is not a safe content-preserving rollback. No destructive down migration is provided.
 
-Archive currently sets an archived flag, increments the revision and retains a historical version; it does not delete the source or its exported PDFs. The current UI has no normal restore path. A reversible Archive view/restore operation is therefore the next document gap, not an already completed capability. Test it only with synthetic records; do not archive or delete the owner's actual letters during verification.
+Archive sets an archived flag, increments the revision and retains a historical version; it does not delete the source or its exported PDFs. The local increment adds an owner-only archived inventory and Restore action, preserving source content, historical exports, file visibility and links. Normal and lost-response restore paths passed eight device/browser checks within the full 120-check document regression; backend isolation also passed. No actual owner letter was archived, restored or deleted during verification. Migration `202612280010` remains unapplied to production.
 
 ## Next Phase: Existing Mail Layer
 
@@ -160,3 +160,7 @@ Acceptance uses mocked transport only: alias failure, threading headers, HTML/te
 ## Read-Only Production Baseline
 
 The linked project was identified and a current health/database snapshot was read without changing schema, configuration or capacity. The reported CPU notice time is not the measured spike interval; the proposed historical investigation window is separate from the current snapshot. CLI health and database counters do not establish historical CPU percentage or API-error rates. Provider historical metrics must be obtained before assigning cause or recommending an upgrade; a healthy current status alone does not disprove an earlier spike.
+
+## Queued Public Copy Alignment
+
+After the GitHub checkpoint and January-critical letters, audit the actual content owners of the official artist site and standalone professional site, then provide before/after wording and local previews. The approved professional title is Product & Systems Designer; personal profile copy uses the supplied first-person voice, while editorial/press copy may remain third person. Retain the artist site's music identity, catalogue and verified specifics rather than turning it into a corporate CV. Neuroartan wording should accurately describe developing ICOS for structured thinking, cognitive observability and reflective intelligence, without invented claims. Preserve links, privacy, publishing choices and hidden Portfolio content; this queue entry authorizes no automatic public copy deployment.

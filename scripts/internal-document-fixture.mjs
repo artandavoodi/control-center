@@ -19,8 +19,8 @@ export function mountInternalDocumentFixture(){
    if(!file||file.revision!==args.expected_revision)return {error:{code:'40001'}};
    file.public_visible=args.visible;file.revision++;return response(file.revision);
   }
-  if(name==='control_center_internal_document_list')return response([...sources.values()].filter(row=>!row.archived).slice(args.page_offset,args.page_offset+50).map(row=>({id:row.id,title:row.content.title,category:row.content.category,revision:row.revision,updated_at:row.updated_at,export_file_id:row.export_file_id,export_revision:row.export_revision})));
-  if(name==='control_center_internal_document_read'){if(state.failReadOnce){state.failReadOnce=false;return {error:{message:'Read interrupted'}};}return response(sources.get(args.target)||null);}
+  if(['control_center_internal_document_list','control_center_internal_document_archived'].includes(name))return response([...sources.values()].filter(row=>Boolean(row.archived)===(name==='control_center_internal_document_archived')).slice(args.page_offset,args.page_offset+50).map(row=>({id:row.id,title:row.content.title,category:row.content.category,revision:row.revision,updated_at:row.updated_at,export_file_id:row.export_file_id,export_revision:row.export_revision})));
+  if(name==='control_center_internal_document_read'){if(state.failReadOnce){state.failReadOnce=false;return {error:{message:'Read interrupted'}};}const row=sources.get(args.target);return response(row&&!row.archived?row:null);}
   if(name==='control_center_internal_document_save'){
    state.saveCalls++;const previous=sources.get(args.target);if(previous&&previous.revision!==args.expected_revision)return {error:{code:'40001'}};
    const row={...previous,id:args.target,content:structuredClone(args.value),revision:(previous?.revision||0)+1,updated_at:'2026-12-22T10:00:00Z'};sources.set(row.id,row);if(state.failSaveAfterCommit){state.failSaveAfterCommit=false;return {error:{message:'Unknown result'}};}return response(row);
@@ -30,6 +30,7 @@ export function mountInternalDocumentFixture(){
    const row=sources.get(args.target),file=rows.find(file=>file.id===args.file_id),blob=objects.get('control-center-cv-files/'+user.id+'/'+args.file_id);if(!row||row.revision!==args.expected_revision||!file||!blob||file.public_visible)throw Error('Invalid synthetic export');const existing=exports.get(args.file_id);if(existing){if(existing.document_id!==row.id||existing.revision!==row.revision)return {error:{code:'40001'}};return response(row);}exports.set(args.file_id,{document_id:row.id,revision:row.revision});Object.assign(row,{export_file_id:args.file_id,export_revision:row.revision});if(state.failExportAfterCommit){state.failExportAfterCommit=false;if(state.failExportRecoveryRead)state.failReadOnce=true;return {error:{message:'Unknown export result'}};}return response(row);
   }
   if(name==='control_center_internal_document_archive'){const row=sources.get(args.target);if(!row||row.revision!==args.expected_revision)return {error:{code:'40001'}};row.archived=true;row.revision++;return response(true);}
+  if(name==='control_center_internal_document_restore'){const row=sources.get(args.target);if(!row?.archived||row.revision!==args.expected_revision)return {error:{code:'40001'}};row.archived=false;row.revision++;if(state.failRestoreAfterCommit){state.failRestoreAfterCommit=false;return {error:{message:'Unknown restore result'}};}return response(true);}
   return baseRpc(name,args);
  };
  const escape=value=>String(value??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('"','&quot;'),icon=()=>'<svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="2"/></svg>';
