@@ -1,6 +1,6 @@
 # Control Center Help
 
-Version 0.1.0 · Build ef1a32d8beb27e53
+Version 0.1.0 · Build 7259ae5c01707931
 
 Generated from `assets/data/control-center/help.json`. Do not edit this document directly.
 
@@ -167,6 +167,18 @@ Layout shows a live PDF preview beside its controls on wide screens, with indepe
 Use More beside Type, Subject or Recipient to turn Show label on or off. Enabled labels appear before their values with a colon. Enter contact email and phone details for this document, then choose Hidden, Header, Footer or Header and footer in Layout. Contact font, size, opacity and alignment are adjustable; these details do not change My account or sign-in.
 
 A contract draft in this editor is an ordinary document, not an issued agreement or recorded contract signature. Use Agreements for the governed contract review and signing workflow.
+
+### Prepare a motivation or cover letter
+
+Review a private letter and download its PDF.
+
+Open My account → Library → Internal documents → Add document. Select Motivation letter or Cover letter, enter the recipient and subject, and write the content for the actual opportunity. Nothing is sent from this editor.
+
+Header offers Use account details and Use published profile link. Review and edit the contact details and profile URL for this letter; these choices do not change My account or the public profile. Choose the link position in Layout and turn Clickable profile link off if you want its address printed as text.
+
+Layout offers Original, Professional letter and Compact correspondence. Custom identifies manual typography or spacing changes. Applying a layout preserves the text, recipient, contact details, logo and signature; replacing a custom layout requires confirmation.
+
+Review the live PDF, then Save. Reopen the private source to make another revision, or Duplicate for a separate opportunity. Download PDF keeps searchable text and selected links. Public sharing and sending require separate actions.
 
 ### Manage saved signatures
 

@@ -1362,6 +1362,7 @@
       ],
       "source": "registry/tokens/manifests/runtime-tokens.json",
       "brands": [
+        "control-center",
         "neuroartan",
         "store",
         "artanrecords",
@@ -2705,6 +2706,7 @@
       ],
       "source": "registry/tokens/manifests/runtime-tokens.json",
       "brands": [
+        "control-center",
         "neuroartan",
         "store",
         "artanrecords",
@@ -5297,7 +5299,9 @@
         "size"
       ],
       "source": "registry/tokens/manifests/runtime-tokens.json",
-      "brands": []
+      "brands": [
+        "control-center"
+      ]
     },
     {
       "id": "table-heading-line-height",
@@ -5310,7 +5314,9 @@
         "height"
       ],
       "source": "registry/tokens/manifests/runtime-tokens.json",
-      "brands": []
+      "brands": [
+        "control-center"
+      ]
     },
     {
       "id": "table-cell-size",
@@ -7243,7 +7249,9 @@
         "weight"
       ],
       "source": "registry/tokens/manifests/runtime-tokens.json",
-      "brands": []
+      "brands": [
+        "control-center"
+      ]
     },
     {
       "id": "table-cell-weight",
@@ -134674,8 +134682,8 @@
         "motions"
       ],
       "category": "system/registry",
-      "hasArtwork": false,
-      "sha256": "d286108d4cbc896837e05ef9ca93701c9ecf9cd983577dcb4bb0a554d65a0e8e",
+      "hasArtwork": true,
+      "sha256": "705a2de5a37e20d8e337b28ed7dabdac14e8b3c7af61c46e342e5fa66835d0f9",
       "brands": [
         "control-center"
       ],
