@@ -107872,8 +107872,8 @@
           "brand": "control-center",
           "evidence": [
             "assets/data/control-center/cv.json",
-            "assets/js/layers/control-center/operations/dist.js",
-            "assets/js/layers/control-center/operations/public-cv.dist.js"
+            "assets/data/control-center/internal-documents.json",
+            "assets/js/layers/control-center/operations/dist.js"
           ]
         },
         {

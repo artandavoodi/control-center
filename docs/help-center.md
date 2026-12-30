@@ -1,6 +1,6 @@
 # Control Center Help
 
-Version 0.1.0 · Build 7259ae5c01707931
+Version 0.1.0 · Build 3197a2be88a6ce75
 
 Generated from `assets/data/control-center/help.json`. Do not edit this document directly.
 
@@ -179,6 +179,16 @@ Header offers Use account details and Use published profile link. Review and edi
 Layout offers Original, Professional letter and Compact correspondence. Custom identifies manual typography or spacing changes. Applying a layout preserves the text, recipient, contact details, logo and signature; replacing a custom layout requires confirmation.
 
 Review the live PDF, then Save. Reopen the private source to make another revision, or Duplicate for a separate opportunity. Download PDF keeps searchable text and selected links. Public sharing and sending require separate actions.
+
+### Archive and restore internal documents
+
+Keep a document without leaving it in the active list.
+
+Archive document moves the source out of the active Internal documents list. It does not delete the source, its version history or exported PDF files.
+
+Turn on Show archived documents, open the document's More menu and choose Restore document. Turn the archived view off to reopen the restored source. Its previous files and links remain unchanged; saving can create a current PDF without replacing an earlier export.
+
+Archive and Restore do not publish a document or change the sharing settings of its exported files.
 
 ### Manage saved signatures
 
