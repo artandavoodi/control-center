@@ -1,4 +1,5 @@
 {
+  "errors":{"sourceRejected":"The connected service did not accept these document settings. Your draft is still open. Keep this page open while the connection is checked."},
   "title":"Internal documents",
   "add":"Add document",
   "empty":"No internal documents yet.",

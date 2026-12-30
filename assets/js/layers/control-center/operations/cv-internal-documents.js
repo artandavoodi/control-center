@@ -78,7 +78,10 @@ export function bindInternalDocuments({host,client,user,e,icon,isCurrent,isActiv
     ],renderContent:archived?undefined:exportSharing(row,entry)});entry.querySelector('[data-internal-options]').remove();
    }
    if(rows.length===50){const more=host.ownerDocument.createElement('button');more.type='button';more.className='control-center-inline-action';more.dataset.internalMore='';more.textContent='Load more';more.onclick=()=>load(true);host.append(more);}
-   if(!archived){host.insertAdjacentHTML('beforeend',profileAddAction(config.add,'data-internal-add',e));host.querySelector('[data-internal-add]').onclick=()=>open({content:defaults(),revision:0});}
+   if(!archived){host.insertAdjacentHTML('beforeend',profileAddAction(config.add,'data-internal-add',e));host.querySelector('[data-internal-add]').onclick=()=>{
+    // A published link is an available identity choice, not implicit document content.
+    const {profileUrl,...content}=defaults()||{};open({content,revision:0});
+   };}
   }catch(error){if(isActive()){progress?.finish();host.replaceChildren();archiveControl();const message=host.ownerDocument.createElement('p');message.setAttribute('role','status');message.textContent=error.message;host.append(message);}}
   finally{loading=false;}
  }
@@ -176,7 +179,7 @@ export function bindInternalDocuments({host,client,user,e,icon,isCurrent,isActiv
    if(!result.error&&result.data)return result.data;
    const confirmed=await read(record.id).catch(()=>null);
    if(confirmed?.revision===expected+1&&JSON.stringify(normalizeInternalDocument(confirmed.content))===JSON.stringify(source))return confirmed;
-   throw Error(result.error?.code==='40001'?'This document changed elsewhere. Your edit remains open; reopen the saved version before replacing it.':'Your document was not saved. Keep this editor open and try again.');
+   throw Error(result.error?.code==='40001'?'This document changed elsewhere. Your edit remains open; reopen the saved version before replacing it.':result.error?.code==='22023'?config.errors.sourceRejected:'Your document was not saved. Keep this editor open and try again.');
   }
   async function finishExport(){
    const pending=pendingExport,result=await client.rpc('control_center_internal_document_export',{target:record.id,file_id:pending.id,expected_revision:pending.revision});

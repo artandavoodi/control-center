@@ -22,7 +22,8 @@ export function mountInternalDocumentFixture(){
   if(['control_center_internal_document_list','control_center_internal_document_archived'].includes(name))return response([...sources.values()].filter(row=>Boolean(row.archived)===(name==='control_center_internal_document_archived')).slice(args.page_offset,args.page_offset+50).map(row=>({id:row.id,title:row.content.title,category:row.content.category,revision:row.revision,updated_at:row.updated_at,export_file_id:row.export_file_id,export_revision:row.export_revision})));
   if(name==='control_center_internal_document_read'){if(state.failReadOnce){state.failReadOnce=false;return {error:{message:'Read interrupted'}};}const row=sources.get(args.target);return response(row&&!row.archived?row:null);}
   if(name==='control_center_internal_document_save'){
-   state.saveCalls++;const previous=sources.get(args.target);if(previous&&previous.revision!==args.expected_revision)return {error:{code:'40001'}};
+   state.saveCalls++;if(state.legacyProfileLinks&&Object.hasOwn(args.value,'profileUrl'))return {error:{code:'22023',message:'Invalid internal document'}};
+   const previous=sources.get(args.target);if(previous&&previous.revision!==args.expected_revision)return {error:{code:'40001'}};
    const row={...previous,id:args.target,content:structuredClone(args.value),revision:(previous?.revision||0)+1,updated_at:'2026-12-22T10:00:00Z'};sources.set(row.id,row);if(state.failSaveAfterCommit){state.failSaveAfterCommit=false;return {error:{message:'Unknown result'}};}return response(row);
   }
   if(name==='control_center_internal_document_export'){
