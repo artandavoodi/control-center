@@ -40,44 +40,45 @@
      inkscape:pageopacity="0"
      inkscape:pagecheckerboard="0"
      inkscape:deskcolor="#505050"
-     inkscape:zoom="11.551801"
-     inkscape:cx="10.993957"
-     inkscape:cy="11.599923"
+     inkscape:zoom="8.392642"
+     inkscape:cx="-5.4214156"
+     inkscape:cy="23.175062"
      inkscape:window-width="1472"
-     inkscape:window-height="923"
+     inkscape:window-height="896"
      inkscape:window-x="0"
-     inkscape:window-y="33"
+     inkscape:window-y="32"
      inkscape:window-maximized="0"
      inkscape:current-layer="svg1" />
   <title
      id="title1">Age</title>
   <g
-     id="g2"
-     transform="translate(31.490857,2.8808508)">
+     id="g3"
+     transform="translate(0,2.4545646)">
     <rect
-       style="fill:none;stroke:#000000;stroke-width:0.999995;stroke-linecap:round;stroke-miterlimit:10;paint-order:fill markers stroke"
+       style="fill:none;stroke:#000000;stroke-width:0.999993;stroke-linecap:round;stroke-miterlimit:10;paint-order:fill markers stroke"
        id="rect1"
        width="17.898001"
-       height="9.1703024"
-       x="-28.439857"
-       y="8.8976679"
-       ry="4.5851512" />
+       height="6.5590601"
+       x="3.0509987"
+       y="11.935198"
+       ry="2.7998738"
+       rx="0" />
     <path
        id="rect1-8"
        style="fill:none;stroke:#000000;stroke-width:0.999993;stroke-linecap:round;stroke-miterlimit:10;paint-order:fill markers stroke"
-       d="m -21.09615,8.8216822 1e-6,-1.2922345 c 0,-0.5423535 0.436623,-0.9789773 0.978977,-0.9789773 h 1.252629 c 0.542352,0 0.978977,0.4366238 0.978977,0.9789773 l -1e-6,1.2922345"
+       d="m 10.394707,11.596694 10e-7,-2.5622955 c 0,-0.542354 0.436623,-0.9789778 0.978977,-0.9789778 h 1.252629 c 0.542352,0 0.978977,0.4366238 0.978977,0.9789778 l -10e-7,2.5622955"
        sodipodi:nodetypes="cssssc" />
     <path
        id="rect2"
-       style="fill:#000000;stroke:none;stroke-width:1.76172;stroke-linecap:round;stroke-miterlimit:10;paint-order:fill markers stroke"
+       style="fill:none;stroke:#000000;stroke-width:1.76172;stroke-linecap:round;stroke-miterlimit:10;paint-order:fill markers stroke"
        d="m -25.495198,-13.751365 1.926271,6.2335441 a 2.2129209,2.2129209 126.41398 0 1 -2.114275,2.8662677 h -0.804961 a 2.2129207,2.2129207 53.586021 0 1 -2.114274,-2.8662676 l 1.926271,-6.2335442 a 0.61803407,0.61803407 2.3750371e-6 0 1 1.180968,0 z"
        sodipodi:nodetypes="cccc"
        inkscape:path-effect="#path-effect2"
        inkscape:original-d="m -26.085682,-15.66221 3.40248,11.0106568 h -6.804961 z"
-       transform="matrix(0.54191409,0,0,0.5945535,-5.3546592,8.1052192)" />
+       transform="matrix(0.54191409,0,0,0.5945535,26.136198,9.0552233)" />
     <path
-       style="fill:none;stroke:#000000;stroke-linecap:round;stroke-miterlimit:10;paint-order:fill markers stroke"
-       d="M -19.490858,3.9981246 V 6.3541624"
+       style="fill:none;stroke:#000000;stroke-width:1;stroke-linecap:round;stroke-miterlimit:10;paint-order:fill markers stroke"
+       d="M 11.999999,6.5525239 V 7.6210922"
        id="path2" />
   </g>
 </svg>
