@@ -6,6 +6,7 @@ import {chromium} from '@playwright/test';
 import {PDFDocument,PDFName,PDFRawStream,decodePDFRawStream} from 'pdf-lib';
 import config from '../assets/data/control-center/internal-documents.json' with {type:'json'};
 import profileConfig from '../assets/data/control-center/cv.json' with {type:'json'};
+import {mkdir,writeFile} from 'node:fs/promises';
 
 let server,browser,page;
 before(async()=>{
@@ -22,7 +23,7 @@ before(async()=>{
   GlobalWorkerOptions.workerSrc=URL.createObjectURL(new Blob([worker],{type:'text/javascript'}));
   window.generate=async value=>{
    const bytes=await internalDocumentPdf(value),task=getDocument({data:bytes.slice(),isEvalSupported:false});
-   try{const pdf=await task.promise,pages=[],images=[];for(let i=1;i<=pdf.numPages;i++){
+   try{const pdf=await task.promise,pages=[],images=[],textInk=[];for(let i=1;i<=pdf.numPages;i++){
     const sheet=await pdf.getPage(i);pages.push((await sheet.getTextContent()).items.filter(item=>item.str).map(item=>({text:item.str,x:item.transform[4],y:item.transform[5],width:item.width,height:item.height})));
     const operators=await sheet.getOperatorList(),boxes=[],stack=[];let matrix=[1,0,0,1,0,0];
     operators.fnArray.forEach((op,index)=>{
@@ -34,7 +35,11 @@ before(async()=>{
       boxes.push({left:Math.min(...points.map(p=>p[0])),right:Math.max(...points.map(p=>p[0])),bottom:Math.min(...points.map(p=>p[1])),top:Math.max(...points.map(p=>p[1]))});
      }
     });images.push(boxes);
-   }return {bytes:Array.from(bytes),pages,images};}finally{await task.destroy();}
+    if(/[\\u0600-\\u06ff]/u.test(value.recipient||'')){
+     const viewport=sheet.getViewport({scale:2}),canvas=document.createElement('canvas');canvas.width=Math.ceil(viewport.width);canvas.height=Math.ceil(viewport.height);const context=canvas.getContext('2d',{willReadFrequently:true});await sheet.render({canvasContext:context,viewport}).promise;
+     textInk.push(pages.at(-1).map(item=>{const left=Math.max(0,Math.floor(item.x*2)),top=Math.max(0,Math.floor(viewport.height-(item.y+item.height)*2)),width=Math.min(canvas.width-left,Math.max(1,Math.ceil(item.width*2))),height=Math.min(canvas.height-top,Math.max(1,Math.ceil(item.height*3)));const pixels=context.getImageData(left,top,width,height).data;let count=0;for(let p=0;p<pixels.length;p+=4)if(pixels[p+3]>0&&pixels[p]+pixels[p+1]+pixels[p+2]<600)count++;return count;}));
+    }
+   }return {bytes:Array.from(bytes),pages,images,textInk};}finally{await task.destroy();}
   };`},bundle:true,write:false,format:'iife',platform:'browser',loader:{'.ttf':'binary','.worker.mjs':'text'}});
  server=createServer((request,response)=>{response.setHeader('Cache-Control','no-store');response.setHeader('Content-Type',request.url==='/bundle.js'?'text/javascript':'text/html');response.end(request.url==='/bundle.js'?bundle.outputFiles[0].contents:'<!doctype html><script src="/bundle.js"></script>');});
  await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
@@ -51,6 +56,25 @@ const content=(pdf,index=0)=>{
  const streams=pdf.getPages()[index].node.Contents();let result='';for(let i=0;i<streams.size();i++)result+=new TextDecoder().decode(decodePDFRawStream(pdf.context.lookup(streams.get(i))).decode());return result;
 };
 const rules=(pdf,index=0)=>[...content(pdf,index).matchAll(/([\d.+-]+) ([\d.+-]+) m\s+([\d.+-]+) ([\d.+-]+) l\s+S/g)].map(match=>({left:Number(match[1]),y:Number(match[2]),right:Number(match[3]),endY:Number(match[4])}));
+
+test('Persian and mixed-language letters retain shaped selectable text and numeric order',async()=>{
+ const fixture={title:'Synthetic multilingual greeting',subject:'نوروز مبارک ۱۴۰۶',recipient:'دوست آزمایشی',body:'سال نو مبارک.\n\nسلام Artan، سال ۱۴۰۶ برای شما پر از شادی باشد.\n\nThank you. Reference 123 stays left to right.',footer:'پایان نامه',layout:{pageNumbers:false}};
+ const result=await generate(fixture),extracted=result.pages.flat().map(item=>item.text).join(' ');
+ if(process.env.CORRESPONDENCE_EVIDENCE_DIR){const directory=process.env.CORRESPONDENCE_EVIDENCE_DIR;await mkdir(directory,{recursive:true});await writeFile(directory+'/persian-mixed-letter.pdf',Uint8Array.from(result.bytes));await writeFile(directory+'/persian-mixed-text.json',JSON.stringify(result.pages,null,2));}
+ assert.match(extracted,/Artan/);assert.match(extracted,/Reference 123/);assert.match(extracted,/سال/);assert.match(extracted,/۱۴۰۶/);
+ assert.doesNotMatch(extracted,/[\u0000-\u001f]/u,'character maps must not introduce control characters');
+ assert.equal(result.pages.flat().find(item=>item.text.includes('Reference 123')).x,config.defaults.marginLeft,'English paragraphs keep their natural left alignment');
+ assert.equal((await subtypes(result.bytes)).includes('/Image'),false,'text must not be rasterized');
+ assert.ok(result.textInk[0][0]>20,'the Persian recipient must paint visible glyphs, not only extractable character mappings');
+ for(const item of result.pages.flat()){assert.ok(item.x>=config.defaults.marginLeft-1,JSON.stringify(item));assert.ok(item.x+item.width<=config.page.width-config.defaults.marginRight+1,JSON.stringify(item));}
+});
+
+test('long Persian letters paginate without clipping or losing mixed-script content',async()=>{
+ const body=Array.from({length:90},(_,i)=>`بند ${i+1}: تجربه طراحی و توسعه، همراه با متن فارسی و English reference ${i+1}.`).join('\n\n');
+ const result=await generate({body,footer:'پایان نامه',layout:{pageNumbers:false}}),items=result.pages.flat(),extracted=items.map(item=>item.text).join(' ');
+ assert.ok(result.pages.length>1);assert.match(extracted,/English reference 90/);assert.doesNotMatch(extracted,/[\u0000-\u001f]/u);
+ for(const item of items){assert.ok(item.x>=config.defaults.marginLeft-1);assert.ok(item.x+item.width<=config.page.width-config.defaults.marginRight+1);assert.ok(item.y>=config.defaults.marginBottom-1);}
+});
 
 test('Document layouts preserve private content and restore inherited defaults without changing identity',async()=>{
  const result=await page.evaluate(()=>{

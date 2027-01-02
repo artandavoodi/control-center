@@ -4,6 +4,7 @@ import config from '../../../../data/control-center/internal-documents.json' wit
 import {cvFonts} from './cv-fonts.js';
 import {embedVectorLogo} from './cv-pdf-vector.js';
 import {normalizeInternalDocument,internalDocumentLayout,internalDocumentProfileUrl} from './cv-internal-document-model.js';
+import {createBidiTextLayout,needsBidiText} from './shared/pdf-bidi-text.js';
 
 const text=value=>typeof value==='string'?value.replace(/\r\n?/g,'\n').replaceAll('\t','    '):'';
 
@@ -23,30 +24,34 @@ export async function internalDocumentPdf(value={}){
  if(value.profileUrl&&!profileUrl)throw Error('Use an HTTPS professional profile URL without embedded credentials.');
  const layout=internalDocumentLayout(value);
  const pdf=await PDFDocument.create();pdf.registerFontkit(fontkit);
- const fonts=new Map();
- for(const id of new Set([layout.font,...config.customization.fonts.map(field=>layout[field])]))fonts.set(id,await pdf.embedFont(cvFonts[id].bytes,{subset:true}));
+ const fonts=new Map(),fontSources=new Map();
+ for(const id of new Set([layout.font,...config.customization.fonts.map(field=>layout[field])])){const embedded=await pdf.embedFont(cvFonts[id].bytes,{subset:true});fonts.set(id,embedded);fontSources.set(embedded,cvFonts[id].bytes);}
+ const bidiText=Object.keys({...config.limits,...config.customization.textLimits}).some(field=>needsBidiText(text(value[field])))?createBidiTextLayout(fontSources):null,textOperations=[];
  const font=fonts.get(layout.font),characterSets=new Map([...fonts.values()].map(font=>[font,new Set(font.getCharacterSet())]));
  const {width,height}=config.page,{spacing}=config,usable=width-layout.marginLeft-layout.marginRight;
  const lineHeight=layout.fontSize*spacing.lineHeight,footerLineHeight=spacing.footerSize*spacing.lineHeight;
  const ascent=(size,type=font)=>type.heightAtSize(size,{descender:false});
  const descent=(size,type=font)=>type.heightAtSize(size)-ascent(size,type);
- const measure=(line,size,type=font)=>type.widthOfTextAtSize(line,size);
+ const lineText=line=>typeof line==='object'?line.value:line;
+ const measure=(line,size,type=font)=>bidiText?bidiText.shape(lineText(line),type,size,line?.direction).width:type.widthOfTextAtSize(line,size);
  function wrap(value,size,type=font){
   const source=text(value);
-  for(const char of source)if(char!=='\n'&&!characterSets.get(type).has(char.codePointAt(0)))throw Error('The selected document font cannot display a supplied character.');
+  if(!bidiText)for(const char of source)if(char!=='\n'&&!characterSets.get(type).has(char.codePointAt(0)))throw Error('The selected document font cannot display a supplied character.');
   const lines=[];
   for(const paragraph of source.split('\n')){
+   const direction=bidiText?.direction(paragraph),record=line=>bidiText?{value:line,direction}:line;
+   if(bidiText)bidiText.shape(paragraph,type,size,direction);
    let line='';
    for(const token of paragraph.match(/\S+|\s+/g)||[]){
-    if(measure(line+token,size,type)<=usable){line+=token;continue;}
-    if(line.trim()){lines.push(line.trimEnd());line='';}
+    if(measure(record(line+token),size,type)<=usable){line+=token;continue;}
+    if(line.trim()){lines.push(record(line.trimEnd()));line='';}
     if(!token.trim())continue;
     for(const char of token){
-     if(measure(line+char,size,type)>usable&&line){lines.push(line);line='';}
+     if(measure(record(line+char),size,type)>usable&&line){lines.push(record(line));line='';}
      line+=char;
     }
    }
-   lines.push(line.trimEnd());
+   lines.push(record(line.trimEnd()));
   }
   return lines;
  }
@@ -71,13 +76,14 @@ export async function internalDocumentPdf(value={}){
  function ensure(space){if(space>top-floor)throw Error('The document element exceeds the available page height.');if(y-space<floor)next();}
  function draw(line,size,alignment='left',sheet=page,baseline, type=font,opacity=100,href){
   const length=measure(line,size,type),x=layout.marginLeft+(alignment==='right'?usable-length:alignment==='center'?(usable-length)/2:0);
-  const at=baseline??y-ascent(size,type);sheet.drawText(line,{x,y:at,font:type,size,opacity:opacity/100});
-  if(href&&line){const annotation=pdf.context.obj({Type:'Annot',Subtype:'Link',Contents:PDFString.of(href),Rect:[x,at-descent(size,type),x+length,at+ascent(size,type)],Border:[0,0,0],A:{Type:'Action',S:'URI',URI:PDFString.of(href)}});sheet.node.addAnnot(pdf.context.register(annotation));}
+  const at=baseline??y-ascent(size,type),content=lineText(line);
+  if(bidiText){if(content)textOperations.push({page:pdf.getPages().indexOf(sheet),text:content,direction:line?.direction,font:type,size,x,baseline:at,opacity:opacity/100});}else sheet.drawText(content,{x,y:at,font:type,size,opacity:opacity/100});
+  if(href&&content){const annotation=pdf.context.obj({Type:'Annot',Subtype:'Link',Contents:PDFString.of(href),Rect:[x,at-descent(size,type),x+length,at+ascent(size,type)],Border:[0,0,0],A:{Type:'Action',S:'URI',URI:PDFString.of(href)}});sheet.node.addAnnot(pdf.context.register(annotation));}
  }
- function block(value,{alignment='left',gap=spacing.paragraph,size=layout.fontSize,type=font,opacity=100,href}={}){
+ function block(value,{alignment,gap=spacing.paragraph,size=layout.fontSize,type=font,opacity=100,href}={}){
   if(!text(value))return;
   const leading=size*spacing.lineHeight;
-  for(const line of wrap(value,size,type)){ensure(leading);draw(line,size,alignment,page,undefined,type,opacity,href);y-=leading;}
+  for(const line of wrap(value,size,type)){const align=alignment||(line?.direction==='rtl'?'right':'left');ensure(leading);draw(line,size,align,page,undefined,type,opacity,href);y-=leading;}
   y-=gap;
  }
  function artwork(image,maxHeight,vector=false,followingHeight=0,alignment=layout.headerAlignment){
@@ -124,5 +130,6 @@ export async function internalDocumentPdf(value={}){
   lines.forEach((line,row)=>draw(line,spacing.footerSize,layout.footerAlignment,sheet,layout.marginBottom+descent(spacing.footerSize)+(lines.length-1-row)*footerLineHeight));
   footerContactLines.forEach((line,row)=>draw(line,layout.contactFontSize,layout.contactAlignment,sheet,layout.marginBottom+footerTextHeight+contactGap+descent(layout.contactFontSize,contactFont)+(footerContactLines.length-1-row)*contactLineHeight,contactFont,layout.contactOpacity,row>=contactLines.length&&value.profileLinkClickable!==false?profileUrl:undefined));
  });
+ if(bidiText)await bidiText.paint(pdf,textOperations,{width,height,pageCount:pages.length});
  return pdf.save();
 }
