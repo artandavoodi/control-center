@@ -5,7 +5,7 @@ import {readFile} from 'node:fs/promises';
 const bundle=await build({stdin:{resolveDir:process.cwd(),contents:"export {mountAccountMenu} from './assets/js/layers/control-center/operations/account-menu.js';export {mountNotifications} from './assets/js/layers/control-center/operations/notifications.js';"},bundle:true,format:'esm',write:false});
 const tokens=await readFile(new URL('../../registry/tokens/manifests/tokens.css',import.meta.url),'utf8');
 
-test('Mobile account menu uses the notification dialog surface and red sign-out icon without changing desktop',async({page})=>{
+test('Account menu preserves its responsive surface and semantic red sign-out across themes',async({page})=>{
  await page.route('**/__account-menu-mobile.js',route=>route.fulfill({contentType:'application/javascript',body:bundle.outputFiles[0].text}));await page.goto('/');
  await page.setContent('<html data-theme-effective="light"><body><div class="control-center-app"><header class="control-center-app-header"></header><aside id="workspace-navigation"></aside><main><button type="button" data-background>Background</button></main></div></body></html>');
  await page.addStyleTag({content:tokens});await page.addStyleTag({url:'/assets/css/layers/control-center/operations.css'});
@@ -27,7 +27,12 @@ test('Mobile account menu uses the notification dialog surface and red sign-out 
   await expect(menu).toHaveJSProperty('tagName','DIALOG');expect(await menu.evaluate(element=>element.matches(':modal'))).toBe(true);expect(await menu.evaluate(styles)).toEqual(expected);
   const centered=await menu.evaluate(element=>{const rect=element.getBoundingClientRect();return {x:rect.x+rect.width/2-innerWidth/2,y:rect.y+rect.height/2-innerHeight/2};});expect(Math.abs(centered.x)).toBeLessThan(2);expect(Math.abs(centered.y)).toBeLessThan(2);
   const signout=page.getByRole('menuitem',{name:'Sign out',exact:true}),mask=signout.locator('[data-ui-icon-mask]');await expect(mask).toHaveCount(1);const colors=await signout.evaluate(element=>({text:getComputedStyle(element).color,icon:getComputedStyle(element.firstElementChild).backgroundColor,token:getComputedStyle(document.documentElement).getPropertyValue('--color-primary7').trim()}));expect(colors.icon).toBe(colors.text);expect(colors.text).not.toBe(await page.getByRole('menuitem',{name:'My account',exact:true}).evaluate(element=>getComputedStyle(element).color));
- }else{await expect(menu).toHaveJSProperty('tagName','DIV');expect(await menu.evaluate(element=>element.matches(':popover-open'))).toBe(true);expect(await menu.evaluate(element=>getComputedStyle(element).margin)).toBe('0px');await expect(page.getByRole('menuitem',{name:'Sign out',exact:true}).locator('img')).toHaveCount(1);}
+ }else{await expect(menu).toHaveJSProperty('tagName','DIV');expect(await menu.evaluate(element=>element.matches(':popover-open'))).toBe(true);expect(await menu.evaluate(element=>getComputedStyle(element).margin)).toBe('0px');}
+ for(const theme of ['light','dark']){
+  await page.evaluate(value=>document.documentElement.dataset.themeEffective=value,theme);
+  const signout=page.getByRole('menuitem',{name:'Sign out',exact:true});await expect(signout.locator('[data-ui-icon-mask]')).toHaveCount(1);
+  const colors=await signout.evaluate(element=>{const probe=document.createElement('span');probe.style.color='var(--status-danger-color)';element.append(probe);const value={text:getComputedStyle(element).color,icon:getComputedStyle(element.firstElementChild).backgroundColor,token:getComputedStyle(probe).color};probe.remove();return value;});expect(colors.icon).toBe(colors.text);expect(colors.text).toBe(colors.token);
+ }
  await page.keyboard.press('Escape');await expect(menu).toBeHidden();await expect(trigger).toBeFocused();await expect(trigger).toHaveAttribute('aria-expanded','false');
  if(mobile){await trigger.click();await page.mouse.click(2,2);await expect(menu).toBeHidden();await expect(trigger).toBeFocused();}
  await trigger.click();await page.getByRole('menuitem',{name:'My account',exact:true}).click();await expect(menu).toBeHidden();await trigger.click();await page.getByRole('menuitem',{name:'Sign out',exact:true}).click();expect(await page.evaluate(()=>window.accountMenuActions)).toEqual(['account','signout']);

@@ -71,6 +71,7 @@ html[data-theme-effective="dark"]{
   justify-content:center;
   transition:var(--interaction-transition-control);
 }
+.ui-icon-button[hidden]{display:none;}
 
 /* =============================================================================
    04) ICON BUTTON STATE STABILITY

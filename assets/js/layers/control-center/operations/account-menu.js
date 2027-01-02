@@ -18,7 +18,7 @@ export function mountAccountMenu({root,client,user,staff,config,e,icon,onNavigat
   const surface=document.createElement(mobile.matches?'dialog':'div');surface.id=popover.id;surface.className=popover.className;surface.append(...popover.childNodes);popover.replaceWith(surface);popover=surface;
   if(mobile.matches){popover.dataset.accountModal='';popover.setAttribute('aria-label','Account menu');trigger.removeAttribute('popovertarget');trigger.setAttribute('aria-haspopup','dialog');popover.addEventListener('close',()=>{trigger.setAttribute('aria-expanded','false');trigger.focus({preventScroll:true});});popover.addEventListener('click',event=>{if(event.target!==popover)return;const box=popover.getBoundingClientRect();if(event.clientX<box.left||event.clientX>box.right||event.clientY<box.top||event.clientY>box.bottom)close();});}
   else{popover.setAttribute('popover','auto');trigger.setAttribute('popovertarget',popover.id);trigger.setAttribute('aria-haspopup','menu');}
-  for(const item of items)if(item.dataset.accountAction==='signout')item.innerHTML=(mobile.matches?monochromeIcon:icon)(config.accountMenu.find(entry=>entry.id==='signout').icon)+e(config.accountMenu.find(entry=>entry.id==='signout').label);
+  for(const item of items)if(item.dataset.accountAction==='signout')item.innerHTML=monochromeIcon(config.accountMenu.find(entry=>entry.id==='signout').icon)+e(config.accountMenu.find(entry=>entry.id==='signout').label);
   trigger.setAttribute('aria-expanded','false');
   popover.addEventListener('toggle',event=>{const open=event.newState==='open';trigger.setAttribute('aria-expanded',String(open));if(open)items[0]?.focus();else if(returnFocus){returnFocus=false;trigger.focus();}});
  }

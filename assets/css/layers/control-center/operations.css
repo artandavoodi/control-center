@@ -119,7 +119,7 @@ html[data-theme-effective=dark] .control-center-update-primary img { filter:none
 .control-center-account-popover header span { font-size:var(--text-caption-size); color:var(--text-secondary-color); }
 .control-center-account-popover [role=menu] { display:grid; gap:var(--spacing-sm); padding-block-start:var(--spacing-md); }
 .control-center-account-popover button { display:flex; align-items:center; gap:var(--spacing-md); inline-size:100%; white-space:nowrap; font:inherit; min-block-size:var(--control-height-md); border:0; border-radius:var(--panel-radius-unified); padding:var(--spacing-sm); color:inherit; background:transparent; text-align:start; cursor:pointer; }
-.control-center-account-popover [data-account-action=signout] { color:var(--color-primary7); }
+.control-center-account-popover [data-account-action=signout] { color:var(--status-danger-color); }
 .control-center-account-popover:popover-open { animation:control-center-account-enter var(--duration-fast) ease-out; }
 @keyframes control-center-account-enter { from { opacity:0; transform:translateY(var(--spacing-sm)); } to { opacity:1; transform:translateY(0); } }
 @media(prefers-reduced-motion:reduce){.control-center-account-popover:popover-open { animation:none; }}
