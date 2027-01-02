@@ -18,7 +18,7 @@ export function bindCvLinks({host,cv,e,icon,changed,status}){
   function display(url=''){
    const field=definition(),base=field.base?new URL(field.handlePrefix||'',field.base):null;
    prefix.textContent=base?base.hostname.replace(/^www\./,'')+base.pathname:'https://';input.value=url;
-   if(base&&url){try{const parsed=new URL(url);if(parsed.hostname.replace(/^www\./,'')===base.hostname.replace(/^www\./,'')&&parsed.pathname.startsWith(base.pathname))input.value=parsed.pathname.slice(base.pathname.length)+parsed.search;}catch{}}
+   if(base&&url){try{const parsed=new URL(url),suffix=parsed.pathname.slice(base.pathname.length);if(parsed.origin===base.origin&&parsed.pathname.startsWith(base.pathname)&&!suffix.replace(/\/$/,'').includes('/'))input.value=suffix+parsed.search+parsed.hash;}catch{}}
    else {prefix.textContent=/^http:\/\//i.test(url)?'http://':'https://';input.value=url.replace(/^https?:\/\//i,'');}
    row.querySelector('[data-link-name]').className='control-center-field-label';row.querySelector('[data-link-name]').innerHTML=icon(field.icon)+e(field.label);input.setAttribute('aria-label',field.label);if(!label.value)label.value=field.label;validate();
   }

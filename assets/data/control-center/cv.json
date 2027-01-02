@@ -646,7 +646,8 @@
     {"id":"soundcloud_url","label":"SoundCloud","icon":"layers/website/social/platforms/soundcloud.svg","base":"https://soundcloud.com/","dynamicOnly":true},
     {"id":"discord_url","label":"Discord","icon":"system/social/discord.svg","base":"https://discord.com/","allowHandle":false,"dynamicOnly":true},
     {"id":"bandcamp_url","label":"Bandcamp","icon":"system/social/bandcamp.svg","allowHandle":false,"dynamicOnly":true},
-    {"id":"apple_music_url","label":"Apple Music","icon":"system/social/apple-music.svg","base":"https://music.apple.com/","allowHandle":false,"dynamicOnly":true},
+    {"id":"apple_music_url","label":"Apple Music","icon":"layers/website/social/platforms/apple-music.svg","base":"https://music.apple.com/","allowHandle":false,"dynamicOnly":true},
+    {"id":"medium_url","label":"Medium","icon":"system/social/medium.svg","base":"https://medium.com/","handlePrefix":"@","dynamicOnly":true},
     {"id":"dribbble_url","label":"Dribbble","icon":"system/social/dribbble.svg","base":"https://dribbble.com/","dynamicOnly":true}
   ],
   "fields": [

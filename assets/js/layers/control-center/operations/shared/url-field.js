@@ -8,7 +8,8 @@ export function normalizeProfileUrl(value,{base,handlePrefix='',allowHandle=true
   const webHost=/^[a-z\d-]+(?:\.[a-z\d-]+)+$/i.test(host)&&(!allowHandle||withoutAt.slice(host.length+1).length>0)&&!raw.startsWith('@');
   if(base&&host!==serviceHost&&!host.endsWith('.'+serviceHost)&&!webHost){
    if(!allowHandle&&!withoutAt.includes('/'))throw Error('Paste the full profile link.');
-   candidate=new URL((withoutAt.includes('/')?'':handlePrefix)+withoutAt.replace(/^\//,''),base).href;
+   const relative=withoutAt.replace(/^\//,''),handlePath=relative.split(/[?#]/,1)[0].replace(/\/$/,'');
+   candidate=new URL((withoutAt.startsWith('/')||handlePath.includes('/')?'':handlePrefix)+relative,base).href;
   }else candidate=scheme+'://'+raw;
  }
  let url;try{url=new URL(candidate);}catch{throw Error('Enter a website or profile address.');}

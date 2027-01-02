@@ -8008,5 +8008,11 @@
     "path": "system/updates/terminal.svg",
     "publicPath": "/registry/icons/public/assets/system/updates/terminal.svg",
     "sourcePath": "/Users/artan/Documents/Neuroartan/control-center/registry/icons/source/system/updates/terminal.svg"
+  },
+  "system/social/medium": {
+    "id": "system/social/medium",
+    "path": "system/social/medium.svg",
+    "publicPath": "/registry/icons/public/assets/system/social/medium.svg",
+    "sourcePath": "/Users/artan/Documents/Neuroartan/control-center/registry/icons/source/system/social/medium.svg"
   }
 }

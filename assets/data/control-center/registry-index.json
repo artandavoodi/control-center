@@ -12601,6 +12601,7 @@
       ],
       "source": "registry/tokens/manifests/runtime-tokens.json",
       "brands": [
+        "control-center",
         "neuroartan",
         "artanrecords"
       ]
@@ -104274,8 +104275,8 @@
         "archive"
       ],
       "category": "core/actions",
-      "hasArtwork": false,
-      "sha256": "e12059ce8e2de342f5d92213581641c5021c69effc241edc3eae4e30bf835c57",
+      "hasArtwork": true,
+      "sha256": "e0b8dac8291539b5f23b498360321243dea04d2861f725e84ac790c9a13617c7",
       "brands": [
         "control-center",
         "artist"
@@ -105231,7 +105232,7 @@
           "evidence": [
             "assets/data/control-center/account-signature.json",
             "assets/data/control-center/cv.json",
-            "assets/data/control-center/portfolio.json"
+            "assets/data/control-center/internal-documents.json"
           ]
         },
         {
@@ -108609,8 +108610,8 @@
           "brand": "control-center",
           "evidence": [
             "assets/data/control-center/cv.json",
-            "assets/data/control-center/update-actions.json",
-            "assets/js/layers/control-center/operations/cv-import-view.js"
+            "assets/data/control-center/internal-documents.json",
+            "assets/data/control-center/update-actions.json"
           ]
         },
         {
@@ -113246,8 +113247,8 @@
         "text"
       ],
       "category": "core/editorial",
-      "hasArtwork": false,
-      "sha256": "e12059ce8e2de342f5d92213581641c5021c69effc241edc3eae4e30bf835c57",
+      "hasArtwork": true,
+      "sha256": "dfae6ce8f5268aea5698c56ecfd7ec7fa04bc68b025ca3aab4da60d0379a4778",
       "brands": [
         "control-center"
       ],
@@ -113502,7 +113503,7 @@
       ],
       "category": "core/files",
       "hasArtwork": false,
-      "sha256": "520643a8021d63ce61a64e40dc4fbd3524b347b061df269822af940f6682aea7",
+      "sha256": "353099116385a1fc4c486d363daa98a2328707c3421272df4ae6d7059896fb0a",
       "brands": [
         "control-center"
       ],
@@ -113686,8 +113687,8 @@
         "pdf"
       ],
       "category": "core/files",
-      "hasArtwork": false,
-      "sha256": "d286108d4cbc896837e05ef9ca93701c9ecf9cd983577dcb4bb0a554d65a0e8e",
+      "hasArtwork": true,
+      "sha256": "24fa4d050d54bf4a935f646efda482b3df6660be16390a30bab7afe1e9cd1d18",
       "brands": [
         "control-center"
       ],
@@ -114042,7 +114043,7 @@
       ],
       "category": "core/identity",
       "hasArtwork": false,
-      "sha256": "eac33cc1939ee4f483f0a88eb974e2c94bc477543f9a5f6d9d3c459a78866a65",
+      "sha256": "21e31329b91da3bce4a70b2d7a0dcaaa00b12534e7275737c1c9656fc2d9c7fe",
       "brands": [
         "control-center"
       ],
@@ -114263,7 +114264,7 @@
       ],
       "category": "core/identity",
       "hasArtwork": true,
-      "sha256": "0f536c0bc9efbee66b9fe2f5edb4018842f98831b1084557be55bb7be73f6232",
+      "sha256": "cbeba4b168bbca3d7c95a054380f3b8e2f67986de2a0daa2d349190b72b9a646",
       "brands": [
         "control-center"
       ],
@@ -114291,7 +114292,7 @@
       ],
       "category": "core/identity",
       "hasArtwork": false,
-      "sha256": "077e5753b3a8b23d7c4a4cd744fd3d8929dbf57701bd2a20b19c0f16134fb43d",
+      "sha256": "dce5bce0b89dc8e662a8f82a09f9ffd82ea75d662974b9485bafd1ef8630a118",
       "brands": [
         "studio",
         "artanrecords"
@@ -115052,7 +115053,7 @@
       ],
       "category": "core/interface",
       "hasArtwork": false,
-      "sha256": "ffe270f5f235b4ccd4b5794a2bc2129b8de21c5077c483d0c4158983ceca792a",
+      "sha256": "9b7f745c9cfa14b431ec1e73d4ac15ae51f9071b5980cd7a698ec280af383450",
       "brands": [
         "control-center",
         "studio",
@@ -115087,7 +115088,7 @@
       ],
       "category": "core/interface",
       "hasArtwork": false,
-      "sha256": "60cdaeb06edb9681c189fd1fc1fda5068d9b948824eebddd1ab812002cdb7a6c",
+      "sha256": "d0b1adf0019c0eede982b066ab946593d658eb1863c546d19015c0ebf981ddc7",
       "brands": [
         "control-center",
         "studio",
@@ -115122,7 +115123,7 @@
       ],
       "category": "core/interface",
       "hasArtwork": false,
-      "sha256": "f2a2354aaa6003e4a4d80532125ff77d8d1af385d5f739d648e0f6e18111a45d",
+      "sha256": "acd55d6a05332a1e5a26653b49ae84b1d8741c029d42400b8a1ae179a9f6ee36",
       "brands": [
         "control-center",
         "studio",
@@ -116008,7 +116009,7 @@
       ],
       "category": "core/media",
       "hasArtwork": false,
-      "sha256": "1308f741013f0e59eb4e2bec95cb8932d2699865a5a012b0089701ae231f3863",
+      "sha256": "e15b52067640d59411cb3e82f988051994035478ee7ec5af5fa4e36f71548e5d",
       "brands": [
         "control-center"
       ],
@@ -117897,8 +117898,8 @@
         "columns"
       ],
       "category": "core/navigation",
-      "hasArtwork": false,
-      "sha256": "600017791b60ee1b2414c83624c33817cd3f4671451668184882bfef7644cb5c",
+      "hasArtwork": true,
+      "sha256": "7aa5ff497117af953822338b000583034bbe1f7bdc748c955f3bbbfbc101446f",
       "brands": [
         "control-center"
       ],
@@ -117924,8 +117925,8 @@
         "grid"
       ],
       "category": "core/navigation",
-      "hasArtwork": false,
-      "sha256": "600017791b60ee1b2414c83624c33817cd3f4671451668184882bfef7644cb5c",
+      "hasArtwork": true,
+      "sha256": "643935359f84c659263ea9553a142ac85b1235523c423b316908d056612dded5",
       "brands": [
         "control-center"
       ],
@@ -117979,8 +117980,8 @@
           "brand": "control-center",
           "evidence": [
             "assets/data/control-center/cv.json",
-            "assets/js/layers/control-center/operations/dist.js",
-            "assets/js/layers/control-center/operations/public-cv.dist.js"
+            "assets/data/control-center/operations.json",
+            "assets/js/layers/control-center/operations/dist.js"
           ]
         },
         {
@@ -131671,8 +131672,8 @@
         "Award"
       ],
       "category": "layers/website",
-      "hasArtwork": false,
-      "sha256": "70fd1d377322cdf5eda9af7ad50e4e835523a4f9766bc4dd9e808da09fda45e9",
+      "hasArtwork": true,
+      "sha256": "00f8af89d109248047c0b6754f6a3ef7bb77262b1dfac972671dd8f5c008cafd",
       "brands": [
         "artan-live"
       ],
@@ -133520,6 +133521,7 @@
           "brand": "control-center",
           "evidence": [
             "assets/data/control-center/artist-enquiries.json",
+            "assets/data/control-center/cv.json",
             "assets/js/layers/control-center/operations/dist.js"
           ]
         },
@@ -134384,7 +134386,7 @@
       ],
       "category": "system/cv",
       "hasArtwork": false,
-      "sha256": "f0f046a6dc89f8c70da1f120080d69c219bfcf48d0448b0bcef3186dbeb45944",
+      "sha256": "40a7f07b552c9a46b6bc0562b5d041df68f2de2f2349de6a7dd274c48d94840a",
       "brands": [
         "control-center"
       ],
@@ -134410,7 +134412,7 @@
       ],
       "category": "system/cv",
       "hasArtwork": false,
-      "sha256": "f0f046a6dc89f8c70da1f120080d69c219bfcf48d0448b0bcef3186dbeb45944",
+      "sha256": "324073b561d35c2c279eb646e7e6ff9686827435f0e25de785c8aa3b26e22b07",
       "brands": [
         "control-center"
       ],
@@ -134436,8 +134438,8 @@
         "document"
       ],
       "category": "system/cv",
-      "hasArtwork": false,
-      "sha256": "f0f046a6dc89f8c70da1f120080d69c219bfcf48d0448b0bcef3186dbeb45944",
+      "hasArtwork": true,
+      "sha256": "176e7a36082c31381f7b50684244ffd02e63091771d55b9f6b9902a99fc97664",
       "brands": [
         "control-center"
       ],
@@ -134445,7 +134447,7 @@
         {
           "brand": "control-center",
           "evidence": [
-            "assets/data/control-center/cv.json",
+            "assets/data/control-center/operations.json",
             "assets/js/layers/control-center/operations/dist.js",
             "assets/js/layers/control-center/operations/public-cv.dist.js"
           ]
@@ -134491,8 +134493,8 @@
         "icons"
       ],
       "category": "system/cv",
-      "hasArtwork": false,
-      "sha256": "f0f046a6dc89f8c70da1f120080d69c219bfcf48d0448b0bcef3186dbeb45944",
+      "hasArtwork": true,
+      "sha256": "5c464a361c8d73448958061b71c9504104c540e5ab0613768d03fe4482d8bdd3",
       "brands": [
         "control-center"
       ],
@@ -134570,7 +134572,7 @@
       ],
       "category": "system/cv",
       "hasArtwork": true,
-      "sha256": "58dda772f07ad1f17aa83e5a42d00783e852886013773b1d1952dae6897202ef",
+      "sha256": "2797941d33dc14d849b56ad62a3be7ee836b9b54dc2160c8f131ee8b3b35be9d",
       "brands": [
         "control-center",
         "artan-live"
@@ -134631,7 +134633,7 @@
       ],
       "category": "system/registry",
       "hasArtwork": false,
-      "sha256": "d286108d4cbc896837e05ef9ca93701c9ecf9cd983577dcb4bb0a554d65a0e8e",
+      "sha256": "45ee709c131f6d9eb8892e8207ef2866e3438a15c7bb78deef6c65800a5cbb85",
       "brands": [
         "control-center"
       ],
@@ -134657,7 +134659,7 @@
       ],
       "category": "system/registry",
       "hasArtwork": false,
-      "sha256": "d286108d4cbc896837e05ef9ca93701c9ecf9cd983577dcb4bb0a554d65a0e8e",
+      "sha256": "5b59905b7060561cbd3f40ad9ce405fc3f77aedbaf61987c0f6ddf30863f21d1",
       "brands": [
         "control-center"
       ],
@@ -134710,7 +134712,7 @@
       ],
       "category": "system/registry",
       "hasArtwork": false,
-      "sha256": "d286108d4cbc896837e05ef9ca93701c9ecf9cd983577dcb4bb0a554d65a0e8e",
+      "sha256": "420d834d3f633e436dc3c21df7be36b1890ce3208f4a6b821d858e4cb0d8c5c0",
       "brands": [
         "control-center"
       ],
@@ -134875,7 +134877,6 @@
         {
           "brand": "control-center",
           "evidence": [
-            "assets/data/control-center/cv.json",
             "assets/js/layers/control-center/operations/dist.js",
             "assets/js/layers/control-center/operations/public-cv.dist.js"
           ]
@@ -135030,8 +135031,8 @@
           "brand": "control-center",
           "evidence": [
             "assets/data/control-center/cv.json",
-            "assets/js/layers/control-center/operations/dist.js",
-            "assets/js/layers/control-center/operations/public-cv.dist.js"
+            "assets/data/control-center/internal-documents.json",
+            "assets/data/control-center/operations.json"
           ]
         },
         {
@@ -135784,8 +135785,8 @@
         "color"
       ],
       "category": "system/themes",
-      "hasArtwork": false,
-      "sha256": "e12059ce8e2de342f5d92213581641c5021c69effc241edc3eae4e30bf835c57",
+      "hasArtwork": true,
+      "sha256": "c79c79a1ef44231df0895503de51c9d40ee4a5bc25a36db8e5b5dfcfa0df2d65",
       "brands": [
         "control-center"
       ],
@@ -135905,6 +135906,31 @@
           "evidence": [
             "assets/data/control-center/update-actions.json",
             "assets/js/layers/control-center/operations/dist.js"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "system/social/medium",
+      "path": "system/social/medium.svg",
+      "publicPath": "/registry/icons/public/assets/system/social/medium.svg",
+      "source": "registry/icons/source/system/social/medium.svg",
+      "tags": [
+        "system",
+        "social",
+        "medium"
+      ],
+      "category": "system/social",
+      "hasArtwork": false,
+      "sha256": "f0f046a6dc89f8c70da1f120080d69c219bfcf48d0448b0bcef3186dbeb45944",
+      "brands": [
+        "control-center"
+      ],
+      "usage": [
+        {
+          "brand": "control-center",
+          "evidence": [
+            "assets/data/control-center/cv.json"
           ]
         }
       ]

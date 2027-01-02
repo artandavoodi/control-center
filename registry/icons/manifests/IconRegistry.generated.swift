@@ -1336,4 +1336,5 @@ enum DSCIconRegistry {
   static let system_updates_actions = "system/updates/actions"
   static let system_updates_history = "system/updates/history"
   static let system_updates_terminal = "system/updates/terminal"
+  static let system_social_medium = "system/social/medium"
 }
